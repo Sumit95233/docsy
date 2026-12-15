@@ -1,0 +1,11 @@
+.env
+data/private/*
+!data/private/.gitkeep
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+eval/results/*
+!eval/results/.gitkeep
