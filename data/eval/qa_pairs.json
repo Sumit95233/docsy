@@ -1,0 +1,163 @@
+[
+    {
+        "q": "Is knee replacement covered?",
+        "gold": [
+            "9.A.2",
+            "8.A.1.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the waiting period for cataract?",
+        "gold": [
+            "9.A.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Can I cancel my policy and get a refund?",
+        "gold": [
+            "14.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "How many days is the free look period?",
+        "gold": [
+            "15"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the pre-existing disease waiting period?",
+        "gold": [
+            "9.A.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is maternity covered?",
+        "gold": [
+            "9.B.18"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Are IVF treatments covered?",
+        "gold": [
+            "9.B.17"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the road ambulance limit?",
+        "gold": [
+            "8.A.4"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the room rent limit per day?",
+        "gold": [
+            "8.A.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the ICU charge limit?",
+        "gold": [
+            "8.A.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "How many days before admission is pre-hospitalisation covered?",
+        "gold": [
+            "8.A.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is domiciliary treatment covered for asthma?",
+        "gold": [
+            "8.A.3"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is cosmetic surgery covered?",
+        "gold": [
+            "9.B.8"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Are adventure sports injuries covered?",
+        "gold": [
+            "9.B.9"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is obesity surgery covered?",
+        "gold": [
+            "9.B.6"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is dental treatment covered?",
+        "gold": [
+            "9.C.11"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Are hearing aids covered?",
+        "gold": [
+            "9.C.9"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is vaccination covered?",
+        "gold": [
+            "9.C.18"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Within how many days must a planned hospitalisation be notified?",
+        "gold": [
+            "21.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the grace period for renewal?",
+        "gold": [
+            "16"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is cricket injury covered?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "What is the premium for a 30 year old in Delhi?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "Does the policy cover pet animals?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "What is the claim settlement ratio of the company?",
+        "gold": [],
+        "answerable": false
+    }
+]
