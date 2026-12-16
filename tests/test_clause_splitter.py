@@ -11,8 +11,10 @@ Hospital means an institution.
 
 
 def test_heading_detection():
-    assert match_heading("2.1 Initial waiting period") == ("2.1", "Initial waiting period")
-    assert match_heading("Clause 14.2: Termination") == ("14.2", "Termination")
+    assert match_heading("2.1 Initial waiting period") == ("number", "2.1", "Initial waiting period")
+    assert match_heading("Clause 14.2: Termination") == ("number", "14.2", "Termination")
+    assert match_heading("A. Base Cover") == ("letter", "A", "Base Cover")
+    assert match_heading("ii. Room rent is capped") is None
     assert match_heading("The sum insured is 500000") is None
 
 
@@ -42,3 +44,21 @@ def test_fixed_chunker_overlap():
     pages = [Page("doc", 1, " ".join(f"w{i}" for i in range(100)))]
     chunks = fixed_chunks(pages, size=40, overlap=10)
     assert len(chunks) == 3
+
+
+def test_item_ten_is_not_a_new_section():
+    text = "\n".join(
+        ["9. Exclusions", "B. Permanent"]
+        + [f"{n}. Item {n}" for n in range(4, 12)]
+    )
+    chunks = split_into_clauses([Page("doc", 1, text)])
+    ids = [c.clause_id for c in chunks]
+    assert "9.B.10" in ids and "10" not in ids
+
+
+def test_plain_numbers_are_not_headings():
+    assert match_heading("2 Lakhs, 3 Lakhs, 5 Lakhs") is None
+    assert match_heading("30 Days subject to max of 10% of SI") is None
+    assert match_heading("9. What Policy Does Not Cover") == (
+        "number", "9", "What Policy Does Not Cover"
+    )
