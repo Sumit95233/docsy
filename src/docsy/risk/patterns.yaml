@@ -1,0 +1,40 @@
+- id: waiting_period
+  title: Waiting periods
+  query: waiting period before coverage starts for illness or pre-existing disease
+  severity: high
+- id: room_rent_cap
+  title: Room rent / ICU cap (proportionate deduction)
+  query: room rent limit per day proportionate deduction
+  severity: high
+- id: sublimit
+  title: Sub-limits on surgeries
+  query: sub-limit maximum limit per surgery percent of sum insured
+  severity: high
+- id: copay
+  title: Co-payment
+  query: co-payment percentage borne by insured
+  severity: medium
+- id: exclusions
+  title: Major exclusions
+  query: permanent exclusions not covered
+  severity: medium
+- id: cancellation
+  title: Cancellation refund penalty
+  query: cancellation refund of premium
+  severity: medium
+- id: claim_deadline
+  title: Strict claim submission deadlines
+  query: time limit for submission of claim documents notification of claim
+  severity: medium
+- id: renewal
+  title: Renewal conditions and grace period
+  query: renewal grace period coverage not available
+  severity: low
+- id: loading
+  title: Premium loading
+  query: risk loading on premium pre-existing conditions
+  severity: low
+- id: ped_disclosure
+  title: Non-disclosure and cancellation by insurer
+  query: cancel policy misrepresentation non-disclosure fraud no refund
+  severity: high
