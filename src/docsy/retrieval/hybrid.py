@@ -27,7 +27,9 @@ class HybridRetriever:
         self.store = VectorStore(self.embedder.embed_passages(texts))
         self.bm25 = BM25Index(texts)
 
-    def search(self, query: str, k: int = 5, mode: str = "hybrid", pool: int = 20) -> list[tuple[Chunk, float]]:
+    def search(
+        self, query: str, k: int = 5, mode: str = "hybrid", pool: int = 20
+    ) -> list[tuple[Chunk, float]]:
         """mode: 'vector' | 'bm25' | 'hybrid' (modes exist for ablations)."""
         vec = self.store.search(self.embedder.embed_query(query), pool)
         kw = self.bm25.search(query, pool)
@@ -38,3 +40,7 @@ class HybridRetriever:
         else:
             ranked = rrf([[i for i, _ in vec], [i for i, _ in kw]])
         return [(self.chunks[i], s) for i, s in ranked[:k]]
+
+    def top_vector_score(self, query: str) -> float:
+        """Best cosine similarity. RRF scores are rank-based, so confidence uses this."""
+        return self.store.search(self.embedder.embed_query(query), 1)[0][1]
