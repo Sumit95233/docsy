@@ -12,3 +12,8 @@ Fix: strip headers, hierarchical ids (9.B.4).
   was missed and merged into the previous clause.
 - Takeaway: legal numbering needs hierarchy-aware parsing; flat regex
   gives ambiguous citations.
+## 3. Vector-only retrieval missed legal wording
+Query "Is knee replacement covered?": vector ranked 9.C.17 and 8 on top;
+BM25 found 8.A.1.2 (exact "replacement" term); hybrid (RRF) put 9.A.2 first.
+Also: vector cosine alone cannot separate relevant (0.66) from irrelevant
+(cricket, 0.62) queries, so abstention uses the LLM's NOT_FOUND plus a low floor.
