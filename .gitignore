@@ -9,3 +9,4 @@ __pycache__/
 venv/
 eval/results/*
 !eval/results/.gitkeep
+out.txt
