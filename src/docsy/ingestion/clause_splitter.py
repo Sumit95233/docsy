@@ -5,7 +5,7 @@ from .schema import Chunk, Page
 # "9. What...", "9) What...", "2.1 Initial...", "14.2 Term..."
 # A plain number needs a "." or ")" so lines like "2 Lakhs" don't match.
 NUMBERED = re.compile(
-    r"^(\d{1,2}(?:\.\d{1,2})+|\d{1,2}(?=[.)]))[.)]?\s+([A-Z(].*)$"
+    r"^(\d{1,2}(?:\.\d{1,2})+|\d{1,2}(?=[.)]))[.)]?\s+([A-Z(0-9].*)$"
 )
 KEYWORD = re.compile(
     r"^(?:Clause|Section|Article)\s+(\d{1,2}(?:\.\d{1,2})*)[.:)]?\s*(.*)$",

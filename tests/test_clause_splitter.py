@@ -62,3 +62,8 @@ def test_plain_numbers_are_not_headings():
     assert match_heading("9. What Policy Does Not Cover") == (
         "number", "9", "What Policy Does Not Cover"
     )
+
+def test_heading_can_start_with_digit():
+    assert match_heading("3. 30-Day Waiting Period (Code – Excl03)") == (
+        "number", "3", "30-Day Waiting Period (Code – Excl03)"
+    )
