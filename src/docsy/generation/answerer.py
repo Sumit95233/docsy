@@ -7,7 +7,8 @@ from .confidence import trust_level
 from .llm_client import LLMClient
 from .prompts import SYSTEM, build_prompt, clause_label
 
-CITE = re.compile(r"\[([0-9A-Za-z.]+)\]")
+CITE_BRACKET = re.compile(r"\[([^\]]+)\]")
+CLAUSE_ID = re.compile(r"\b(?:\d{1,2}(?:\.[0-9A-Za-z]+)*|p\d+)\b")
 NOT_FOUND_MSG = "Mujhe is document mein iska evidence nahi mila."
 
 
@@ -23,9 +24,10 @@ class Answer:
 def extract_citations(text: str, allowed: set[str]) -> list[str]:
     """Keep only cited ids that were really retrieved (drops invented ones)."""
     seen: list[str] = []
-    for cid in CITE.findall(text):
-        if cid in allowed and cid not in seen:
-            seen.append(cid)
+    for group in CITE_BRACKET.findall(text):
+        for cid in CLAUSE_ID.findall(group):
+            if cid in allowed and cid not in seen:
+                seen.append(cid)
     return seen
 
 
