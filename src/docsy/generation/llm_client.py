@@ -1,3 +1,5 @@
+import time
+
 from google import genai
 from google.genai import types
 
@@ -13,10 +15,18 @@ class LLMClient:
         self.client = genai.Client(api_key=GEMINI_API_KEY)
         self.model = model
 
-    def generate(self, system: str, prompt: str) -> str:
-        resp = self.client.models.generate_content(
-            model=self.model,
-            contents=prompt,
-            config=types.GenerateContentConfig(system_instruction=system, temperature=0.1),
-        )
-        return (resp.text or "").strip()
+    def generate(self, system: str, prompt: str, retries: int = 4) -> str:
+        config = types.GenerateContentConfig(system_instruction=system, temperature=0.1)
+        for attempt in range(retries):
+            try:
+                resp = self.client.models.generate_content(
+                    model=self.model, contents=prompt, config=config
+                )
+                return (resp.text or "").strip()
+            except Exception as e:  # 503 / 429 are transient
+                msg = str(e)
+                transient = "503" in msg or "429" in msg or "UNAVAILABLE" in msg
+                if not transient or attempt == retries - 1:
+                    raise
+                time.sleep(2 ** (attempt + 1))  # 2s, 4s, 8s
+        return ""
