@@ -9,5 +9,14 @@ def test_rrf_rewards_agreement():
 
 
 def test_bm25_finds_exact_term():
-    idx = BM25Index(["room rent limit 1% of sum insured", "free look period 15 days"])
+    idx = BM25Index(
+        [
+            "room rent limit 1% of sum insured",
+            "free look period 15 days",
+            "waiting period for cataract 24 months",
+            "cancellation refund of premium",
+            "road ambulance cover up to Rs 2500",
+        ]
+    )
     assert idx.search("free look", k=1)[0][0] == 1
+    assert idx.search("ambulance", k=1)[0][0] == 4
