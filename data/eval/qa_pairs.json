@@ -129,7 +129,7 @@
     {
         "q": "Within how many days must a planned hospitalisation be notified?",
         "gold": [
-            "21.1"
+            "21"
         ],
         "answerable": true
     },
@@ -137,6 +137,132 @@
         "q": "What is the grace period for renewal?",
         "gold": [
             "16"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is joint replacement surgery covered right after buying the policy?",
+        "gold": [
+            "9.A.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "How long must I wait for hernia treatment?",
+        "gold": [
+            "9.A.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is there a waiting period for illness in the first 30 days?",
+        "gold": [
+            "9.A.3"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Does the policy pay for sex change surgery?",
+        "gold": [
+            "9.B.7"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Are treatments for alcohol or drug addiction covered?",
+        "gold": [
+            "9.B.12"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is a spectacles or contact lens cost reimbursed?",
+        "gold": [
+            "9.C.13"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is suicide attempt injury covered?",
+        "gold": [
+            "9.C.12"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Are war related injuries covered?",
+        "gold": [
+            "9.C.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is OPD treatment covered?",
+        "gold": [
+            "9.C.3"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is circumcision covered?",
+        "gold": [
+            "9.C.7"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the family discount percentage?",
+        "gold": [
+            "12.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Is there a discount for buying directly from the company website?",
+        "gold": [
+            "12.2"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "How many days notice is needed to cancel the policy?",
+        "gold": [
+            "14.1"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Can the insurer refuse to renew because I made a claim?",
+        "gold": [
+            "16"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "How many days before renewal can I port my policy to another insurer?",
+        "gold": [
+            "18"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Can I increase my sum insured at renewal?",
+        "gold": [
+            "13"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "What is the maximum risk loading for pre-existing conditions?",
+        "gold": [
+            "12.3"
+        ],
+        "answerable": true
+    },
+    {
+        "q": "Who can be covered as a dependent child and up to what age?",
+        "gold": [
+            "4"
         ],
         "answerable": true
     },
@@ -157,6 +283,26 @@
     },
     {
         "q": "What is the claim settlement ratio of the company?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "Does this policy cover car accident damage to my vehicle?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "What is the CEO name of United India Insurance?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "Is travel insurance included for foreign trips?",
+        "gold": [],
+        "answerable": false
+    },
+    {
+        "q": "How many hospitals are in the network in Punjab?",
         "gold": [],
         "answerable": false
     }
