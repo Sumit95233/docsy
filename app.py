@@ -8,6 +8,7 @@ from docsy.generation.confidence import BADGE
 from docsy.ingestion.clause_splitter import split_into_clauses
 from docsy.ingestion.loader import load_pdf
 from docsy.retrieval.hybrid import HybridRetriever
+from docsy.risk.analyzer import analyze
 
 st.set_page_config(page_title="Docsy", page_icon="📄", layout="wide")
 st.title("📄 Docsy")
@@ -37,10 +38,30 @@ if not uploaded:
 bot, n_chunks = build_bot(uploaded.getvalue(), uploaded.name)
 st.success(f"Indexed {n_chunks} clauses from {uploaded.name}")
 
-question = st.chat_input("Ask about the document, e.g. 'Is knee replacement covered?'")
-if question:
-    st.chat_message("user").write(question)
-    with st.chat_message("assistant"):
+tab_risk, tab_chat = st.tabs(["🚩 Risk report", "💬 Ask"])
+
+with tab_risk:
+    st.caption("AI-generated review of the clauses. Not legal advice.")
+    if st.button("Analyze risks"):
+        with st.spinner("Scanning clauses..."):
+            try:
+                st.session_state["risk"] = analyze(bot.retriever, bot.llm)
+            except Exception as e:
+                st.error(f"Risk analysis failed: {e}")
+    if "risk" in st.session_state:
+        score, items = st.session_state["risk"]
+        st.metric("Risk score (higher = riskier)", f"{score}/100")
+        icon = {"risky": "🔴", "caution": "🟡", "safe": "🟢", "not_present": "⚪"}
+        for it in items:
+            st.markdown(
+                f"{icon.get(it.verdict, '⚪')} **{it.title}** "
+                f"({it.severity} severity) `[{it.clause}]`"
+            )
+            st.caption(it.summary)
+
+with tab_chat:
+    question = st.text_input("Ask about the document", placeholder="Is knee replacement covered?")
+    if question:
         with st.spinner("Searching clauses..."):
             try:
                 ans = bot.ask(question, language=language)
