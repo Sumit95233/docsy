@@ -27,49 +27,62 @@ SUGGESTED = {
 }
 STOP = {"the", "is", "are", "a", "an", "of", "to", "and", "for", "in", "on", "my", "i", "can", "what", "does", "do", "how"}
 SEV_W = {"high": 3, "medium": 2, "low": 1}
+ICON = {"risky": "🔴", "caution": "🟡", "safe": "🟢", "not_present": "⚪"}
+COLOR = {"risky": "#f43f5e", "caution": "#f59e0b", "safe": "#22c55e", "not_present": "#6b7280"}
 
-st.set_page_config(page_title="Docsy", page_icon="📄", layout="wide")
+st.set_page_config(
+    page_title="Docsy: know before you sign",
+    page_icon="📄",
+    layout="wide",
+    initial_sidebar_state="auto",
+)
 
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 :root{
-  --bg:#08080f; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.10);
-  --text:#ecebf7; --muted:#9a98b8; --primary:#7c5cff; --pink:#ff5ca8; --teal:#2dd4bf;
-  --red:#f43f5e; --amber:#f59e0b; --green:#22c55e; --r:20px;
+  --bg:#07070d; --surface:rgba(255,255,255,.05); --line:rgba(255,255,255,.11);
+  --text:#ecebf7; --muted:#a09eC0; --primary:#7c5cff; --pink:#ff5ca8; --teal:#2dd4bf; --r:20px;
 }
-html,body,.stApp,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--text);}
-h1,h2,h3,.display{font-family:'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:-.02em;}
-.stApp{background:
-  radial-gradient(1000px 640px at 8% -12%,rgba(124,92,255,.38),transparent 60%),
-  radial-gradient(820px 600px at 104% 4%,rgba(255,92,168,.26),transparent 60%),
-  radial-gradient(900px 700px at 48% 125%,rgba(45,212,191,.20),transparent 60%),var(--bg);}
+*{box-sizing:border-box}
+html,body,.stApp,[class*="css"]{font-family:'Inter',system-ui,sans-serif;color:var(--text)}
+h1,h2,h3,.display{font-family:'Plus Jakarta Sans','Inter',sans-serif;letter-spacing:-.02em}
+html,body{overflow-x:hidden}
+.stApp{min-height:100dvh;background:
+  radial-gradient(900px 560px at 6% -10%,rgba(124,92,255,.36),transparent 60%),
+  radial-gradient(760px 540px at 104% 2%,rgba(255,92,168,.24),transparent 60%),
+  radial-gradient(820px 620px at 50% 125%,rgba(45,212,191,.18),transparent 60%),var(--bg)}
 header[data-testid="stHeader"]{background:transparent}
-.block-container{padding-top:1.2rem;max-width:1240px}
-section[data-testid="stSidebar"]{background:rgba(12,12,24,.78);backdrop-filter:blur(16px);border-right:1px solid var(--line)}
+.block-container{padding:1.1rem 1.2rem 3rem;max-width:1200px}
+section[data-testid="stSidebar"]{background:rgba(11,11,22,.86);backdrop-filter:blur(16px);border-right:1px solid var(--line)}
+p,li,span,div{overflow-wrap:anywhere}
 
-/* glass primitive */
+/* glass */
 .glass{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-  backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 16px 44px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);
   transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-.lift:hover{transform:perspective(900px) rotateX(2.5deg) rotateY(-3deg) translateY(-4px);
-  border-color:rgba(255,255,255,.28);box-shadow:0 28px 64px rgba(0,0,0,.5)}
+@media (hover:hover){
+ .lift:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+}
 
 /* hero */
-.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:40px 44px;margin-bottom:18px;
-  background:linear-gradient(135deg,rgba(124,92,255,.26),rgba(255,92,168,.14))}
-.eyebrow{display:inline-flex;gap:8px;align-items:center;font-size:.74rem;font-weight:600;letter-spacing:.14em;
-  text-transform:uppercase;color:#cfc6ff;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06)}
-.hero h1{margin:14px 0 6px;font-size:3.4rem;font-weight:800;line-height:1.02;
+.hero{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;
+  padding:clamp(22px,4vw,44px);margin-bottom:16px;
+  background:linear-gradient(135deg,rgba(124,92,255,.26),rgba(255,92,168,.13))}
+.eyebrow{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:#cfc6ff;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.06)}
+.hero h1{margin:14px 0 8px;font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;line-height:1.02;
   background:linear-gradient(92deg,#fff 0%,#cdbfff 45%,#ff9ccc 75%,#fff 100%);background-size:300% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
-.hero p{margin:0;color:#d4d1ea;font-size:1.08rem;max-width:520px}
-.chip{display:inline-block;padding:6px 14px;margin:16px 8px 0 0;border-radius:999px;font-size:.8rem;font-weight:500;
-  background:rgba(255,255,255,.09);border:1px solid var(--line)}
+.hero p{margin:0;color:#d4d1ea;font-size:clamp(.95rem,2.4vw,1.1rem);max-width:520px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{padding:6px 13px;border-radius:999px;font-size:.78rem;font-weight:500;background:rgba(255,255,255,.09);
+  border:1px solid var(--line);white-space:nowrap}
 @keyframes shine{to{background-position:300% 0}}
-.scene{perspective:900px;width:220px;height:176px;flex:none}
+.scene{perspective:900px;width:200px;height:170px}
 .stack{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 14s ease-in-out infinite}
-.sheet{position:absolute;left:50px;top:10px;width:124px;height:152px;border-radius:14px;
+.sheet{position:absolute;left:40px;top:8px;width:120px;height:148px;border-radius:14px;
   background:linear-gradient(160deg,#fff,#d9d2ff);box-shadow:0 20px 44px rgba(0,0,0,.5)}
 .sheet i{position:absolute;left:14px;right:14px;height:7px;border-radius:4px;background:rgba(80,60,170,.32)}
 .sheet i:nth-child(1){top:24px}.sheet i:nth-child(2){top:44px;right:36px}.sheet i:nth-child(3){top:64px}
@@ -79,43 +92,54 @@ section[data-testid="stSidebar"]{background:rgba(12,12,24,.78);backdrop-filter:b
 @keyframes spin{0%,100%{transform:rotateX(14deg) rotateY(-26deg)}50%{transform:rotateX(8deg) rotateY(24deg)}}
 @keyframes bob{50%{transform:translateZ(30px) translateY(-8px)}}
 
-/* stats */
-.stat{padding:18px 22px;height:100%}
-.stat .k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.stat .v{font-family:'Plus Jakarta Sans';font-size:1.9rem;font-weight:800;margin-top:4px;
+/* stats grid */
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.stat{padding:14px 18px;min-width:0}
+.stat .k{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat .v{font-family:'Plus Jakarta Sans';font-size:clamp(1.05rem,3vw,1.7rem);font-weight:800;margin-top:4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* tabs as pills */
-.stTabs [data-baseweb="tab-list"]{gap:6px;background:var(--surface);padding:6px;border-radius:16px;border:1px solid var(--line);width:fit-content}
-.stTabs [data-baseweb="tab"]{height:40px;border-radius:12px;padding:0 18px;font-weight:600;color:var(--muted)}
-.stTabs [aria-selected="true"]{background:linear-gradient(90deg,rgba(124,92,255,.9),rgba(255,92,168,.85));color:#fff}
+/* steps (empty state) */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{padding:20px}
+.step .ic{font-size:1.8rem}.step .t{font-family:'Plus Jakarta Sans';font-weight:700;font-size:1.1rem;margin-top:6px}
+
+/* tabs */
+.stTabs [data-baseweb="tab-list"]{gap:4px;background:var(--surface);padding:5px;border-radius:16px;border:1px solid var(--line);
+  overflow-x:auto;max-width:100%;scrollbar-width:none}
+.stTabs [data-baseweb="tab-list"]::-webkit-scrollbar{display:none}
+.stTabs [data-baseweb="tab"]{height:42px;border-radius:12px;padding:0 16px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stTabs [aria-selected="true"]{background:linear-gradient(90deg,rgba(124,92,255,.95),rgba(255,92,168,.88));color:#fff}
 .stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"]{display:none}
 
-/* buttons */
-.stButton>button,.stDownloadButton>button{border-radius:14px;border:1px solid var(--line);font-weight:600;
-  background:var(--surface);transition:all .2s ease}
-.stButton>button:hover,.stDownloadButton>button:hover{transform:translateY(-2px);border-color:var(--primary);
-  box-shadow:0 12px 30px rgba(124,92,255,.38)}
-.stButton>button[kind="primary"]{background:linear-gradient(90deg,var(--primary),var(--pink));border:none;color:#fff}
-.stTextInput input{border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+/* buttons / inputs */
+.stButton>button,.stDownloadButton>button,.stFormSubmitButton>button{border-radius:14px;border:1px solid var(--line);
+  font-weight:600;background:var(--surface);min-height:44px;transition:all .2s ease;white-space:normal}
+@media (hover:hover){
+ .stButton>button:hover,.stDownloadButton>button:hover{transform:translateY(-2px);border-color:var(--primary);
+  box-shadow:0 12px 28px rgba(124,92,255,.36)}
+}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primaryFormSubmit"]{
+  background:linear-gradient(90deg,var(--primary),var(--pink));border:none;color:#fff}
+.stTextInput input{border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:44px;font-size:16px}
 
 /* risk */
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
-.gauge-card{padding:24px;text-align:center}
-.gauge{--p:0;width:176px;height:176px;margin:8px auto 12px;border-radius:50%;display:grid;place-items:center;
+.gauge-card{padding:22px;text-align:center}
+.gauge{--p:0;width:min(176px,56vw);aspect-ratio:1;margin:8px auto 12px;border-radius:50%;display:grid;place-items:center;
   background:conic-gradient(var(--col) calc(var(--p)*1%),rgba(255,255,255,.08) 0);
   animation:fill 1.4s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 0 46px var(--glow)}
-.gauge::before{content:"";width:138px;height:138px;border-radius:50%;background:#0c0c1a;grid-area:1/1}
-.gauge span{grid-area:1/1;z-index:1;font-family:'Plus Jakarta Sans';font-size:3rem;font-weight:800}
+.gauge::before{content:"";width:78%;aspect-ratio:1;border-radius:50%;background:#0c0c1a;grid-area:1/1}
+.gauge span{grid-area:1/1;z-index:1;font-family:'Plus Jakarta Sans';font-size:clamp(2.2rem,8vw,3rem);font-weight:800}
 @keyframes fill{from{--p:0}to{--p:var(--target)}}
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 0 12px}
 .bar>div{height:100%;border-radius:99px}
-.rcard{padding:16px 20px;margin-bottom:12px;border-left:5px solid var(--c)}
-.rcard .t{font-weight:600;font-size:1.02rem}
-.tag{display:inline-block;padding:2px 10px;margin-left:8px;border-radius:999px;font-size:.7rem;font-weight:700;
+.rcard{padding:14px 18px;margin-bottom:12px;border-left:5px solid var(--c)}
+.rcard .t{font-weight:600;font-size:1rem}
+.tag{display:inline-block;padding:2px 10px;margin-left:6px;border-radius:999px;font-size:.66rem;font-weight:700;
   text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.1)}
-.muted{color:var(--muted);font-size:.88rem}
-.top3{padding:18px 22px;margin-bottom:16px;background:linear-gradient(135deg,rgba(244,63,94,.14),rgba(255,255,255,.03))}
+.muted{color:var(--muted);font-size:.88rem;line-height:1.5}
+.top3{padding:16px 20px;margin-bottom:14px;background:linear-gradient(135deg,rgba(244,63,94,.14),rgba(255,255,255,.03))}
 .top3 li{margin:6px 0}
 
 /* chat */
@@ -124,7 +148,32 @@ section[data-testid="stSidebar"]{background:rgba(12,12,24,.78);backdrop-filter:b
 .meter>div{height:100%;border-radius:99px}
 .src{white-space:pre-wrap;font-size:.9rem;line-height:1.55;color:#dcdaf2}
 mark{background:rgba(255,200,60,.28);color:#ffe9a8;border-radius:4px;padding:0 3px}
-.group{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:4px 0 2px}
+.group{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:6px 0 2px}
+
+/* ---------- tablet ---------- */
+@media (max-width:900px){
+  .stats{grid-template-columns:1fr 1fr}
+  .stats .stat:first-child{grid-column:1/-1}
+}
+/* ---------- phone ---------- */
+@media (max-width:640px){
+  .block-container{padding:.7rem .75rem 2.5rem}
+  .hero{grid-template-columns:1fr;padding:22px 18px}
+  .scene{display:none}
+  .chip{font-size:.72rem;padding:5px 11px}
+  .steps{grid-template-columns:1fr}
+  .stat{padding:12px 14px}
+  .gauge-card{padding:16px}
+  /* make streamlit columns stack cleanly */
+  div[data-testid="stHorizontalBlock"]{flex-wrap:wrap !important;gap:.5rem !important}
+  div[data-testid="stHorizontalBlock"]>div[data-testid="stColumn"]{min-width:100% !important;flex:1 1 100% !important}
+  .stTabs [data-baseweb="tab"]{padding:0 12px;height:40px;font-size:.9rem}
+  [data-testid="stChatMessage"]{padding:.5rem .25rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+  .gauge{--p:var(--target)}
+}
 </style>
 """
 
@@ -134,8 +183,10 @@ HERO = """
     <span class="eyebrow">● Citation-grounded RAG</span>
     <h1>Docsy</h1>
     <p>Know before you sign. Ask your document anything and get the exact clause as proof.</p>
-    <span class="chip">🔍 Cited answers</span><span class="chip">🚫 Says "I don't know"</span>
-    <span class="chip">🚩 Risk report</span><span class="chip">⚡ Hybrid search</span>
+    <div class="chips">
+      <span class="chip">🔍 Cited answers</span><span class="chip">🚫 Says "I don't know"</span>
+      <span class="chip">🚩 Risk report</span><span class="chip">⚡ Hybrid search</span>
+    </div>
   </div>
   <div class="scene"><div class="stack">
     <div class="sheet s1"><i></i><i></i><i></i><i></i><i></i></div>
@@ -155,7 +206,7 @@ def keywords(q: str) -> list[str]:
 
 def highlight(text: str, words: list[str]) -> str:
     out = html.escape(text)
-    for w in sorted(set(words), key=len, reverse=True):
+    for w in sorted({w for w in words if w}, key=len, reverse=True):
         out = re.sub(f"(?i)({re.escape(html.escape(w))})", r"<mark>\1</mark>", out)
     return out
 
@@ -200,40 +251,40 @@ elif st.session_state.get("use_sample") and SAMPLE.exists():
     pdf_bytes, pdf_name = SAMPLE.read_bytes(), SAMPLE.name
 else:
     st.markdown("### 👈 Upload a PDF or try the sample policy")
-    cols = st.columns(3)
-    for col, icon, t, d in [
-        (cols[0], "📤", "1. Upload", "Insurance, rent or loan document"),
-        (cols[1], "🚩", "2. Scan risks", "One-click red-flag report"),
-        (cols[2], "💬", "3. Ask", "Answers with the exact clause"),
-    ]:
-        col.markdown(
-            f'<div class="glass lift" style="padding:22px"><div style="font-size:2rem">{icon}</div>'
-            f'<div class="display" style="font-size:1.15rem;font-weight:700;margin-top:6px">{t}</div>'
-            f'<div class="muted">{d}</div></div>',
-            unsafe_allow_html=True,
-        )
+    st.caption("On a phone, open the sidebar with the arrow at the top-left.")
+    steps = [
+        ("📤", "1. Upload", "Insurance, rent or loan document"),
+        ("🚩", "2. Scan risks", "One-click red-flag report"),
+        ("💬", "3. Ask", "Answers with the exact clause"),
+    ]
+    html_steps = "".join(
+        f'<div class="glass lift step"><div class="ic">{i}</div><div class="t">{t}</div>'
+        f'<div class="muted">{d}</div></div>' for i, t, d in steps
+    )
+    st.markdown(f'<div class="steps">{html_steps}</div>', unsafe_allow_html=True)
     st.stop()
 
 doc_key = hashlib.md5(pdf_bytes).hexdigest()
 bot, n_chunks = build_bot(pdf_bytes, pdf_name)
 chunks = bot.retriever.chunks
 
-cols = st.columns([2, 1, 1, 1])
-for col, k, v in [
-    (cols[0], "Document", html.escape(pdf_name)),
-    (cols[1], "Clauses", n_chunks),
-    (cols[2], "Pages", max(c.page_end for c in chunks)),
-    (cols[3], "Mode", "Hybrid RRF"),
-]:
-    col.markdown(f'<div class="glass stat lift"><div class="k">{k}</div><div class="v">{v}</div></div>',
-                 unsafe_allow_html=True)
-st.write("")
+stat_items = [
+    ("Document", html.escape(pdf_name)),
+    ("Clauses", n_chunks),
+    ("Pages", max(c.page_end for c in chunks)),
+    ("Mode", "Hybrid RRF"),
+]
+st.markdown(
+    '<div class="stats">'
+    + "".join(f'<div class="glass stat"><div class="k">{k}</div><div class="v">{v}</div></div>'
+              for k, v in stat_items)
+    + "</div>",
+    unsafe_allow_html=True,
+)
 
-tab_risk, tab_chat, tab_explore = st.tabs(["🚩 Risk report", "💬 Ask", "🗂️ Clause explorer"])
+tab_risk, tab_chat, tab_explore = st.tabs(["🚩 Risk report", "💬 Ask", "🗂️ Clauses"])
 
 # ---------------- risk tab ----------------
-ICON = {"risky": "🔴", "caution": "🟡", "safe": "🟢", "not_present": "⚪"}
-COLOR = {"risky": "#f43f5e", "caution": "#f59e0b", "safe": "#22c55e", "not_present": "#6b7280"}
 with tab_risk:
     if st.button("🔎 Analyze risks", type="primary"):
         with st.spinner("Scanning clauses..."):
@@ -254,7 +305,7 @@ with tab_risk:
         left, right = st.columns([1, 2.2], gap="large")
         with left:
             bars = "".join(
-                f'<div class="muted" style="text-align:left">{ICON[v]} {v.replace("_", " ")} · {n[v]}</div>'
+                f'<div class="muted" style="text-align:left">{ICON[v]} {v} · {n[v]}</div>'
                 f'<div class="bar"><div style="width:{100 * n[v] / max(len(items), 1)}%;background:{COLOR[v]}"></div></div>'
                 for v in ("risky", "caution", "safe")
             )
@@ -295,7 +346,7 @@ with tab_risk:
         st.download_button("⬇️ Download report (.md)", "\n".join(md),
                            file_name="docsy_risk_report.md", mime="text/markdown")
     else:
-        st.caption("Click **Analyze risks** to scan waiting periods, caps, exclusions and penalties.")
+        st.caption("Tap **Analyze risks** to scan waiting periods, caps, exclusions and penalties.")
 
 # ---------------- chat tab ----------------
 st.session_state.setdefault("history", [])
@@ -325,7 +376,7 @@ def chat_ui() -> None:
 
     with st.form("ask_form", clear_on_submit=True):
         q = st.text_input("Ask about the document", placeholder="e.g. Is joint replacement covered right away?")
-        sent = st.form_submit_button("Ask", type="primary")
+        sent = st.form_submit_button("Ask", type="primary", use_container_width=True)
     if sent and q.strip():
         with st.spinner("Searching clauses..."):
             run_question(q.strip(), language)
