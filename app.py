@@ -1,5 +1,7 @@
 import sys
+
 sys.path.insert(0, "src")
+
 import hashlib
 import html
 import re
