@@ -9,13 +9,14 @@
 **Citation-grounded RAG for insurance policies, rental agreements and loan documents.**
 Finds the exact clause, flags risky terms, and says *"I don't know"* when the evidence isn't there.
 
-![Python](https://img.shields.io/badge/python-3.12+-3776AB?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
+![Next.js](https://img.shields.io/badge/frontend-Next.js%2016-000000?logo=nextdotjs&logoColor=white)
+![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
 ![Gemini](https://img.shields.io/badge/LLM-Gemini-4285F4?logo=google&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-[**🚀 Live demo**](TODO-deployed-link) · [**📊 Results**](#-results) · [**🧠 Lessons learned**](docs/lessons_learned.md)
+[**🚀 Live demo (Vercel + Railway)**](https://docsy-ivory.vercel.app) · [**🔌 API health**](https://docsy-api-production.up.railway.app/api/health) · [**📊 Results**](#-results) · [**🧠 Lessons learned**](docs/lessons_learned.md)
 
 <img src="docs/demo.gif" alt="Docsy demo" width="85%"/>
 
@@ -95,14 +96,21 @@ flowchart LR
 
 **Why hybrid wins, a real example:** for *"Is knee replacement covered?"* vector-only ranked irrelevant clauses first, BM25 matched the exact term, and hybrid put the correct waiting-period clause on top.
 
-## 🚀 Quick start
+## 🚀 Deployment & Quick start
+
+**Live production stack (decoupled):**
+- **Frontend:** [docsy-ivory.vercel.app](https://docsy-ivory.vercel.app) — Next.js 16 + TypeScript + Tailwind v4 + Recharts (`web/`) on **Vercel**
+- **Backend API:** [docsy-api-production.up.railway.app](https://docsy-api-production.up.railway.app/api/health) — FastAPI + PyMuPDF + CPU PyTorch (`bge-small-en-v1.5` pre-cached in Docker) on **Railway**
+- **Set `GEMINI_API_KEY`** in the Railway `docsy-api` service Variables to enable live AI risk scans and Q&A. Clauses Explorer, Hybrid Search Lab, and highlighted PDF page rendering work without an API key.
+
+**Run locally (full stack):**
 
 ```bash
 git clone https://github.com/Sumit95233/docsy.git
 cd docsy
 python -m venv .venv
 .venv\Scripts\activate          # Mac/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-api.txt
 ```
 
 Create `.env` (never commit it):
@@ -112,12 +120,21 @@ GEMINI_API_KEY=your_key_here
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-Run:
+Start the FastAPI backend:
 
-```powershell
-$env:PYTHONPATH="src"           # Mac/Linux: export PYTHONPATH=src
-streamlit run app.py
+```bash
+uvicorn api.main:app --reload --port 8000
 ```
+
+Start the Next.js frontend (in a second terminal):
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+*(Legacy Streamlit UI is also still available via `streamlit run app.py` with `requirements.txt`.)*
 
 Evaluate:
 
@@ -131,12 +148,15 @@ pytest                          # unit tests
 
 ```
 docsy/
-├── app.py                      # Streamlit UI (Risk report, Ask, Clause explorer)
+├── web/                        # Next.js 16 + Tailwind v4 + Recharts frontend (Vercel)
+├── api/main.py                 # FastAPI backend API (Railway, Dockerfile)
+├── app.py                      # Legacy Streamlit UI (kept intact)
 ├── src/docsy/
 │   ├── ingestion/              # PDF loader, clause splitter, fixed chunker (baseline)
-│   ├── retrieval/              # BM25, vector store, hybrid RRF
+│   ├── retrieval/              # BM25, vector store, hybrid RRF (+ rank traces)
 │   ├── generation/             # prompts, LLM client, answerer, confidence
-│   └── risk/                   # risk patterns (YAML) + analyzer
+│   ├── risk/                   # risk patterns (YAML) + analyzer
+│   └── pdf_viewer.py           # PyMuPDF page PNG renderer with keyword highlights
 ├── eval/                       # metrics, retrieval and abstention evaluation
 ├── data/eval/qa_pairs.json     # labelled question set
 ├── docs/lessons_learned.md     # what failed and how I fixed it
