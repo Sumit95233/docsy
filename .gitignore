@@ -13,3 +13,9 @@ out.txt
 try_*.py
 eval_out.txt
 abstain_out.txt
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+web/*.tsbuildinfo
+web/next-env.d.ts

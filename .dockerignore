@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+web/node_modules
+web/.next
+__pycache__
+*.pyc
+.env
+.pytest_cache
+.ruff_cache
+data/private
+notebooks
+tests
+eval
+docs

@@ -1,0 +1,622 @@
+"use client";
+
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Eye,
+  Info,
+  Loader2,
+  MessageSquare,
+  MinusCircle,
+  Radar,
+  Search,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { extractKeywords, findClauseForRef } from "@/lib/export";
+import type {
+  ClauseItem,
+  DrawerTarget,
+  RiskItem,
+  RiskPattern,
+  RiskReport,
+  Severity,
+  Verdict,
+} from "@/lib/types";
+
+const VERDICT_META: Record<
+  Verdict,
+  { label: string; color: string; pill: string; icon: typeof AlertCircle; order: number }
+> = {
+  risky: {
+    label: "Risky",
+    color: "#f43f5e",
+    pill: "border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] text-[var(--risk-high)]",
+    icon: AlertCircle,
+    order: 0,
+  },
+  caution: {
+    label: "Caution",
+    color: "#f59e0b",
+    pill: "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]",
+    icon: AlertTriangle,
+    order: 1,
+  },
+  safe: {
+    label: "Safe",
+    color: "#10b981",
+    pill: "border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] text-[var(--risk-low)]",
+    icon: CheckCircle2,
+    order: 2,
+  },
+  not_present: {
+    label: "Not present",
+    color: "#64748b",
+    pill: "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]",
+    icon: MinusCircle,
+    order: 3,
+  },
+};
+
+const SEV_WEIGHT: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
+
+function RiskGauge({ score, level }: { score: number; level: string }) {
+  const radius = 74;
+  const circ = 2 * Math.PI * radius;
+  const arcLen = circ * 0.75; // 270 deg sweep
+  const offset = arcLen - (Math.max(0, Math.min(100, score)) / 100) * arcLen;
+  const color = score < 34 ? "#10b981" : score < 67 ? "#f59e0b" : "#f43f5e";
+
+  return (
+    <div className="relative mx-auto flex h-48 w-48 items-center justify-center">
+      <svg viewBox="0 0 180 180" className="h-full w-full -rotate-[225deg]">
+        <circle
+          cx="90"
+          cy="90"
+          r={radius}
+          fill="none"
+          stroke="var(--border-strong)"
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray={`${arcLen} ${circ}`}
+        />
+        <circle
+          cx="90"
+          cy="90"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray={`${arcLen} ${circ}`}
+          className="gauge-arc"
+          style={
+            {
+              "--gauge-circ": `${arcLen}`,
+              "--gauge-offset": `${offset}`,
+              filter: `drop-shadow(0 0 12px ${color}66)`,
+            } as React.CSSProperties
+          }
+        />
+      </svg>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-2">
+        <span className="font-display text-5xl font-extrabold" style={{ color }}>
+          {score}
+        </span>
+        <span className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          {level}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function RiskCard({
+  item,
+  clauses,
+  onInspect,
+  onAsk,
+}: {
+  item: RiskItem;
+  clauses: ClauseItem[];
+  onInspect: (target: DrawerTarget) => void;
+  onAsk: (question: string) => void;
+}) {
+  const meta = VERDICT_META[item.verdict] || VERDICT_META.not_present;
+  const Icon = meta.icon;
+  const matched = findClauseForRef(clauses, item.clause);
+  const hl = [...extractKeywords(item.title, 4), ...extractKeywords(item.summary, 4)];
+  const cid = (item.clause || "").replace(/^\[|\]$/g, "") || "—";
+
+  return (
+    <div
+      className="glass-card glass-card-hover flex h-full flex-col p-5"
+      style={{ borderLeftWidth: 4, borderLeftColor: meta.color }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h4 className="font-display text-[15px] font-bold leading-snug text-[var(--text)]">
+          {item.title}
+        </h4>
+        <span
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.pill}`}
+        >
+          <Icon className="h-3 w-3" />
+          {meta.label}
+        </span>
+      </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+        <span className="rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-2 py-0.5 font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+          {item.severity} severity
+        </span>
+        <span className="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--primary)]">
+          [{cid}]
+        </span>
+      </div>
+
+      <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
+        {item.summary || "No summary returned for this topic."}
+      </p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+        <button
+          type="button"
+          disabled={!matched}
+          onClick={() =>
+            matched && onInspect({ clause: matched, highlightWords: hl, riskItem: item })
+          }
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          {matched ? `Inspect p.${matched.page_start}` : "No clause link"}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onAsk(
+              `Explain ${item.title} (clause [${cid}]) in plain language, including limits and exceptions.`
+            )
+          }
+          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] cursor-pointer"
+        >
+          <MessageSquare className="h-3.5 w-3.5" />
+          Ask AI
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function RiskView({
+  patterns,
+  risk,
+  clauses,
+  loading,
+  error,
+  geminiConfigured,
+  onRunScan,
+  onInspect,
+  onAsk,
+}: {
+  patterns: RiskPattern[];
+  risk: RiskReport | null;
+  clauses: ClauseItem[];
+  loading: boolean;
+  error: string | null;
+  geminiConfigured: boolean;
+  onRunScan: (force?: boolean) => void;
+  onInspect: (target: DrawerTarget) => void;
+  onAsk: (question: string) => void;
+}) {
+  const [verdictFilter, setVerdictFilter] = useState<"all" | Verdict>("all");
+  const [sevFilter, setSevFilter] = useState<Severity[]>([]);
+  const [query, setQuery] = useState("");
+  const [showMethod, setShowMethod] = useState(false);
+
+  const items = risk?.items || [];
+
+  const counts = useMemo(() => {
+    const c: Record<Verdict, number> = { risky: 0, caution: 0, safe: 0, not_present: 0 };
+    for (const it of items) c[it.verdict] = (c[it.verdict] || 0) + 1;
+    return c;
+  }, [items]);
+
+  const donutData = useMemo(
+    () =>
+      (["risky", "caution", "safe", "not_present"] as Verdict[])
+        .filter((k) => counts[k] > 0)
+        .map((k) => ({
+          name: VERDICT_META[k].label,
+          value: counts[k],
+          color: VERDICT_META[k].color,
+        })),
+    [counts]
+  );
+
+  const stackData = useMemo(
+    () =>
+      (["high", "medium", "low"] as Severity[]).map((sev) => {
+        const sub = items.filter((i) => i.severity === sev);
+        return {
+          severity: sev[0].toUpperCase() + sev.slice(1),
+          Risky: sub.filter((i) => i.verdict === "risky").length,
+          Caution: sub.filter((i) => i.verdict === "caution").length,
+          Safe: sub.filter((i) => i.verdict === "safe").length,
+          "Not present": sub.filter((i) => i.verdict === "not_present").length,
+        };
+      }),
+    [items]
+  );
+
+  const topRisks = useMemo(
+    () =>
+      items
+        .filter((i) => i.verdict === "risky")
+        .sort((a, b) => (SEV_WEIGHT[b.severity] || 0) - (SEV_WEIGHT[a.severity] || 0))
+        .slice(0, 3),
+    [items]
+  );
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return [...items]
+      .filter((i) => verdictFilter === "all" || i.verdict === verdictFilter)
+      .filter((i) => sevFilter.length === 0 || sevFilter.includes(i.severity))
+      .filter(
+        (i) =>
+          !needle ||
+          `${i.title} ${i.summary} ${i.clause}`.toLowerCase().includes(needle)
+      )
+      .sort(
+        (a, b) =>
+          (VERDICT_META[a.verdict]?.order ?? 9) - (VERDICT_META[b.verdict]?.order ?? 9) ||
+          (SEV_WEIGHT[b.severity] || 0) - (SEV_WEIGHT[a.severity] || 0)
+      );
+  }, [items, verdictFilter, sevFilter, query]);
+
+  const toggleSev = (s: Severity) => {
+    setSevFilter((prev) =>
+      prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
+    );
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-up">
+      {/* Section header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-bold text-[var(--text)]">
+            Consumer risk analysis
+          </h2>
+          <p className="mt-0.5 text-sm text-[var(--text-muted)]">
+            Evaluates 10 fine-print risk traps in one grounded pass and links each finding to its PDF page.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowMethod((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5" />
+            Methodology
+          </button>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => onRunScan(Boolean(risk?.ready))}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Radar className="h-4 w-4" />
+            )}
+            {risk?.ready ? "Re-scan risks" : "Analyze risks"}
+          </button>
+        </div>
+      </div>
+
+      {showMethod && (
+        <div className="glass-card p-4 text-sm text-[var(--text-muted)]">
+          <div className="font-semibold text-[var(--text)]">Weighted scoring formula (0–100)</div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
+            <li>Severity weights: <strong>High = 3</strong>, <strong>Medium = 2</strong>, <strong>Low = 1</strong>.</li>
+            <li>Verdict points: <strong>Risky = 1.0</strong>, <strong>Caution = 0.5</strong>, <strong>Safe / Not present = 0.0</strong>.</li>
+            <li>Each topic retrieves top-2 clauses via Hybrid RRF before LLM judgement (cached per document).</li>
+          </ul>
+        </div>
+      )}
+
+      {!geminiConfigured && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-4 py-3 text-sm text-[var(--risk-med)]">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>
+            <strong>GEMINI_API_KEY</strong> is not set on the backend yet. You can still browse Clauses, run the Hybrid Search Lab, and view highlighted PDF pages!
+          </span>
+        </div>
+      )}
+
+      {error && (
+        <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-3 text-sm text-[var(--risk-high)]">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="glass-card h-64 animate-pulse p-5">
+              <div className="h-4 w-1/3 rounded bg-[var(--border-strong)]" />
+              <div className="mt-6 h-36 rounded-xl bg-[var(--border)]" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loading && !risk?.ready && (
+        <div className="glass-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold text-[var(--text)]">
+                10 risk patterns queued for scanning
+              </h3>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Hit <strong>Analyze risks</strong> to evaluate every topic below against the indexed clauses.
+              </p>
+            </div>
+          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {patterns.map((p) => (
+              <div
+                key={p.id}
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/45 p-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-sm font-semibold text-[var(--text)]">{p.title}</span>
+                  <span
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                      p.severity === "high"
+                        ? "border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] text-[var(--risk-high)]"
+                        : p.severity === "medium"
+                        ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
+                        : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {p.severity}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs text-[var(--text-subtle)]">
+                  Focus: <span className="italic">{p.query}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!loading && risk?.ready && risk.score !== null && (
+        <>
+          {/* 3-chart executive overview */}
+          <div className="grid gap-4 lg:grid-cols-[1.05fr_1fr_1.35fr]">
+            <div className="glass-card p-5 text-center">
+              <div className="text-left">
+                <h3 className="font-display text-sm font-bold text-[var(--text)]">
+                  Overall risk score
+                </h3>
+                <p className="text-[11px] text-[var(--text-subtle)]">
+                  0 = favourable · 100 = high risk
+                </p>
+              </div>
+              <div className="mt-2">
+                <RiskGauge score={risk.score} level={risk.level || "Score"} />
+              </div>
+            </div>
+
+            <div className="glass-card p-5">
+              <h3 className="font-display text-sm font-bold text-[var(--text)]">
+                Verdict breakdown
+              </h3>
+              <p className="text-[11px] text-[var(--text-subtle)]">
+                {items.length} topics evaluated
+              </p>
+              <div className="mt-2 h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={donutData}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={48}
+                      outerRadius={74}
+                      paddingAngle={4}
+                    >
+                      {donutData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} stroke="transparent" />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--surface-solid)",
+                        border: "1px solid var(--border-strong)",
+                        borderRadius: 10,
+                        color: "var(--text)",
+                        fontSize: 12,
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="glass-card p-5">
+              <h3 className="font-display text-sm font-bold text-[var(--text)]">
+                Exposure by severity
+              </h3>
+              <p className="text-[11px] text-[var(--text-subtle)]">
+                Verdicts grouped by severity weight
+              </p>
+              <div className="mt-2 h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={stackData} layout="vertical" margin={{ left: 6, right: 12 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                    <XAxis
+                      type="number"
+                      allowDecimals={false}
+                      tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="severity"
+                      tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={60}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--surface-solid)",
+                        border: "1px solid var(--border-strong)",
+                        borderRadius: 10,
+                        color: "var(--text)",
+                        fontSize: 12,
+                      }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="Risky" stackId="a" fill="#f43f5e" barSize={20} />
+                    <Bar dataKey="Caution" stackId="a" fill="#f59e0b" barSize={20} />
+                    <Bar dataKey="Safe" stackId="a" fill="#10b981" barSize={20} />
+                    <Bar dataKey="Not present" stackId="a" fill="#64748b" radius={[0, 4, 4, 0]} barSize={20} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+
+          {/* Priority flags */}
+          {topRisks.length > 0 && (
+            <div>
+              <h3 className="font-display mb-3 flex items-center gap-2 text-base font-bold text-[var(--risk-high)]">
+                <AlertCircle className="h-4 w-4" />
+                Check these first
+              </h3>
+              <div className="grid gap-4 md:grid-cols-3">
+                {topRisks.map((it) => (
+                  <RiskCard
+                    key={`top-${it.id}`}
+                    item={it}
+                    clauses={clauses}
+                    onInspect={onInspect}
+                    onAsk={onAsk}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Filter toolbar */}
+          <div className="space-y-3">
+            <h3 className="font-display text-base font-bold text-[var(--text)]">
+              All risk findings
+            </h3>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex flex-wrap rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
+                {(["all", "risky", "caution", "safe", "not_present"] as const).map((v) => {
+                  const lbl =
+                    v === "all"
+                      ? `All (${items.length})`
+                      : `${VERDICT_META[v].label} (${counts[v]})`;
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setVerdictFilter(v)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        verdictFilter === v
+                          ? "bg-[var(--primary)] text-white"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {(["high", "medium", "low"] as Severity[]).map((s) => {
+                  const active = sevFilter.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => toggleSev(s)}
+                      className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition cursor-pointer ${
+                        active
+                          ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="relative min-w-[200px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-subtle)]" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter by keyword or clause…"
+                  aria-label="Filter risk findings"
+                  className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="glass-card p-8 text-center text-sm text-[var(--text-muted)]">
+                No risk findings match those filters.
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {filtered.map((it) => (
+                  <RiskCard
+                    key={it.id}
+                    item={it}
+                    clauses={clauses}
+                    onInspect={onInspect}
+                    onAsk={onAsk}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="text-[11px] text-[var(--text-subtle)]">
+            AI-generated review cached per document. Verify important clauses in the PDF viewer — not legal advice.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

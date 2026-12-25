@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #07080f;
+  --bg-elevated: #0d101c;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-hover: rgba(255, 255, 255, 0.065);
+  --surface-solid: #111426;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f0f2fb;
+  --text-muted: #98a0be;
+  --text-subtle: #69718e;
+  --primary: #6366f1;
+  --primary-strong: #4f46e5;
+  --primary-soft: rgba(99, 102, 241, 0.16);
+  --accent-pink: #ec4899;
+  --accent-teal: #2dd4bf;
+  --risk-high: #fb7185;
+  --risk-high-bg: rgba(244, 63, 94, 0.14);
+  --risk-high-border: rgba(251, 113, 133, 0.35);
+  --risk-med: #fbbf24;
+  --risk-med-bg: rgba(245, 158, 11, 0.14);
+  --risk-med-border: rgba(251, 191, 36, 0.35);
+  --risk-low: #34d399;
+  --risk-low-bg: rgba(16, 185, 129, 0.14);
+  --risk-low-border: rgba(52, 211, 153, 0.35);
+  --grid-dot: rgba(255, 255, 255, 0.045);
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --hl-bg: rgba(250, 204, 21, 0.25);
+  --hl-text: #fef08a;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --bg-elevated: #ffffff;
+  --surface: rgba(255, 255, 255, 0.9);
+  --surface-hover: #f1f3fa;
+  --surface-solid: #ffffff;
+  --border: rgba(17, 19, 34, 0.09);
+  --border-strong: rgba(17, 19, 34, 0.18);
+  --text: #111322;
+  --text-muted: #525975;
+  --text-subtle: #78809b;
+  --primary: #4f46e5;
+  --primary-strong: #4338ca;
+  --primary-soft: rgba(79, 70, 229, 0.10);
+  --accent-pink: #db2777;
+  --accent-teal: #0d9488;
+  --risk-high: #be123c;
+  --risk-high-bg: rgba(225, 29, 72, 0.09);
+  --risk-high-border: rgba(190, 18, 60, 0.25);
+  --risk-med: #b45309;
+  --risk-med-bg: rgba(217, 119, 6, 0.10);
+  --risk-med-border: rgba(180, 83, 9, 0.25);
+  --risk-low: #15803d;
+  --risk-low-bg: rgba(21, 128, 61, 0.10);
+  --risk-low-border: rgba(21, 128, 61, 0.25);
+  --grid-dot: rgba(17, 19, 34, 0.055);
+  --shadow-card: 0 10px 30px rgba(17, 19, 34, 0.06);
+  --hl-bg: rgba(250, 204, 21, 0.42);
+  --hl-text: #713f12;
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.docsy-bg {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(960px 560px at 8% -12%, rgba(99, 102, 241, 0.22), transparent 62%),
+    radial-gradient(780px 520px at 96% 4%, rgba(236, 72, 153, 0.11), transparent 58%),
+    radial-gradient(840px 600px at 52% 110%, rgba(45, 212, 191, 0.09), transparent 60%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+}
+
+[data-theme="light"] .docsy-bg {
+  background-image:
+    radial-gradient(960px 560px at 8% -12%, rgba(79, 70, 229, 0.10), transparent 62%),
+    radial-gradient(780px 520px at 96% 4%, rgba(219, 39, 119, 0.06), transparent 58%),
+    radial-gradient(840px 600px at 52% 110%, rgba(13, 148, 136, 0.05), transparent 60%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+}
+
+.glass-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-card-hover {
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+@media (hover: hover) {
+  .glass-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+}
+
+.hero-gradient-text {
+  background: linear-gradient(105deg, var(--text) 10%, #a5b4fc 50%, #f472b6 88%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerGrad 8s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .hero-gradient-text {
+  background: linear-gradient(105deg, #111322 0%, #4338ca 52%, #be185d 95%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes shimmerGrad {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(0.4deg); }
+}
+
+@keyframes floatAlt {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes gaugeDraw {
+  from { stroke-dashoffset: var(--gauge-circ); }
+  to { stroke-dashoffset: var(--gauge-offset); }
+}
+
+.animate-float { animation: floatSlow 6s ease-in-out infinite; }
+.animate-float-alt { animation: floatAlt 5s ease-in-out infinite; }
+.animate-fade-up { animation: fadeInUp 0.35s ease-out both; }
+.animate-slide-right { animation: slideInRight 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.gauge-arc { animation: gaugeDraw 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+mark.docsy-hl {
+  background: var(--hl-bg);
+  color: var(--hl-text);
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 600;
+}
+
+/* subtle custom scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

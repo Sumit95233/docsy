@@ -1,0 +1,1 @@
+"""DocSy FastAPI backend package."""
