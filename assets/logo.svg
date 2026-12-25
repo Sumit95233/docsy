@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="check" x1="16" y1="22" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="url(#bg)"/>
+  <path d="M13 11.5C13 10.67 13.67 10 14.5 10H24.5L31 16.5V32.5C31 33.33 30.33 34 29.5 34H14.5C13.67 34 13 33.33 13 32.5V11.5Z" fill="white" fill-opacity="0.96"/>
+  <path d="M24.5 10L31 16.5H26C25.17 16.5 24.5 15.83 24.5 15V10Z" fill="#C7D2FE"/>
+  <rect x="16.5" y="18.5" width="9" height="2" rx="1" fill="#818CF8"/>
+  <rect x="16.5" y="22.5" width="11" height="2" rx="1" fill="#C7D2FE"/>
+  <rect x="16.5" y="26.5" width="6.5" height="2" rx="1" fill="#F43F5E" fill-opacity="0.85"/>
+  <circle cx="30" cy="30" r="8" fill="#0F172A"/>
+  <circle cx="30" cy="30" r="6.8" fill="url(#check)"/>
+  <path d="M26.8 30.1L29 32.3L33.4 27.9" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="53" y="29" font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif" font-size="24" font-weight="800" letter-spacing="-0.03em" fill="#6366F1">DocSy</text>
+</svg>

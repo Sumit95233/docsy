@@ -10,10 +10,16 @@ class LLMClient:
     """Thin wrapper so the provider can be swapped later."""
 
     def __init__(self, model: str = GEMINI_MODEL) -> None:
-        if not GEMINI_API_KEY:
-            raise RuntimeError("GEMINI_API_KEY missing. Add it to your .env file.")
-        self.client = genai.Client(api_key=GEMINI_API_KEY)
         self.model = model
+        self._client = None
+
+    @property
+    def client(self):
+        if self._client is None:
+            if not GEMINI_API_KEY:
+                raise RuntimeError("GEMINI_API_KEY missing. Add it to your .env file.")
+            self._client = genai.Client(api_key=GEMINI_API_KEY)
+        return self._client
 
     def generate(self, system: str, prompt: str, retries: int = 4) -> str:
         config = types.GenerateContentConfig(system_instruction=system, temperature=0.1)

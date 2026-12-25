@@ -1,0 +1,128 @@
+# DocSy dual light/dark theme configuration
+# Uses Google Fonts (Plus Jakarta Sans, Inter, JetBrains Mono) and accessible contrast pairs.
+
+[theme]
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Plus Jakarta Sans':https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+baseFontSize = 14
+baseFontWeight = 400
+codeFontSize = "13px"
+codeFontWeight = 400
+headingFontSizes = ["32px", "22px", "17px", "15px", "14px", "12px"]
+headingFontWeights = [700, 700, 600, 600, 600, 500]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 700
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+paddingTop = "1.1rem"
+paddingBottom = "3rem"
+
+[theme.sidebar]
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.light]
+primaryColor = "#4F46E5"
+backgroundColor = "#FCFCFD"
+secondaryBackgroundColor = "#F2F4F9"
+codeBackgroundColor = "#EEF0F7"
+textColor = "#111322"
+linkColor = "#4338CA"
+borderColor = "#E1E4EF"
+codeTextColor = "#2D314F"
+blueColor = "#0284C7"
+greenColor = "#15803D"
+yellowColor = "#A16207"
+orangeColor = "#C2410C"
+redColor = "#BE123C"
+violetColor = "#6D28D9"
+grayColor = "#5B6078"
+chartCategoricalColors = [
+    "#4F46E5",
+    "#0D9488",
+    "#E11D48",
+    "#D97706",
+    "#0284C7",
+    "#7C3AED",
+    "#15803D",
+    "#64748B",
+]
+chartSequentialColors = [
+    "#EEF2FF",
+    "#E0E7FF",
+    "#C7D2FE",
+    "#A5B4FC",
+    "#818CF8",
+    "#6366F1",
+    "#4F46E5",
+    "#4338CA",
+    "#3730A3",
+    "#312E81",
+]
+dataframeBorderColor = "#E1E4EF"
+dataframeHeaderBackgroundColor = "#F3F4F9"
+dataframeHeaderTextColor = "#474C66"
+
+[theme.dark]
+primaryColor = "#554CE6"
+backgroundColor = "#090A12"
+secondaryBackgroundColor = "#131524"
+codeBackgroundColor = "#1A1D30"
+textColor = "#ECEEF8"
+linkColor = "#A5B4FC"
+borderColor = "#252942"
+codeTextColor = "#D4D8F0"
+blueColor = "#38BDF8"
+greenColor = "#34D399"
+yellowColor = "#FACC15"
+orangeColor = "#FB923C"
+redColor = "#FB7185"
+violetColor = "#A78BFA"
+grayColor = "#9499B8"
+chartCategoricalColors = [
+    "#6366F1",
+    "#2DD4BF",
+    "#FB7185",
+    "#FBBF24",
+    "#38BDF8",
+    "#A78BFA",
+    "#34D399",
+    "#94A3B8",
+]
+chartSequentialColors = [
+    "#161830",
+    "#1E2142",
+    "#272B59",
+    "#313670",
+    "#3E438C",
+    "#4D53AB",
+    "#5E64CC",
+    "#767BE0",
+    "#969BF0",
+    "#BCBFF7",
+]
+dataframeBorderColor = "#252942"
+dataframeHeaderBackgroundColor = "#111321"
+dataframeHeaderTextColor = "#B4B9D4"
+
+[theme.light.sidebar]
+backgroundColor = "#F5F6FA"
+secondaryBackgroundColor = "#ECEEF5"
+codeBackgroundColor = "#E6E9F2"
+textColor = "#111322"
+borderColor = "#E1E4EF"
+primaryColor = "#4F46E5"
+linkColor = "#4338CA"
+
+[theme.dark.sidebar]
+backgroundColor = "#0D0F1B"
+secondaryBackgroundColor = "#171A2C"
+codeBackgroundColor = "#1D2036"
+textColor = "#ECEEF8"
+borderColor = "#252942"
+primaryColor = "#554CE6"
+linkColor = "#A5B4FC"

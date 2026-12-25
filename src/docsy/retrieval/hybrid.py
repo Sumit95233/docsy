@@ -41,6 +41,38 @@ class HybridRetriever:
             ranked = rrf([[i for i, _ in vec], [i for i, _ in kw]])
         return [(self.chunks[i], s) for i, s in ranked[:k]]
 
+    def search_detailed(
+        self, query: str, k: int = 5, pool: int = 20
+    ) -> tuple[list[dict], float]:
+        """Run hybrid RRF in a single query-encode pass and return rank diagnostics."""
+        q_vec = self.embedder.embed_query(query)
+        vec = self.store.search(q_vec, pool)
+        kw = self.bm25.search(query, pool)
+        top_cosine = vec[0][1] if vec else 0.0
+
+        vec_rank = {i: r for r, (i, _) in enumerate(vec, start=1)}
+        vec_score = {i: s for i, s in vec}
+        kw_rank = {i: r for r, (i, _) in enumerate(kw, start=1)}
+        kw_score = {i: s for i, s in kw}
+
+        ranked = rrf([[i for i, _ in vec], [i for i, _ in kw]])
+        details: list[dict] = []
+        for idx, rrf_score in ranked[:k]:
+            cos = vec_score.get(idx)
+            if cos is None and len(self.store.vectors) > idx:
+                cos = float(self.store.vectors[idx] @ q_vec)
+            details.append(
+                {
+                    "chunk": self.chunks[idx],
+                    "rrf_score": float(rrf_score),
+                    "vector_rank": vec_rank.get(idx),
+                    "vector_score": float(cos) if cos is not None else None,
+                    "bm25_rank": kw_rank.get(idx),
+                    "bm25_score": float(kw_score[idx]) if idx in kw_score else None,
+                }
+            )
+        return details, float(top_cosine)
+
     def top_vector_score(self, query: str) -> float:
         """Best cosine similarity. RRF scores are rank-based, so confidence uses this."""
         return self.store.search(self.embedder.embed_query(query), 1)[0][1]
