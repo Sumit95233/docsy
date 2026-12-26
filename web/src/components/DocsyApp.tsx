@@ -216,6 +216,22 @@ export function DocsyApp() {
     [bookmarks, persistBookmarks, toast]
   );
 
+  const clearAllBookmarks = useCallback(() => {
+    persistBookmarks([]);
+    toast.push("All bookmarks cleared", "info");
+  }, [persistBookmarks, toast]);
+
+  const toggleTheme = useCallback(() => {
+    const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("docsy-theme-v2", next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   // Sync preferred language when user loads
   useEffect(() => {
     if (user?.preferred_language) setLanguage(user.preferred_language);
@@ -248,6 +264,9 @@ export function DocsyApp() {
       setAccountOpen(false);
       setPaletteOpen(false);
       setShortcutsOpen(false);
+      setSettingsOpen(false);
+      setExportOpen(false);
+      setActiveTab("home");
     }
   }, [ready, user]);
 
@@ -269,9 +288,15 @@ export function DocsyApp() {
     reloadLibrary();
   }, [reloadLibrary]);
 
-  // Global keyboard shortcuts (Cmd/Ctrl+K, ?, 1-4)
+  // Global keyboard shortcuts (Cmd/Ctrl+K, Esc, ?, U, 0-6)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSettingsOpen(false);
+        setExportOpen(false);
+        return;
+      }
+
       const tag = (e.target as HTMLElement | null)?.tagName;
       const inInput =
         tag === "INPUT" ||
@@ -288,23 +313,28 @@ export function DocsyApp() {
       if (e.key === "?") {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
-      } else if (doc && e.key === "1") {
-        setView("risk");
-      } else if (doc && e.key === "2") {
-        setView("ask");
-      } else if (doc && e.key === "3") {
-        setView("clauses");
-      } else if (doc && e.key === "4") {
-        setView("pdf");
-      } else if (doc && e.key === "5") {
-        setView("compare");
-      } else if (doc && e.key === "6") {
-        setView("saved");
+      } else if (e.key.toLowerCase() === "u") {
+        e.preventDefault();
+        fileRef.current?.click();
+      } else if (e.key === "0") {
+        setActiveTab("home");
+      } else if (e.key === "1") {
+        setActiveTab("risk");
+      } else if (e.key === "2") {
+        setActiveTab("ask");
+      } else if (e.key === "3") {
+        setActiveTab("clauses");
+      } else if (e.key === "4") {
+        setActiveTab("pdf");
+      } else if (e.key === "5") {
+        setActiveTab("compare");
+      } else if (e.key === "6") {
+        setActiveTab("saved");
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [doc]);
+  }, []);
 
   const hydrateDoc = useCallback(
     async (summary: DocumentSummary) => {
@@ -935,6 +965,7 @@ export function DocsyApp() {
               bookmarks={bookmarks}
               onUpdateNote={updateBookmarkNote}
               onRemove={removeBookmark}
+              onClearAll={clearAllBookmarks}
               onInspect={(target) => {
                 setDrawer(target);
                 toast.push("Load the document to preview its PDF page", "info", target.clause.label);
@@ -1003,9 +1034,13 @@ export function DocsyApp() {
               </span>
             </div>
 
-            {/* KPI strip */}
+            {/* Interactive KPI strip — click any card to jump to its view */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="glass-card p-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("pdf")}
+                className="glass-card glass-card-hover p-4 text-left cursor-pointer"
+              >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                   Pages indexed
                 </div>
@@ -1018,9 +1053,13 @@ export function DocsyApp() {
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                   {doc.word_count.toLocaleString()} words extracted
                 </div>
-              </div>
+              </button>
 
-              <div className="glass-card p-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("clauses")}
+                className="glass-card glass-card-hover p-4 text-left cursor-pointer"
+              >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                   Clauses
                 </div>
@@ -1030,9 +1069,13 @@ export function DocsyApp() {
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                   {doc.sections.length} hierarchical sections
                 </div>
-              </div>
+              </button>
 
-              <div className="glass-card p-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("risk")}
+                className="glass-card glass-card-hover p-4 text-left cursor-pointer"
+              >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                   Risk score
                 </div>
@@ -1052,11 +1095,15 @@ export function DocsyApp() {
                     : "—"}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {activeRisk?.ready ? activeRisk.level : "Not scanned yet"}
+                  {activeRisk?.ready ? activeRisk.level : "Click to scan"}
                 </div>
-              </div>
+              </button>
 
-              <div className="glass-card p-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("ask")}
+                className="glass-card glass-card-hover p-4 text-left cursor-pointer"
+              >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
                   Q&amp;A turns
                 </div>
@@ -1064,9 +1111,9 @@ export function DocsyApp() {
                   {nQuestions}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {nQuestions > 0 ? `${nCited} with verified cites` : "Hybrid RRF ready"}
+                  {nQuestions > 0 ? `${nCited} with verified cites` : "Click to ask"}
                 </div>
-              </div>
+              </button>
             </div>
 
             {docError && (
@@ -1137,6 +1184,7 @@ export function DocsyApp() {
                 bookmarks={bookmarks}
                 onUpdateNote={updateBookmarkNote}
                 onRemove={removeBookmark}
+                onClearAll={clearAllBookmarks}
                 onInspect={setDrawer}
                 onAsk={handleAskFromAnywhere}
               />
@@ -1172,9 +1220,13 @@ export function DocsyApp() {
         isSignedIn={Boolean(user)}
         clauses={clauses}
         onClose={() => setPaletteOpen(false)}
+        onSelectHome={() => setActiveTab("home")}
         onSelectView={setView}
+        onUploadPdf={() => fileRef.current?.click()}
         onLoadSample={() => handleSample("")}
         onRunRisk={() => handleRunRisk(Boolean(activeRisk?.ready))}
+        onSetLanguage={setLanguage}
+        onToggleTheme={toggleTheme}
         onInspectClause={setDrawer}
         onOpenAccount={() => setAccountOpen(true)}
         onOpenShortcuts={() => setShortcutsOpen(true)}

@@ -7,8 +7,14 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
-    const cur = document.documentElement.getAttribute("data-theme");
-    if (cur === "light" || cur === "dark") setTheme(cur);
+    const sync = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      if (cur === "light" || cur === "dark") setTheme(cur);
+    };
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
   }, []);
 
   const toggle = () => {
