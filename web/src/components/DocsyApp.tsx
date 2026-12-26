@@ -9,7 +9,6 @@ import {
   History,
   Keyboard,
   Lock,
-  LogIn,
   Menu,
   MessageSquare,
   Scale,
@@ -19,7 +18,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   askQuestion,
@@ -59,6 +57,7 @@ import type {
 import { AccountModal } from "./AccountModal";
 import { AskView } from "./AskView";
 import { useAuth } from "./AuthContext";
+import { AuthScreen } from "./AuthScreen";
 import { BrandLogo } from "./BrandLogo";
 import { ClauseDrawer } from "./ClauseDrawer";
 import { ClausesView } from "./ClausesView";
@@ -79,7 +78,7 @@ const VIEWS: { id: ViewId; label: string; icon: typeof Flag }[] = [
 
 export function DocsyApp() {
   const fileRef = useRef<HTMLInputElement>(null);
-  const { user, token, refreshUser } = useAuth();
+  const { user, token, ready, refreshUser } = useAuth();
   const toast = useToast();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -133,6 +132,19 @@ export function DocsyApp() {
       );
     fetchRiskPatterns().then(setPatterns).catch(() => {});
   }, []);
+
+  // Clear local workspace overlays/state when user signs out
+  useEffect(() => {
+    if (ready && !user) {
+      setDoc(null);
+      setClauses([]);
+      setPageDensity([]);
+      setDrawer(null);
+      setAccountOpen(false);
+      setPaletteOpen(false);
+      setShortcutsOpen(false);
+    }
+  }, [ready, user]);
 
   // Load saved library for signed-in member
   const reloadLibrary = useCallback(async () => {
@@ -402,14 +414,32 @@ export function DocsyApp() {
   ).length;
   const geminiConfigured = health ? health.gemini_configured : true;
 
-  const userInitials = user
-    ? user.name
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0]?.toUpperCase() || "")
-        .join("") || "U"
-    : "";
+  // Strict authentication gate: users must sign in before entering DocSy workspace
+  if (!ready) {
+    return (
+      <div className="docsy-bg flex min-h-dvh flex-col items-center justify-center gap-5 px-6">
+        <BrandLogo />
+        <div className="h-1 w-36 overflow-hidden rounded-full bg-[var(--border-strong)]">
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-indigo-500 to-violet-500" />
+        </div>
+        <p className="text-xs font-medium text-[var(--text-subtle)]">
+          Checking your session…
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen initialMode="login" embedded />;
+  }
+
+  const userInitials =
+    user.name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() || "")
+      .join("") || "U";
 
   const sidebarContent = (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
@@ -824,7 +854,7 @@ export function DocsyApp() {
 
             <ThemeToggle />
 
-            {user ? (
+            {user && (
               <button
                 type="button"
                 onClick={() => setAccountOpen(true)}
@@ -837,14 +867,6 @@ export function DocsyApp() {
                   {user.name.split(" ")[0]}
                 </span>
               </button>
-            ) : (
-              <Link
-                href="/login"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-3.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:brightness-110"
-              >
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Sign in</span>
-              </Link>
             )}
           </div>
         </header>
