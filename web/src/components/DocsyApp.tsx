@@ -548,7 +548,7 @@ export function DocsyApp() {
             key={t.id}
             type="button"
             onClick={() => setActiveTab(t.id)}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-150 cursor-pointer ${
               isActive
                 ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
                 : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
@@ -588,19 +588,19 @@ export function DocsyApp() {
         }}
       />
 
-      {/* Unified animated silk backdrop (toned down subtly behind workspace) */}
-      <div className="pointer-events-none fixed inset-0 z-0 opacity-60">
+      {/* Unified animated silk backdrop — rich crisp visibility behind frosted glass */}
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-95">
         <CourtroomBackdrop />
       </div>
 
-      {/* Sleek full-width frosted top navbar — zero left sidebar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/78 backdrop-blur-2xl">
+      {/* Sleek full-width frosted top navbar — uniform h-9 controls */}
+      <header className="anim-header sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/68 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           {/* Brand → Home */}
           <button
             type="button"
             onClick={() => setActiveTab("home")}
-            className="shrink-0 cursor-pointer text-left transition-transform hover:scale-[1.01]"
+            className="shrink-0 cursor-pointer text-left transition-transform duration-200 hover:scale-[1.02]"
           >
             <BrandLogo showTagline={false} />
           </button>
@@ -608,14 +608,14 @@ export function DocsyApp() {
           {/* Center horizontal feature tabs */}
           {renderTabBar(false)}
 
-          {/* Right action controls — clean, simple, everyday-friendly */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Right action controls — exact uniform h-9 height & rounded-xl radius */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={docLoading}
               onClick={() => fileRef.current?.click()}
               title="Upload a PDF file"
-              className="auth-cta-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60 sm:px-3"
+              className="auth-cta-btn inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
             >
               <Upload className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Upload PDF</span>
@@ -631,10 +631,10 @@ export function DocsyApp() {
                 }}
                 aria-label="Language and settings"
                 title="Language & settings"
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition cursor-pointer sm:px-2.5 ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition cursor-pointer ${
                   settingsOpen
                     ? "border-[var(--text)] bg-[var(--surface-hover)] text-[var(--text)]"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                    : "border-[var(--border)] bg-[var(--surface)]/80 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -644,7 +644,7 @@ export function DocsyApp() {
               {settingsOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setSettingsOpen(false)} />
-                  <div className="animate-modal absolute right-0 top-10 z-20 w-72 space-y-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-4 shadow-2xl">
+                  <div className="animate-modal absolute right-0 top-11 z-20 w-72 space-y-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-4 shadow-2xl">
                     <div className="space-y-2">
                       <div className="text-[11px] font-semibold text-[var(--text)]">
                         Choose your language
@@ -763,7 +763,7 @@ export function DocsyApp() {
               )}
             </div>
 
-            {doc && (
+            {doc && activeTab !== "home" && (
               <div className="relative">
                 <button
                   type="button"
@@ -772,7 +772,7 @@ export function DocsyApp() {
                     setSettingsOpen(false);
                   }}
                   aria-label="Export document reports"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 px-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span className="hidden xl:inline">Export</span>
@@ -780,7 +780,7 @@ export function DocsyApp() {
                 {exportOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
-                    <div className="animate-modal absolute right-0 top-10 z-20 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1.5 shadow-2xl">
+                    <div className="animate-modal absolute right-0 top-11 z-20 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1.5 shadow-2xl">
                       {activeRisk?.ready && (
                         <>
                           <button
@@ -859,9 +859,9 @@ export function DocsyApp() {
               <button
                 type="button"
                 onClick={() => setAccountOpen(true)}
-                className="inline-flex h-8 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] pl-1 pr-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--text)] cursor-pointer"
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/80 pl-1.5 pr-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--text)] cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--cta-bg)] font-display text-[10px] font-bold text-[var(--cta-fg)]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--cta-bg)] font-display text-[10px] font-bold text-[var(--cta-fg)]">
                   {userInitials}
                 </span>
                 <span className="hidden max-w-[84px] truncate sm:inline">
