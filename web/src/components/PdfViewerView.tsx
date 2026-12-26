@@ -60,6 +60,20 @@ export function PdfViewerView({
     setImgLoading(true);
   }, [imgUrl]);
 
+  // Silently prefetch adjacent pages (page ± 1) so flipping feels instant
+  useEffect(() => {
+    const preload = (p: number) => {
+      if (p < 1 || p > totalPages) return;
+      const img = new window.Image();
+      img.src = pageImageUrl(docId, p, hlTerms, zoom);
+    };
+    const timer = window.setTimeout(() => {
+      preload(pageNo + 1);
+      preload(pageNo - 1);
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [docId, pageNo, totalPages, hlTerms, zoom]);
+
   // Smooth keyboard ArrowLeft / ArrowRight flipping
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

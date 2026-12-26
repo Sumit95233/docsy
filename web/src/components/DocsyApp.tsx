@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Upload,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   askQuestion,
@@ -53,22 +54,57 @@ import type {
   SavedDocRecord,
   ViewId,
 } from "@/lib/types";
-import { AccountModal } from "./AccountModal";
-import { AskView } from "./AskView";
 import { useAuth } from "./AuthContext";
 import { AuthScreen } from "./AuthScreen";
 import { BrandLogo } from "./BrandLogo";
 import { CourtroomBackdrop } from "./CourtroomBackdrop";
-import { ClauseDrawer } from "./ClauseDrawer";
-import { ClausesView } from "./ClausesView";
-import { CompareView } from "./CompareView";
-import { PdfViewerView } from "./PdfViewerView";
-import { RiskView } from "./RiskView";
-import { SavedNotesView } from "./SavedNotesView";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { TabEmptyStarter } from "./TabEmptyStarter";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
+
+function ViewSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="glass-card h-20 p-5">
+        <div className="h-4 w-40 rounded bg-[var(--border-strong)]" />
+        <div className="mt-2.5 h-3 w-72 max-w-full rounded bg-[var(--border)]" />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="glass-card h-44" />
+        <div className="glass-card h-44" />
+      </div>
+    </div>
+  );
+}
+
+const loadRiskView = () => import("./RiskView").then((m) => ({ default: m.RiskView }));
+const loadAskView = () => import("./AskView").then((m) => ({ default: m.AskView }));
+const loadClausesView = () => import("./ClausesView").then((m) => ({ default: m.ClausesView }));
+const loadCompareView = () => import("./CompareView").then((m) => ({ default: m.CompareView }));
+const loadPdfViewerView = () => import("./PdfViewerView").then((m) => ({ default: m.PdfViewerView }));
+const loadSavedNotesView = () => import("./SavedNotesView").then((m) => ({ default: m.SavedNotesView }));
+const loadClauseDrawer = () => import("./ClauseDrawer").then((m) => ({ default: m.ClauseDrawer }));
+const loadAccountModal = () => import("./AccountModal").then((m) => ({ default: m.AccountModal }));
+
+const RiskView = dynamic(loadRiskView, { loading: ViewSkeleton });
+const AskView = dynamic(loadAskView, { loading: ViewSkeleton });
+const ClausesView = dynamic(loadClausesView, { loading: ViewSkeleton });
+const CompareView = dynamic(loadCompareView, { loading: ViewSkeleton });
+const PdfViewerView = dynamic(loadPdfViewerView, { loading: ViewSkeleton });
+const SavedNotesView = dynamic(loadSavedNotesView, { loading: ViewSkeleton });
+const ClauseDrawer = dynamic(loadClauseDrawer);
+const AccountModal = dynamic(loadAccountModal);
+
+const PREFETCH_MAP: Partial<Record<"home" | ViewId, () => Promise<unknown>>> = {
+  risk: loadRiskView,
+  ask: loadAskView,
+  clauses: loadClausesView,
+  compare: loadCompareView,
+  pdf: loadPdfViewerView,
+  saved: loadSavedNotesView,
+};
 
 const BOOKMARKS_KEY = "docsy-bookmarks-v1";
 
@@ -144,6 +180,7 @@ export function DocsyApp() {
   const [lastFile, setLastFile] = useState<File | null>(null);
 
   const [docLoading, setDocLoading] = useState(false);
+  const [hydrating, setHydrating] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
   const [riskLoading, setRiskLoading] = useState(false);
   const [riskError, setRiskError] = useState<string | null>(null);
@@ -163,19 +200,35 @@ export function DocsyApp() {
   }, []);
 
   const bookmarksRef = useRef<BookmarkItem[]>([]);
+  const noteFlushTimerRef = useRef<number | null>(null);
   useEffect(() => {
     bookmarksRef.current = bookmarks;
   }, [bookmarks]);
 
+  useEffect(() => {
+    return () => {
+      if (noteFlushTimerRef.current) window.clearTimeout(noteFlushTimerRef.current);
+    };
+  }, []);
+
   const persistBookmarks = useCallback(
-    (updater: BookmarkItem[] | ((prev: BookmarkItem[]) => BookmarkItem[])) => {
+    (updater: BookmarkItem[] | ((prev: BookmarkItem[]) => BookmarkItem[]), debounce = false) => {
       const next = typeof updater === "function" ? updater(bookmarksRef.current) : updater;
       bookmarksRef.current = next;
       setBookmarks(next);
-      try {
-        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-      } catch {
-        // ignore storage failure
+      const write = () => {
+        try {
+          localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarksRef.current));
+        } catch {
+          // ignore storage failure
+        }
+      };
+      if (debounce) {
+        if (noteFlushTimerRef.current) window.clearTimeout(noteFlushTimerRef.current);
+        noteFlushTimerRef.current = window.setTimeout(write, 220);
+      } else {
+        if (noteFlushTimerRef.current) window.clearTimeout(noteFlushTimerRef.current);
+        write();
       }
     },
     []
@@ -246,10 +299,12 @@ export function DocsyApp() {
 
   const updateBookmarkNote = useCallback(
     (docId: string, chunkId: string, note: string) => {
-      persistBookmarks((prev) =>
-        prev.map((b) =>
-          b.doc_id === docId && b.clause.chunk_id === chunkId ? { ...b, note } : b
-        )
+      persistBookmarks(
+        (prev) =>
+          prev.map((b) =>
+            b.doc_id === docId && b.clause.chunk_id === chunkId ? { ...b, note } : b
+          ),
+        true
       );
     },
     [persistBookmarks]
@@ -348,45 +403,60 @@ export function DocsyApp() {
       setDoc(summary);
       setDocError(null);
       setRiskError(null);
-      const [clRes, rkRes, ftRes, chRes] = await Promise.all([
-        fetchClauses(summary.doc_id),
-        fetchRisk(summary.doc_id, token).catch(() => null),
-        fetchKeyFacts(summary.doc_id).catch(() => null),
-        token && isMember
-          ? fetchHistoryChats(token, summary.doc_id).catch(() => [])
-          : Promise.resolve([]),
-      ]);
-      setClauses(clRes.clauses);
-      setPageDensity(clRes.page_density);
-      if (ftRes) {
-        setFactsByDoc((prev) => ({ ...prev, [summary.doc_id]: ftRes }));
-      }
-      if (rkRes?.ready) {
-        setRiskByDoc((prev) => ({ ...prev, [summary.doc_id]: rkRes }));
-      }
-      if (chRes.length > 0) {
-        const restored: ChatMessage[] = [];
-        for (const item of chRes) {
-          restored.push({
-            id: `u-${item.id}`,
-            role: "user",
-            content: item.question,
-            timestamp: item.created_at,
-          });
-          restored.push({
-            id: `a-${item.id}`,
-            role: "assistant",
-            question: item.question,
-            answer: item.answer,
-            followups: item.answer.abstained
-              ? []
-              : buildFollowups(item.question, summary.doc_type, item.answer.citations),
-            timestamp: item.created_at,
-          });
-        }
-        setChatsByDoc((prev) => ({ ...prev, [summary.doc_id]: restored }));
-      }
       setActiveTab((cur) => (cur === "home" ? "risk" : cur));
+      setHydrating(true);
+
+      const clPromise = fetchClauses(summary.doc_id)
+        .then((clRes) => {
+          setClauses(clRes.clauses);
+          setPageDensity(clRes.page_density);
+        })
+        .catch(() => {});
+
+      const ftPromise = fetchKeyFacts(summary.doc_id)
+        .then((ftRes) => {
+          if (ftRes) setFactsByDoc((prev) => ({ ...prev, [summary.doc_id]: ftRes }));
+        })
+        .catch(() => {});
+
+      const rkPromise = fetchRisk(summary.doc_id, token)
+        .then((rkRes) => {
+          if (rkRes?.ready) setRiskByDoc((prev) => ({ ...prev, [summary.doc_id]: rkRes }));
+        })
+        .catch(() => {});
+
+      const chPromise =
+        token && isMember
+          ? fetchHistoryChats(token, summary.doc_id)
+              .then((chRes) => {
+                if (chRes.length > 0) {
+                  const restored: ChatMessage[] = [];
+                  for (const item of chRes) {
+                    restored.push({
+                      id: `u-${item.id}`,
+                      role: "user",
+                      content: item.question,
+                      timestamp: item.created_at,
+                    });
+                    restored.push({
+                      id: `a-${item.id}`,
+                      role: "assistant",
+                      question: item.question,
+                      answer: item.answer,
+                      followups: item.answer.abstained
+                        ? []
+                        : buildFollowups(item.question, summary.doc_type, item.answer.citations),
+                      timestamp: item.created_at,
+                    });
+                  }
+                  setChatsByDoc((prev) => ({ ...prev, [summary.doc_id]: restored }));
+                }
+              })
+              .catch(() => {})
+          : Promise.resolve();
+
+      await Promise.all([clPromise, ftPromise, rkPromise, chPromise]);
+      setHydrating(false);
       reloadLibrary();
     },
     [token, isMember, reloadLibrary]
@@ -616,6 +686,8 @@ export function DocsyApp() {
           <button
             key={t.id}
             type="button"
+            onMouseEnter={() => PREFETCH_MAP[t.id]?.()}
+            onFocus={() => PREFETCH_MAP[t.id]?.()}
             onClick={() => setActiveTab(t.id)}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-150 cursor-pointer ${
               isActive
@@ -644,6 +716,9 @@ export function DocsyApp() {
 
   return (
     <div className="docsy-bg relative flex min-h-dvh flex-col">
+      {(docLoading || hydrating || riskLoading || chatLoading) && (
+        <div className="top-progress-line" role="progressbar" aria-label="Loading" />
+      )}
       {/* Hidden shared PDF upload input */}
       <input
         ref={fileRef}
@@ -949,6 +1024,7 @@ export function DocsyApp() {
 
       {/* Main full-width workspace content */}
       <main className="relative z-10 flex-1">
+        <ErrorBoundary>
         {activeTab === "home" ? (
           <WelcomeHero
             sampleAvailable={health?.sample_available !== false}
@@ -1201,6 +1277,7 @@ export function DocsyApp() {
             )}
           </div>
         )}
+        </ErrorBoundary>
       </main>
 
       {/* Overlays */}
