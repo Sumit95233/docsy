@@ -46,6 +46,7 @@ from docsy.retrieval.hybrid import HybridRetriever
 from docsy.risk.analyzer import PATTERNS, RiskItem, analyze
 
 SAMPLE_PDF = ROOT / "data" / "samples" / "health_insurance_policy.pdf"
+SAMPLE_PDF_B = ROOT / "data" / "samples" / "health_insurance_plan_b.pdf"
 MAX_DOCS = int(os.getenv("DOCSY_MAX_DOCS", "12"))
 MAX_UPLOAD_MB = int(os.getenv("DOCSY_MAX_UPLOAD_MB", "25"))
 
@@ -614,6 +615,25 @@ async def compare_with_upload(
         doc_a.chunks,
         doc_a.indexed_pages,
         safe_name_b,
+        chunks_b,
+        len(pages_b),
+    )
+
+
+@app.post("/api/documents/{doc_id}/compare/sample")
+def compare_with_sample(doc_id: str) -> dict[str, Any]:
+    doc_a = _require_doc(doc_id)
+    if not SAMPLE_PDF_B.exists():
+        raise HTTPException(status_code=404, detail="Sample Plan B PDF not found on server.")
+    pages_b = load_pdf(SAMPLE_PDF_B)
+    chunks_b = split_into_clauses(pages_b)
+    if not chunks_b:
+        raise HTTPException(status_code=422, detail="No extractable text found in Sample Plan B PDF.")
+    return compare_documents(
+        doc_a.filename,
+        doc_a.chunks,
+        doc_a.indexed_pages,
+        SAMPLE_PDF_B.name,
         chunks_b,
         len(pages_b),
     )
