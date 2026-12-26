@@ -20,12 +20,13 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
-import { BrandLogo } from "./BrandLogo";
+import { BrandLogo, BrandMark } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 
 type ShowcaseTab = "citation" | "risk" | "abstain";
 const SHOWCASE_ORDER: ShowcaseTab[] = ["citation", "risk", "abstain"];
+const STACK_BADGES = ["FastAPI", "Next.js 16", "PyMuPDF", "BM25 + RRF", "bge-small", "Gemini"];
 
 function evaluatePassword(pw: string) {
   const checks = {
@@ -69,7 +70,6 @@ function ShowcasePreview() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Mini preview tab pills with auto-progress line */}
       <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)]/85 p-1 backdrop-blur-md">
         {(
           [
@@ -94,7 +94,7 @@ function ShowcasePreview() {
               {active && !paused && (
                 <span
                   key={tab}
-                  className="tab-progress absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-400 to-pink-400"
+                  className="tab-progress absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-400 to-teal-300"
                 />
               )}
             </button>
@@ -102,8 +102,7 @@ function ShowcasePreview() {
         })}
       </div>
 
-      {/* Preview card */}
-      <div className="glass-card glow-border auth-beam min-h-[142px] p-4 sm:p-5">
+      <div className="glass-card glow-border auth-beam min-h-[144px] p-4 sm:p-5">
         {tab === "citation" && (
           <div key="cit" className="animate-fade-up">
             <div className="flex items-center justify-between gap-2">
@@ -215,7 +214,6 @@ export function AuthScreen({
   const { user, login, register, continueAsGuest } = useAuth();
   const toast = useToast();
 
-  // Always default to "login" (Sign in) when embedded or unspecified
   const [mode, setMode] = useState<"login" | "register">(
     embedded ? "login" : initialMode
   );
@@ -328,47 +326,48 @@ export function AuthScreen({
       {/* Unified ambient aurora orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -left-32 -top-32 h-[460px] w-[460px] rounded-full bg-indigo-500/24 blur-[120px]"
+        className="pointer-events-none fixed -left-32 -top-32 h-[480px] w-[480px] rounded-full bg-indigo-500/22 blur-[130px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-36 right-[-8%] h-[420px] w-[420px] rounded-full bg-violet-500/18 blur-[120px]"
+        className="pointer-events-none fixed -bottom-36 right-[-6%] h-[440px] w-[440px] rounded-full bg-violet-500/16 blur-[130px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed left-[42%] top-[36%] h-[300px] w-[300px] rounded-full bg-teal-400/9 blur-[120px]"
+        className="pointer-events-none fixed left-[40%] top-[34%] h-[320px] w-[320px] rounded-full bg-teal-400/10 blur-[130px]"
       />
 
-      {/* Minimal top bar (NO "Back to app") */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-3 lg:px-12">
+      {/* Minimal industry-grade header */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-3.5 lg:px-12">
         <div className="flex items-center gap-3">
           <BrandLogo />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            Hybrid RAG v3.0
+            v3.0 Live
           </span>
         </div>
         <ThemeToggle />
       </header>
 
-      {/* Main split layout sized cleanly to fit inside laptop viewports */}
+      {/* Single-viewport split showcase + focused login card */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-10">
-        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
-          {/* Left showcase */}
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.14fr_0.86fr] lg:gap-14">
+          {/* Left editorial product showcase */}
           <section className="hidden flex-col gap-5 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display hero-gradient-text text-4xl font-extrabold leading-[1.05] xl:text-[50px]">
+              <h1 className="font-display hero-gradient-text text-4xl font-extrabold leading-[1.04] xl:text-[52px]">
                 Every clause verified.
                 <br />
                 Zero guesswork.
               </h1>
               <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
-                Scan insurance policies, rental leases, and loan agreements with Hybrid RRF search and highlighted page-level PDF proof.
+                Contract &amp; policy intelligence engineered with Hybrid RRF search, strict citation validation, and highlighted page-level PDF proof.
               </p>
             </div>
 
             <ShowcasePreview />
 
+            {/* Benchmark strip */}
             <div className="flex items-center gap-6 border-t border-[var(--border)] pt-4">
               {[
                 { value: "1.00", label: "hit@5 Hybrid" },
@@ -387,66 +386,69 @@ export function AuthScreen({
                 </div>
               ))}
             </div>
+
+            {/* Subtle real engineering stack badges */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                Built with
+              </span>
+              {STACK_BADGES.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-[var(--border)] bg-[var(--surface)]/70 px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
           </section>
 
-          {/* Right auth card — Sign in ALWAYS first & primary */}
-          <section className="mx-auto w-full max-w-[420px] animate-fade-up">
-            <div className="glass-card glow-border auth-beam p-6 sm:p-7">
-              <div className="text-center">
+          {/* Right clean, focused Stripe/Linear-style login card (NO clunky tab switcher) */}
+          <section className="mx-auto w-full max-w-[408px] animate-fade-up">
+            <div
+              className="glass-card glow-border auth-beam p-7 sm:p-8"
+              style={{
+                boxShadow:
+                  "0 28px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10)",
+              }}
+            >
+              {/* Centered emblem with soft ambient halo */}
+              <div className="flex flex-col items-center text-center">
+                <div className="relative mb-3.5">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-indigo-500/35 via-violet-500/20 to-teal-400/25 blur-lg"
+                  />
+                  <div className="relative">
+                    <BrandMark size={48} />
+                  </div>
+                </div>
+
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">
                   {mode === "login" ? "Sign in to DocSy" : "Create your account"}
                 </h2>
-                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                   {mode === "login"
-                    ? "Enter your credentials to access your workspace."
-                    : "Save your analyzed contracts, risk scores, and citations."}
+                    ? "Enter your email and password to continue."
+                    : "Get started with your personal DocSy workspace."}
                 </p>
-              </div>
-
-              {/* Sliding pill segmented switcher (Sign in ALWAYS left / first) */}
-              <div className="relative mt-4 grid grid-cols-2 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/85 p-1">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-lg bg-[var(--bg-elevated)] shadow-sm ring-1 ring-[var(--border-strong)] transition-transform duration-200 ease-out"
-                  style={{
-                    transform: mode === "login" ? "translateX(4px)" : "translateX(calc(100% + 4px))",
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    mode === "login" ? "text-[var(--text)]" : "text-[var(--text-subtle)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode("register")}
-                  className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    mode === "register" ? "text-[var(--text)]" : "text-[var(--text-subtle)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  Create account
-                </button>
               </div>
 
               {error && (
                 <div
                   key={shakeKey}
                   role="alert"
-                  className="animate-shake mt-3.5 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
+                  className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
                 >
                   <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+              <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
                 {mode === "register" && (
                   <div>
-                    <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                    <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
                       Full name
                     </label>
                     <div className="relative">
@@ -466,7 +468,7 @@ export function AuthScreen({
                 )}
 
                 <div>
-                  <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
+                  <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
                     Email address
                   </label>
                   <div className="relative">
@@ -478,14 +480,14 @@ export function AuthScreen({
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="name@company.com"
                       className="auth-input"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-1 flex items-center justify-between">
+                  <div className="mb-1.5 flex items-center justify-between">
                     <label htmlFor="auth-password" className="text-xs font-medium text-[var(--text-muted)]">
                       Password
                     </label>
@@ -560,7 +562,7 @@ export function AuthScreen({
                 </div>
 
                 {mode === "login" && (
-                  <label className="flex items-center gap-2 pt-0.5 text-xs text-[var(--text-muted)] cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={remember}
@@ -574,7 +576,7 @@ export function AuthScreen({
                 <button
                   type="submit"
                   disabled={loading || guestLoading}
-                  className="auth-primary-btn mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
+                  className="auth-primary-btn flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -587,7 +589,7 @@ export function AuthScreen({
                 </button>
               </form>
 
-              <div className="my-3.5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+              <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
                 <div className="h-px flex-1 bg-[var(--border)]" />
                 <span>or</span>
                 <div className="h-px flex-1 bg-[var(--border)]" />
@@ -606,39 +608,40 @@ export function AuthScreen({
                 )}
                 Continue with Guest Session (24h)
               </button>
-
-              <p className="mt-3.5 text-center text-xs text-[var(--text-muted)]">
-                {mode === "login" ? (
-                  <>
-                    New to DocSy?{" "}
-                    <button
-                      type="button"
-                      onClick={() => switchMode("register")}
-                      className="font-semibold text-[var(--primary)] hover:underline cursor-pointer"
-                    >
-                      Create an account
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Already have an account?{" "}
-                    <button
-                      type="button"
-                      onClick={() => switchMode("login")}
-                      className="font-semibold text-[var(--primary)] hover:underline cursor-pointer"
-                    >
-                      Sign in
-                    </button>
-                  </>
-                )}
-              </p>
             </div>
+
+            {/* Subtle classic industry sign-up / sign-in footer below the card */}
+            <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
+              {mode === "login" ? (
+                <>
+                  Don&apos;t have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchMode("register")}
+                    className="font-semibold text-[var(--text)] underline decoration-indigo-400/60 underline-offset-4 transition hover:text-[var(--primary)] cursor-pointer"
+                  >
+                    Sign up
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchMode("login")}
+                    className="font-semibold text-[var(--text)] underline decoration-indigo-400/60 underline-offset-4 transition hover:text-[var(--primary)] cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </>
+              )}
+            </p>
           </section>
         </div>
       </main>
 
-      {/* Bottom trust footer cleanly inside 100dvh */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/70 px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
+      {/* Clean trust footer inside 100dvh */}
+      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/65 px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           Protected with salted scrypt &amp; HS256 JWT sessions
@@ -675,7 +678,7 @@ export function AuthScreen({
               </button>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can create a fresh account anytime or launch a 24-hour Guest Session instantly.
+              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can register a new account anytime or launch a 24-hour Guest Session immediately.
             </p>
             <div className="mt-4 flex gap-2">
               <button
@@ -686,7 +689,7 @@ export function AuthScreen({
                 }}
                 className="flex-1 rounded-xl bg-[var(--primary)] py-2 text-xs font-semibold text-white cursor-pointer"
               >
-                Create account
+                Sign up
               </button>
               <button
                 type="button"
