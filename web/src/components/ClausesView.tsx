@@ -174,7 +174,7 @@ export function ClausesView({
                 type="button"
                 disabled={labLoading || !labQ.trim()}
                 onClick={handleRunLab}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-5 text-sm font-semibold text-[#09090b] transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 {labLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
                 Compare

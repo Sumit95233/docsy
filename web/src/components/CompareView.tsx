@@ -76,7 +76,7 @@ export function CompareView({
             type="button"
             disabled={loading}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-4 py-2 text-xs font-semibold text-[#09090b] shadow-lg shadow-amber-500/15 hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {result ? "Compare another PDF" : "Upload Doc B (.pdf)"}

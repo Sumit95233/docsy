@@ -118,7 +118,7 @@ export function AccountModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#e0b464] to-[#10b981] font-display text-sm font-bold text-[#09090b] shadow-lg shadow-amber-500/15">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--cta-bg)] font-display text-sm font-bold text-[var(--cta-fg)]">
               {initials}
             </div>
             <div>

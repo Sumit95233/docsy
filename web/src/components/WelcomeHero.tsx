@@ -142,7 +142,7 @@ export function WelcomeHero({
       <section className="glass-card glow-border relative overflow-hidden p-6 sm:p-10 lg:p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/12 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -233,7 +233,7 @@ export function WelcomeHero({
                   type="button"
                   disabled={loading}
                   onClick={onLoadSample}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-5 py-2.5 text-sm font-semibold text-[#09090b] shadow-lg shadow-amber-500/20 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -267,7 +267,7 @@ export function WelcomeHero({
             <div className="space-y-3">
               <div className="glass-card p-5">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-                  <span className="rounded-lg bg-[#e0b464] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#09090b]">
+                  <span className="rounded-lg bg-[var(--cta-bg)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--cta-fg)]">
                     § 9.A.2
                   </span>
                   <span className="text-[11px] font-medium text-[var(--text-subtle)]">
@@ -574,7 +574,7 @@ export function WelcomeHero({
                 type="button"
                 disabled={loading}
                 onClick={onLoadSample}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-5 py-2.5 text-sm font-semibold text-[#09090b] shadow-lg shadow-amber-500/20 hover:brightness-110 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
                 Launch demo now

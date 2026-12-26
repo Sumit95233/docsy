@@ -24,7 +24,7 @@ export default function NotFound() {
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
           <Link
             href="/login"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-5 py-2.5 text-sm font-semibold text-[#09090b] shadow-lg shadow-amber-500/20 transition hover:brightness-110"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90"
           >
             <LogIn className="h-4 w-4" />
             Sign in to DocSy
