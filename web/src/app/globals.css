@@ -181,25 +181,33 @@ body {
   background: radial-gradient(circle, rgba(29, 78, 216, 0.05) 0%, transparent 70%);
 }
 
-/* Atmospheric hidden-face courtroom lawyer backdrop */
-@keyframes beamBreathe {
-  0%, 100% { opacity: 0.72; }
-  50% { opacity: 1; }
+/* Atmospheric real UK Supreme Court photography blended cleanly to DocSy palette */
+@keyframes kenBurnsSubtle {
+  0%, 100% { transform: scale(1.0); }
+  50% { transform: scale(1.045); }
 }
 
-.courtroom-layer {
-  opacity: 0.78;
-  transition: opacity 0.35s ease;
+.courtroom-photo {
+  opacity: 0.68;
+  animation: kenBurnsSubtle 24s ease-in-out infinite;
+  transition: opacity 0.35s ease, filter 0.35s ease;
 }
 
-.courtroom-beam {
-  animation: beamBreathe 9s ease-in-out infinite;
+.courtroom-scrim {
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 42%, rgba(8, 10, 15, 0.14) 0%, rgba(8, 10, 15, 0.64) 72%, rgba(8, 10, 15, 0.90) 100%),
+    linear-gradient(90deg, rgba(8, 10, 15, 0.56) 0%, rgba(8, 10, 15, 0.18) 48%, rgba(8, 10, 15, 0.44) 100%);
 }
 
-[data-theme="light"] .courtroom-layer {
-  opacity: 0.13;
+[data-theme="light"] .courtroom-photo {
+  opacity: 0.16;
+  filter: grayscale(1) contrast(1.1) brightness(1.15);
   mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.2);
+}
+
+[data-theme="light"] .courtroom-scrim {
+  background:
+    radial-gradient(ellipse 72% 76% at 50% 44%, rgba(247, 246, 242, 0.25) 0%, rgba(247, 246, 242, 0.80) 78%, rgba(247, 246, 242, 0.96) 100%);
 }
 
 /* Soft floating light dust particles */
