@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import threading
+import uuid
 from collections import OrderedDict
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -12,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
@@ -22,6 +23,17 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from api.auth import (
+    GUEST_TTL_SECONDS,
+    create_token,
+    decode_token,
+    hash_password,
+    load_or_create_secret,
+    validate_email,
+    validate_password,
+    verify_password,
+)
+from api.db import DocsyStore, default_db_path
 from docsy.config import GEMINI_API_KEY
 from docsy.generation.answerer import Answerer
 from docsy.ingestion.clause_splitter import split_into_clauses
@@ -66,6 +78,9 @@ class _State:
         self.lock = threading.Lock()
         self.embedder: Embedder | None = None
         self.docs: OrderedDict[str, DocSession] = OrderedDict()
+        db_path = default_db_path()
+        self.store = DocsyStore(db_path)
+        self.jwt_secret = load_or_create_secret(db_path)
 
     def get_embedder(self) -> Embedder:
         with self.lock:
@@ -144,6 +159,55 @@ def _build_summary(doc: DocSession) -> dict[str, Any]:
         "is_sample": doc.filename == SAMPLE_PDF.name and doc.extra.get("is_sample", False),
         "has_risk_report": doc.risk_cache is not None,
     }
+
+
+def _optional_user(authorization: str | None) -> dict[str, Any] | None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    token = authorization.split(" ", 1)[1].strip()
+    if not token:
+        return None
+    try:
+        claims = decode_token(token, state.jwt_secret)
+    except ValueError:
+        return None
+    uid = str(claims.get("sub", ""))
+    if not uid:
+        return None
+    if claims.get("role") == "guest":
+        return {
+            "id": uid,
+            "name": claims.get("name", "Guest Explorer"),
+            "email": claims.get("email", "guest@docsy.demo"),
+            "role": "guest",
+            "preferred_language": "English",
+            "created_at": "",
+        }
+    return state.store.get_user_by_id(uid)
+
+
+def _require_user(authorization: str | None) -> dict[str, Any]:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Authentication required. Please sign in.")
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        claims = decode_token(token, state.jwt_secret)
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    uid = str(claims.get("sub", ""))
+    if claims.get("role") == "guest":
+        return {
+            "id": uid,
+            "name": claims.get("name", "Guest Explorer"),
+            "email": claims.get("email", "guest@docsy.demo"),
+            "role": "guest",
+            "preferred_language": "English",
+            "created_at": "",
+        }
+    user = state.store.get_user_by_id(uid)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Account not found. Please sign in again.")
+    return user
 
 
 def _index_pdf(
@@ -231,9 +295,16 @@ def _require_gemini() -> None:
         )
 
 
+def _persist_history_if_user(user: dict[str, Any] | None, summary: dict[str, Any]) -> None:
+    if user and user.get("role") != "guest":
+        try:
+            state.store.upsert_document_history(user["id"], summary)
+        except Exception as exc:
+            print(f"[DocSy API] Warning: failed to save doc history: {exc}", flush=True)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Pre-warm embedding model during startup if requested (default on in production container)
     if os.getenv("DOCSY_PRELOAD_MODEL", "1") == "1":
         try:
             state.get_embedder()
@@ -244,8 +315,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="DocSy API",
-    description="Citation-grounded Hybrid RAG backend for insurance policies, leases, and loan agreements.",
-    version="2.0.0",
+    description="Citation-grounded Hybrid RAG backend with user authentication and SQLite history persistence.",
+    version="3.0.0",
     lifespan=lifespan,
 )
 
@@ -258,6 +329,27 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=80)
+    email: str = Field(..., min_length=5, max_length=254)
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class ProfileUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=80)
+    preferred_language: str | None = None
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class SampleRequest(BaseModel):
@@ -279,11 +371,13 @@ class RiskRequest(BaseModel):
     force: bool = False
 
 
+# ---------------- Health & metadata ----------------
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {
         "status": "ok",
-        "version": "2.0.0",
+        "version": "3.0.0",
+        "auth_enabled": True,
         "model_loaded": state.embedder is not None,
         "gemini_configured": bool(GEMINI_API_KEY),
         "sample_available": SAMPLE_PDF.exists(),
@@ -297,20 +391,175 @@ def risk_patterns() -> dict[str, Any]:
     return {"patterns": patterns}
 
 
+# ---------------- Authentication ----------------
+@app.post("/api/auth/register")
+def register(body: RegisterRequest) -> dict[str, Any]:
+    try:
+        email = validate_email(body.email)
+        password = validate_password(body.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    name = body.name.strip()
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter your full name (at least 2 characters).")
+
+    if state.store.get_user_by_email(email) is not None:
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Try signing in.")
+
+    user = state.store.create_user(name, email, hash_password(password), role="user")
+    token = create_token({"sub": user["id"], "role": user["role"], "email": user["email"]}, state.jwt_secret)
+    stats = state.store.get_user_stats(user["id"])
+    return {"token": token, "user": {**user, "stats": stats}}
+
+
+@app.post("/api/auth/login")
+def login(body: LoginRequest) -> dict[str, Any]:
+    email = body.email.strip().lower()
+    user = state.store.get_user_by_email(email, include_hash=True)
+    if user is None or not verify_password(body.password, user.get("password_hash", "")):
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    token = create_token({"sub": user["id"], "role": user["role"], "email": user["email"]}, state.jwt_secret)
+    public_user = {k: v for k, v in user.items() if k != "password_hash"}
+    stats = state.store.get_user_stats(user["id"])
+    return {"token": token, "user": {**public_user, "stats": stats}}
+
+
+@app.post("/api/auth/guest")
+def guest_login() -> dict[str, Any]:
+    guest_id = f"guest_{uuid.uuid4().hex[:10]}"
+    user = {
+        "id": guest_id,
+        "name": "Guest Explorer",
+        "email": "guest@docsy.demo",
+        "role": "guest",
+        "preferred_language": "English",
+        "created_at": "",
+        "stats": {"documents_analyzed": 0, "risk_scans": 0, "questions_saved": 0},
+    }
+    token = create_token(
+        {"sub": guest_id, "role": "guest", "name": user["name"], "email": user["email"]},
+        state.jwt_secret,
+        ttl_seconds=GUEST_TTL_SECONDS,
+    )
+    return {"token": token, "user": user}
+
+
+@app.get("/api/auth/me")
+def get_me(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    user = _require_user(authorization)
+    stats = (
+        {"documents_analyzed": 0, "risk_scans": 0, "questions_saved": 0}
+        if user.get("role") == "guest"
+        else state.store.get_user_stats(user["id"])
+    )
+    return {"user": {**user, "stats": stats}}
+
+
+@app.patch("/api/auth/me")
+def update_me(
+    body: ProfileUpdateRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        raise HTTPException(status_code=403, detail="Create a free account to save profile changes.")
+    updated = state.store.update_user_profile(
+        user["id"],
+        name=body.name,
+        preferred_language=body.preferred_language,
+    )
+    if updated is None:
+        raise HTTPException(status_code=404, detail="User not found.")
+    stats = state.store.get_user_stats(user["id"])
+    return {"user": {**updated, "stats": stats}}
+
+
+@app.post("/api/auth/password")
+def change_password(
+    body: PasswordChangeRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        raise HTTPException(status_code=403, detail="Guest accounts do not have a password.")
+    full = state.store.get_user_by_id(user["id"], include_hash=True)
+    if full is None or not verify_password(body.current_password, full.get("password_hash", "")):
+        raise HTTPException(status_code=401, detail="Current password is incorrect.")
+    try:
+        new_pw = validate_password(body.new_password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    state.store.update_user_password(user["id"], hash_password(new_pw))
+    return {"ok": True}
+
+
+# ---------------- Saved library / history ----------------
+@app.get("/api/history/documents")
+def history_documents(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        return {"documents": []}
+    return {"documents": state.store.list_document_history(user["id"])}
+
+
+@app.delete("/api/history/documents/{doc_id}")
+def delete_history_document(
+    doc_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        return {"ok": True}
+    state.store.delete_document_history(user["id"], doc_id)
+    return {"ok": True}
+
+
+@app.get("/api/history/documents/{doc_id}/chats")
+def history_chats(
+    doc_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        return {"chats": []}
+    return {"chats": state.store.list_chats(user["id"], doc_id)}
+
+
+@app.delete("/api/history/documents/{doc_id}/chats")
+def clear_history_chats(
+    doc_id: str,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    user = _require_user(authorization)
+    if user.get("role") == "guest":
+        return {"ok": True}
+    state.store.clear_chats(user["id"], doc_id)
+    return {"ok": True}
+
+
+# ---------------- Documents & RAG ----------------
 @app.post("/api/documents")
 async def upload_document(
     file: UploadFile = File(...),
     skip_pages: str = Form(default=""),
+    authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Please upload a valid .pdf file.")
     pdf_bytes = await file.read()
     session = _index_pdf(pdf_bytes, file.filename, skip_pages_spec=skip_pages)
-    return _build_summary(session)
+    summary = _build_summary(session)
+    _persist_history_if_user(_optional_user(authorization), summary)
+    return summary
 
 
 @app.post("/api/documents/sample")
-def load_sample(body: SampleRequest | None = None) -> dict[str, Any]:
+def load_sample(
+    body: SampleRequest | None = None,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
     if not SAMPLE_PDF.exists():
         raise HTTPException(status_code=404, detail="Sample policy PDF not found on server.")
     skip_spec = body.skip_pages if body else ""
@@ -320,7 +569,9 @@ def load_sample(body: SampleRequest | None = None) -> dict[str, Any]:
         skip_pages_spec=skip_spec,
         is_sample=True,
     )
-    return _build_summary(session)
+    summary = _build_summary(session)
+    _persist_history_if_user(_optional_user(authorization), summary)
+    return summary
 
 
 @app.get("/api/documents/{doc_id}")
@@ -359,11 +610,23 @@ def search_lab(doc_id: str, body: SearchRequest) -> dict[str, Any]:
         "query": q,
         "top_cosine": round(top_cos, 4),
         "vector_only": [
-            {"rank": i, "label": c.clause_id or f"p{c.page_start}", "page": c.page_start, "score": round(s, 4), "heading": c.heading or ""}
+            {
+                "rank": i,
+                "label": c.clause_id or f"p{c.page_start}",
+                "page": c.page_start,
+                "score": round(s, 4),
+                "heading": c.heading or "",
+            }
             for i, (c, s) in enumerate(vec_hits, start=1)
         ],
         "bm25_only": [
-            {"rank": i, "label": c.clause_id or f"p{c.page_start}", "page": c.page_start, "score": round(s, 4), "heading": c.heading or ""}
+            {
+                "rank": i,
+                "label": c.clause_id or f"p{c.page_start}",
+                "page": c.page_start,
+                "score": round(s, 4),
+                "heading": c.heading or "",
+            }
             for i, (c, s) in enumerate(bm25_hits, start=1)
         ],
         "trace": [
@@ -382,24 +645,9 @@ def search_lab(doc_id: str, body: SearchRequest) -> dict[str, Any]:
 
 
 @app.get("/api/documents/{doc_id}/risk")
-def get_risk(doc_id: str) -> dict[str, Any]:
-    doc = _require_doc(doc_id)
-    if doc.risk_cache is None:
-        return {"ready": False, "score": None, "level": None, "items": []}
-    score, items = doc.risk_cache
-    return {
-        "ready": True,
-        "score": score,
-        "level": _risk_level(score),
-        "items": [_serialize_risk_item(it) for it in items],
-    }
-
-
-@app.post("/api/documents/{doc_id}/risk")
-def run_risk(doc_id: str, body: RiskRequest | None = None) -> dict[str, Any]:
-    doc = _require_doc(doc_id)
-    force = bool(body and body.force)
-    if doc.risk_cache is not None and not force:
+def get_risk(doc_id: str, authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    doc = state.get_doc(doc_id)
+    if doc is not None and doc.risk_cache is not None:
         score, items = doc.risk_cache
         return {
             "ready": True,
@@ -407,31 +655,63 @@ def run_risk(doc_id: str, body: RiskRequest | None = None) -> dict[str, Any]:
             "level": _risk_level(score),
             "items": [_serialize_risk_item(it) for it in items],
         }
+    user = _optional_user(authorization)
+    if user and user.get("role") != "guest":
+        saved = state.store.get_saved_risk(user["id"], doc_id)
+        if saved is not None:
+            return saved
+    if doc is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document session expired or not found. Please re-upload or load the sample policy.",
+        )
+    return {"ready": False, "score": None, "level": None, "items": []}
+
+
+@app.post("/api/documents/{doc_id}/risk")
+def run_risk(
+    doc_id: str,
+    body: RiskRequest | None = None,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
+    doc = _require_doc(doc_id)
+    force = bool(body and body.force)
+    if doc.risk_cache is not None and not force:
+        score, items = doc.risk_cache
+        payload_items = [_serialize_risk_item(it) for it in items]
+        user = _optional_user(authorization)
+        if user and user.get("role") != "guest":
+            state.store.save_risk(user["id"], doc_id, score, _risk_level(score), payload_items)
+        return {"ready": True, "score": score, "level": _risk_level(score), "items": payload_items}
     _require_gemini()
     try:
         score, items = analyze(doc.bot.retriever, doc.bot.llm)
         doc.risk_cache = (score, items)
     except Exception as exc:
         return JSONResponse(status_code=502, content={"detail": f"Risk analysis failed: {exc}"})
-    return {
-        "ready": True,
-        "score": score,
-        "level": _risk_level(score),
-        "items": [_serialize_risk_item(it) for it in items],
-    }
+    payload_items = [_serialize_risk_item(it) for it in items]
+    user = _optional_user(authorization)
+    if user and user.get("role") != "guest":
+        state.store.save_risk(user["id"], doc_id, score, _risk_level(score), payload_items)
+    return {"ready": True, "score": score, "level": _risk_level(score), "items": payload_items}
 
 
 @app.post("/api/documents/{doc_id}/ask")
-def ask_document(doc_id: str, body: AskRequest) -> dict[str, Any]:
+def ask_document(
+    doc_id: str,
+    body: AskRequest,
+    authorization: str | None = Header(default=None),
+) -> dict[str, Any]:
     doc = _require_doc(doc_id)
     _require_gemini()
     lang = body.language if body.language in ("English", "Hindi", "Hinglish") else "English"
+    q = body.question.strip()
     try:
-        ans = doc.bot.ask(body.question.strip(), k=body.k, language=lang)
+        ans = doc.bot.ask(q, k=body.k, language=lang)
     except Exception as exc:
         return JSONResponse(status_code=502, content={"detail": f"LLM error: {exc}"})
 
-    return {
+    result = {
         "text": ans.text,
         "trust": ans.trust,
         "top_score": round(ans.top_score, 4),
@@ -454,6 +734,13 @@ def ask_document(doc_id: str, body: AskRequest) -> dict[str, Any]:
             for i, d in enumerate(ans.trace, start=1)
         ],
     }
+    user = _optional_user(authorization)
+    if user and user.get("role") != "guest":
+        try:
+            state.store.append_chat(user["id"], doc_id, q, result)
+        except Exception as exc:
+            print(f"[DocSy API] Warning: failed to persist chat: {exc}", flush=True)
+    return result
 
 
 @app.get("/api/documents/{doc_id}/pages/{page_no}.png")
