@@ -19,3 +19,8 @@ web/out/
 web/.env*.local
 web/*.tsbuildinfo
 web/next-env.d.ts
+*.db
+*.db-wal
+*.db-shm
+.jwt_secret
+data/docsy.db*
