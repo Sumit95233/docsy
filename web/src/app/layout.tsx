@@ -59,7 +59,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+      <body className="antialiased selection:bg-blue-500/30 selection:text-blue-100">
         <Providers>{children}</Providers>
       </body>
     </html>

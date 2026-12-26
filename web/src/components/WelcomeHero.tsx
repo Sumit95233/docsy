@@ -142,7 +142,7 @@ export function WelcomeHero({
       <section className="glass-card glow-border relative overflow-hidden p-6 sm:p-10 lg:p-12">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/15 blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -233,7 +233,7 @@ export function WelcomeHero({
                   type="button"
                   disabled={loading}
                   onClick={onLoadSample}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -266,7 +266,7 @@ export function WelcomeHero({
           <div className="relative hidden min-h-[310px] lg:block" aria-hidden="true">
             <div className="glass-card animate-float absolute inset-x-10 top-3 p-5">
               <div className="flex items-center justify-between">
-                <span className="rounded-lg bg-indigo-500 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
+                <span className="rounded-lg bg-blue-600 px-2.5 py-1 font-mono text-[11px] font-semibold text-white">
                   § 9.A.2
                 </span>
                 <span className="text-[11px] font-medium text-[var(--text-subtle)]">
@@ -312,13 +312,13 @@ export function WelcomeHero({
               </div>
             </div>
 
-            <div className="glass-card animate-float absolute bottom-2 right-4 flex items-center gap-2.5 border-indigo-400/35 px-3.5 py-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+            <div className="glass-card animate-float absolute bottom-2 right-4 flex items-center gap-2.5 border-blue-400/35 px-3.5 py-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-blue-400">
                 <HelpCircle className="h-4 w-4" />
               </div>
               <div>
                 <div className="text-xs font-semibold text-[var(--text)]">Zero hallucination</div>
-                <div className="font-mono text-[10px] text-indigo-400">8 / 8 abstained</div>
+                <div className="font-mono text-[10px] text-blue-400">8 / 8 abstained</div>
               </div>
             </div>
           </div>
@@ -570,7 +570,7 @@ export function WelcomeHero({
                 type="button"
                 disabled={loading}
                 onClick={onLoadSample}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 hover:brightness-110 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 hover:brightness-110 cursor-pointer"
               >
                 <Sparkles className="h-4 w-4" />
                 Launch demo now

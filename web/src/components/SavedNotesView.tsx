@@ -48,7 +48,7 @@ export function SavedNotesView({
           <button
             type="button"
             onClick={exportChecklist}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 hover:brightness-110 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 hover:brightness-110 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Export checklist (.md)

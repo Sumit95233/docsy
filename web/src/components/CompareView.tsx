@@ -76,7 +76,7 @@ export function CompareView({
             type="button"
             disabled={loading}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-500/20 hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-500/20 hover:brightness-110 disabled:opacity-60 cursor-pointer"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {result ? "Compare another PDF" : "Upload Doc B (.pdf)"}
@@ -186,7 +186,7 @@ export function CompareView({
                         ? "border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] text-[var(--risk-low)]"
                         : row.status === "only_a"
                         ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
-                        : "border-indigo-400/35 bg-[var(--primary-soft)] text-[var(--primary)]"
+                        : "border-blue-400/35 bg-[var(--primary-soft)] text-[var(--primary)]"
                     }`}
                   >
                     {row.status === "both" ? "In both" : row.status === "only_a" ? "Only Doc A" : "Only Doc B"}
