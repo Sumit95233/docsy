@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -19,12 +20,16 @@ export function ClauseDrawer({
   docId,
   totalPages,
   target,
+  isBookmarked = false,
+  onToggleBookmark,
   onClose,
   onAskAbout,
 }: {
   docId: string;
   totalPages: number;
   target: DrawerTarget | null;
+  isBookmarked?: boolean;
+  onToggleBookmark?: () => void;
   onClose: () => void;
   onAskAbout: (question: string) => void;
 }) {
@@ -143,6 +148,20 @@ export function ClauseDrawer({
           </div>
 
           <div className="flex items-center gap-2">
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={onToggleBookmark}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  isBookmarked
+                    ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                <Bookmark className="h-3.5 w-3.5" fill={isBookmarked ? "currentColor" : "none"} />
+                {isBookmarked ? "Saved" : "Save"}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCopy}

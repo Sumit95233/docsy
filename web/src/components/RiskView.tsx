@@ -3,7 +3,9 @@
 import {
   AlertCircle,
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   Eye,
   Info,
   Loader2,
@@ -34,12 +36,14 @@ import { extractKeywords, findClauseForRef } from "@/lib/export";
 import type {
   ClauseItem,
   DrawerTarget,
+  KeyFactsResponse,
   RiskItem,
   RiskPattern,
   RiskReport,
   Severity,
   Verdict,
 } from "@/lib/types";
+import { KeyFactsStrip } from "./KeyFactsStrip";
 
 const VERDICT_META: Record<
   Verdict,
@@ -205,9 +209,11 @@ function RiskCard({
 }
 
 export function RiskView({
+  filename,
   patterns,
   risk,
   clauses,
+  facts,
   loading,
   error,
   geminiConfigured,
@@ -215,9 +221,11 @@ export function RiskView({
   onInspect,
   onAsk,
 }: {
+  filename: string;
   patterns: RiskPattern[];
   risk: RiskReport | null;
   clauses: ClauseItem[];
+  facts: KeyFactsResponse | null;
   loading: boolean;
   error: string | null;
   geminiConfigured: boolean;
@@ -230,6 +238,7 @@ export function RiskView({
   const [query, setQuery] = useState("");
   const [showMethod, setShowMethod] = useState(false);
   const [exposureChart, setExposureChart] = useState<"bar" | "radar">("bar");
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const items = risk?.items || [];
 
@@ -308,6 +317,30 @@ export function RiskView({
     );
   };
 
+  const copyExecutiveSummary = async () => {
+    if (!risk?.ready) return;
+    const lines = [
+      `DocSy Executive Risk Brief — ${filename}`,
+      `Score: ${risk.score}/100 (${risk.level})`,
+      "",
+      ...(topRisks.length
+        ? [
+            "Top Red Flags:",
+            ...topRisks.map((r) => `- ${r.title} [${r.clause}]: ${r.summary}`),
+            "",
+          ]
+        : []),
+      "AI-assisted review. Not legal advice.",
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Section header */}
@@ -322,6 +355,20 @@ export function RiskView({
         </div>
 
         <div className="flex items-center gap-2">
+          {risk?.ready && (
+            <button
+              type="button"
+              onClick={copyExecutiveSummary}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+            >
+              {copiedSummary ? (
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+              ) : (
+                <Copy className="h-3.5 w-3.5" />
+              )}
+              {copiedSummary ? "Copied brief" : "Copy brief"}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowMethod((v) => !v)}
@@ -361,10 +408,12 @@ export function RiskView({
         <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-4 py-3 text-sm text-[var(--risk-med)]">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
-            <strong>GEMINI_API_KEY</strong> is not set on the backend yet. You can still browse Clauses, run the Hybrid Search Lab, and view highlighted PDF pages!
+            <strong>GEMINI_API_KEY</strong> is not set on the backend yet. You can still inspect Auto-Extracted Numbers, Clauses, Search Lab, Compare Docs, and highlighted PDF pages!
           </span>
         </div>
       )}
+
+      <KeyFactsStrip facts={facts} clauses={clauses} onInspect={onInspect} />
 
       {error && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-3 text-sm text-[var(--risk-high)]">
