@@ -170,7 +170,7 @@ export function AuthScreen({
           <BrandLogo compact={false} />
           <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
-            Smart Contract Review
+            Interactive PDF Workspace
           </span>
         </div>
         <ThemeToggle />
@@ -183,12 +183,12 @@ export function AuthScreen({
           <section className="hidden flex-col items-start gap-4 lg:flex animate-fade-up">
             <div>
               <h1 className="font-display text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[42px]">
-                Spot hidden traps
+                Ask your PDF.
                 <br />
-                <span className="hl-underline">before you sign.</span>
+                <span className="headline-shimmer">Trust every line.</span>
               </h1>
               <p className="mt-2.5 max-w-[500px] text-[14px] leading-relaxed text-[var(--text-muted)]">
-                Upload any insurance policy, rental lease, or loan PDF. DocSy explains risky clauses in simple language — with exact page proof.
+                Talk to any lease, loan, policy, or offer letter in English, Hindi, or Hinglish — every answer links right back to its exact page.
               </p>
             </div>
 
