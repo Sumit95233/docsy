@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 const inter = Inter({
@@ -23,7 +24,10 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DocSy — Know before you sign",
+  title: {
+    default: "DocSy — Know before you sign",
+    template: "%s · DocSy",
+  },
   description:
     "Citation-grounded Hybrid RAG for insurance policies, rental leases, and loan agreements. Spot hidden red flags, ask in plain language, and verify every answer on the highlighted PDF page.",
 };
@@ -56,7 +60,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

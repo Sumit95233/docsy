@@ -1,16 +1,24 @@
 import type {
   AskResponse,
+  AuthResponse,
   ClausesResponse,
   DocumentSummary,
   HealthInfo,
   Language,
   RiskPattern,
   RiskReport,
+  SavedChatRecord,
+  SavedDocRecord,
   SearchLabResponse,
+  UserProfile,
 } from "./types";
 
 const RAW_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 export const API_BASE = RAW_BASE.replace(/\/+$/, "");
+
+function authHeaders(token?: string | null): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 async function parseResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -37,21 +45,131 @@ export async function fetchRiskPatterns(): Promise<RiskPattern[]> {
   return data.patterns;
 }
 
-export async function uploadPdf(file: File, skipPages = ""): Promise<DocumentSummary> {
+// ---------------- Auth ----------------
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string
+): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+  return parseResponse<AuthResponse>(res);
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  return parseResponse<AuthResponse>(res);
+}
+
+export async function loginGuest(): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/guest`, { method: "POST" });
+  return parseResponse<AuthResponse>(res);
+}
+
+export async function fetchMe(token: string): Promise<UserProfile> {
+  const res = await fetch(`${API_BASE}/api/auth/me`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  const data = await parseResponse<{ user: UserProfile }>(res);
+  return data.user;
+}
+
+export async function updateProfile(
+  token: string,
+  patch: { name?: string; preferred_language?: Language }
+): Promise<UserProfile> {
+  const res = await fetch(`${API_BASE}/api/auth/me`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(patch),
+  });
+  const data = await parseResponse<{ user: UserProfile }>(res);
+  return data.user;
+}
+
+export async function changePassword(
+  token: string,
+  current_password: string,
+  new_password: string
+): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/auth/password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify({ current_password, new_password }),
+  });
+  await parseResponse<{ ok: boolean }>(res);
+}
+
+// ---------------- History ----------------
+export async function fetchHistoryDocs(token: string): Promise<SavedDocRecord[]> {
+  const res = await fetch(`${API_BASE}/api/history/documents`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  const data = await parseResponse<{ documents: SavedDocRecord[] }>(res);
+  return data.documents;
+}
+
+export async function deleteHistoryDoc(token: string, docId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/history/documents/${docId}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  await parseResponse<{ ok: boolean }>(res);
+}
+
+export async function fetchHistoryChats(
+  token: string,
+  docId: string
+): Promise<SavedChatRecord[]> {
+  const res = await fetch(`${API_BASE}/api/history/documents/${docId}/chats`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
+  const data = await parseResponse<{ chats: SavedChatRecord[] }>(res);
+  return data.chats;
+}
+
+export async function clearHistoryChats(token: string, docId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/history/documents/${docId}/chats`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  await parseResponse<{ ok: boolean }>(res);
+}
+
+// ---------------- Documents & RAG ----------------
+export async function uploadPdf(
+  file: File,
+  skipPages = "",
+  token?: string | null
+): Promise<DocumentSummary> {
   const form = new FormData();
   form.append("file", file);
   form.append("skip_pages", skipPages);
   const res = await fetch(`${API_BASE}/api/documents`, {
     method: "POST",
+    headers: authHeaders(token),
     body: form,
   });
   return parseResponse<DocumentSummary>(res);
 }
 
-export async function loadSamplePdf(skipPages = ""): Promise<DocumentSummary> {
+export async function loadSamplePdf(
+  skipPages = "",
+  token?: string | null
+): Promise<DocumentSummary> {
   const res = await fetch(`${API_BASE}/api/documents/sample`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
     body: JSON.stringify({ skip_pages: skipPages }),
   });
   return parseResponse<DocumentSummary>(res);
@@ -62,15 +180,25 @@ export async function fetchClauses(docId: string): Promise<ClausesResponse> {
   return parseResponse<ClausesResponse>(res);
 }
 
-export async function fetchRisk(docId: string): Promise<RiskReport> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/risk`, { cache: "no-store" });
+export async function fetchRisk(
+  docId: string,
+  token?: string | null
+): Promise<RiskReport> {
+  const res = await fetch(`${API_BASE}/api/documents/${docId}/risk`, {
+    headers: authHeaders(token),
+    cache: "no-store",
+  });
   return parseResponse<RiskReport>(res);
 }
 
-export async function runRiskAnalysis(docId: string, force = false): Promise<RiskReport> {
+export async function runRiskAnalysis(
+  docId: string,
+  force = false,
+  token?: string | null
+): Promise<RiskReport> {
   const res = await fetch(`${API_BASE}/api/documents/${docId}/risk`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
     body: JSON.stringify({ force }),
   });
   return parseResponse<RiskReport>(res);
@@ -80,11 +208,12 @@ export async function askQuestion(
   docId: string,
   question: string,
   k: number,
-  language: Language
+  language: Language,
+  token?: string | null
 ): Promise<AskResponse> {
   const res = await fetch(`${API_BASE}/api/documents/${docId}/ask`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
     body: JSON.stringify({ question, k, language }),
   });
   return parseResponse<AskResponse>(res);

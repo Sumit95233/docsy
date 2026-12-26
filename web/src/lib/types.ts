@@ -6,10 +6,53 @@ export type Severity = "high" | "medium" | "low";
 export interface HealthInfo {
   status: string;
   version: string;
+  auth_enabled?: boolean;
   model_loaded: boolean;
   gemini_configured: boolean;
   sample_available: boolean;
   indexed_docs: number;
+}
+
+export interface UserStats {
+  documents_analyzed: number;
+  risk_scans: number;
+  questions_saved: number;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: "user" | "guest" | string;
+  preferred_language: Language;
+  created_at: string;
+  stats: UserStats;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserProfile;
+}
+
+export interface SavedDocRecord {
+  doc_id: string;
+  filename: string;
+  doc_type: string;
+  doc_label: string;
+  total_pages: number;
+  indexed_pages: number;
+  clause_count: number;
+  risk_score: number | null;
+  risk_level: string | null;
+  is_sample: boolean;
+  updated_at: string;
+}
+
+export interface SavedChatRecord {
+  id: string;
+  question: string;
+  answer: AskResponse;
+  created_at: string;
 }
 
 export interface DocumentSummary {
