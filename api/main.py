@@ -158,7 +158,7 @@ def _build_summary(doc: DocSession) -> dict[str, Any]:
         "word_count": doc.word_count,
         "clause_count": len(doc.chunks),
         "sections": sections,
-        "is_sample": doc.filename == SAMPLE_PDF.name and doc.extra.get("is_sample", False),
+        "is_sample": bool(doc.extra.get("is_sample", False)),
         "has_risk_report": doc.risk_cache is not None,
     }
 
@@ -356,6 +356,7 @@ class PasswordChangeRequest(BaseModel):
 
 class SampleRequest(BaseModel):
     skip_pages: str = ""
+    variant: str = "a"
 
 
 class AskRequest(BaseModel):
@@ -562,12 +563,14 @@ def load_sample(
     body: SampleRequest | None = None,
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    if not SAMPLE_PDF.exists():
+    use_b = bool(body and body.variant.lower() == "b")
+    target_pdf = SAMPLE_PDF_B if use_b else SAMPLE_PDF
+    if not target_pdf.exists():
         raise HTTPException(status_code=404, detail="Sample policy PDF not found on server.")
     skip_spec = body.skip_pages if body else ""
     session = _index_pdf(
-        SAMPLE_PDF.read_bytes(),
-        SAMPLE_PDF.name,
+        target_pdf.read_bytes(),
+        target_pdf.name,
         skip_pages_spec=skip_spec,
         is_sample=True,
     )
