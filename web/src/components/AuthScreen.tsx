@@ -36,12 +36,12 @@ function evaluatePassword(pw: string) {
     score <= 1 ? "Weak" : score === 2 ? "Fair" : score === 3 ? "Strong" : "Excellent";
   const color =
     score <= 1
-      ? "#f43f5e"
+      ? "#e11d48"
       : score === 2
-      ? "#f59e0b"
+      ? "#d97706"
       : score === 3
-      ? "#e0b464"
-      : "#10b981";
+      ? "#0f172a"
+      : "#059669";
   return { checks, score, label, color };
 }
 
@@ -143,70 +143,49 @@ export function AuthScreen({
       onMouseMove={handleMouseMove}
       className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden"
     >
-      {/* Clean warm obsidian + drafting dot matrix + floating contract folios */}
       <CourtroomBackdrop />
-      <div aria-hidden="true" className="hidden lg:block">
-        <span className="dust-dot" style={{ left: "14%", top: "78%", "--dust-dur": "10s", "--dust-delay": "0s" } as React.CSSProperties} />
-        <span className="dust-dot dust-dot-emerald" style={{ left: "49%", top: "68%", "--dust-dur": "12s", "--dust-delay": "2s" } as React.CSSProperties} />
-        <span className="dust-dot" style={{ left: "54%", top: "36%", "--dust-dur": "9s", "--dust-delay": "4s" } as React.CSSProperties} />
-        <span className="dust-dot dust-dot-emerald" style={{ left: "86%", top: "74%", "--dust-dur": "11s", "--dust-delay": "1.5s" } as React.CSSProperties} />
-        <span className="dust-dot" style={{ left: "72%", top: "24%", "--dust-dur": "13s", "--dust-delay": "3.2s" } as React.CSSProperties} />
-      </div>
 
-      {/* Subtle cursor spotlight */}
-      <div className="spotlight-layer" aria-hidden="true" />
-
-      {/* Crisp compact header */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-5 py-2.5 lg:px-10">
-        <div className="flex items-center gap-3">
-          <BrandLogo compact={false} />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
-            <span className="relative flex h-2 w-2 items-center justify-center">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--emerald)] opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
-            </span>
-            Interactive PDF Workspace
-          </span>
-        </div>
+      {/* Crisp minimal header */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
+        <BrandLogo compact={false} />
         <ThemeToggle />
       </header>
 
-      {/* Main split showcase + crisp conic-rimmed auth card — fits 728px laptop height cleanly */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-1.5 lg:px-10">
-        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-          {/* Left human-friendly headline + interactive multi-doc Q&A showcase */}
-          <section className="hidden flex-col items-start gap-3 lg:flex animate-fade-up">
+      {/* Editorial split layout — calm, confident, zero clutter */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-12">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16">
+          {/* Left clear editorial copy + crisp product preview */}
+          <section className="hidden flex-col items-start gap-5 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[40px]">
+              <h1 className="font-display text-[38px] font-extrabold leading-[1.06] tracking-[-0.036em] text-[var(--text)] xl:text-[44px]">
                 Ask your PDF.
                 <br />
-                <span className="headline-shimmer">Trust every line.</span>
+                <span className="text-[var(--text-muted)]">Trust every line.</span>
               </h1>
-              <p className="mt-2 max-w-[510px] text-[13.5px] leading-relaxed text-[var(--text-muted)]">
-                Talk to any lease, loan, policy, or offer letter in English, Hindi, or Hinglish — every answer links right back to its exact page.
+              <p className="mt-3 max-w-[490px] text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+                Upload any lease, loan, policy, or offer letter. Ask questions in English, Hindi, or Hinglish — every answer cites the exact page.
               </p>
             </div>
 
             <DocScannerShowcase />
           </section>
 
-          {/* Right smoked-crystal login card with rotating sapphire-emerald conic rim */}
-          <section className="mx-auto w-full max-w-[404px] animate-fade-up">
-            <div className="conic-card">
-              <div className="conic-card-inner p-7 sm:p-8">
-                <div className="flex flex-col items-center text-center">
-                  <div className="brand-halo mb-3.5">
-                    <BrandMark size={46} />
-                  </div>
-                  <h2 className="font-display text-[24px] font-extrabold tracking-tight text-[var(--text)]">
-                    {mode === "login" ? "Welcome to DocSy" : "Create your account"}
-                  </h2>
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">
-                    {mode === "login"
-                      ? "Sign in to access your documents and alerts."
-                      : "Save your analyzed PDFs, highlights, and notes."}
-                  </p>
+          {/* Right clean elevated Sign in card (Stripe / Linear / OpenAI restraint) */}
+          <section className="mx-auto w-full max-w-[400px] animate-fade-up">
+            <div className="auth-surface-card p-7 sm:p-8">
+              <div className="flex flex-col items-center text-center">
+                <div className="mb-3.5">
+                  <BrandMark size={42} />
                 </div>
+                <h2 className="font-display text-[22px] font-bold tracking-tight text-[var(--text)]">
+                  {mode === "login" ? "Sign in to DocSy" : "Create your account"}
+                </h2>
+                <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+                  {mode === "login"
+                    ? "Enter your details to open your workspace."
+                    : "Save analyzed PDFs, highlights, and notes."}
+                </p>
+              </div>
 
                 {error && (
                   <div
@@ -341,7 +320,8 @@ export function AuthScreen({
                         type="checkbox"
                         checked={remember}
                         onChange={(e) => setRemember(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-amber-500"
+                        style={{ accentColor: "var(--cta-bg)" }}
+                        className="h-3.5 w-3.5 rounded border-[var(--border-strong)]"
                       />
                       Keep me signed in on this device
                     </label>
@@ -363,22 +343,23 @@ export function AuthScreen({
                   </button>
                 </form>
 
-                {/* Quiet enterprise trust bar inside card */}
-                <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-4 text-center">
-                  <div className="flex flex-col items-center gap-1">
+                {/* Quiet minimal trust strip */}
+                <div className="mt-6 flex items-center justify-center gap-4 border-t border-[var(--border)] pt-4 text-[11px] font-medium text-[var(--text-subtle)]">
+                  <span className="inline-flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
-                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Encrypted</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1 border-x border-[var(--border)]">
-                    <Zap className="h-3.5 w-3.5 text-[var(--primary)]" />
-                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Synced</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1">
-                    <FileLock2 className="h-3.5 w-3.5 text-[var(--amber)]" />
-                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Private PDFs</span>
-                  </div>
+                    Encrypted
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Zap className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    Synced
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <FileLock2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    Private PDFs
+                  </span>
                 </div>
-              </div>
             </div>
 
             <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
@@ -411,10 +392,10 @@ export function AuthScreen({
       </main>
 
       {/* Clean minimal footer */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-2 text-[11px] text-[var(--text-subtle)] lg:px-10">
+      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
-          Private &amp; encrypted sessions · Free to try
+          Private &amp; encrypted sessions
         </span>
         <span>AI-assisted summary, not legal advice · Public PDFs only</span>
       </footer>
