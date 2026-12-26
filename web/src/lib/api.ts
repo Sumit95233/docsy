@@ -2,8 +2,10 @@ import type {
   AskResponse,
   AuthResponse,
   ClausesResponse,
+  CompareResponse,
   DocumentSummary,
   HealthInfo,
+  KeyFactsResponse,
   Language,
   RiskPattern,
   RiskReport,
@@ -230,6 +232,21 @@ export async function runSearchLab(
     body: JSON.stringify({ query, k }),
   });
   return parseResponse<SearchLabResponse>(res);
+}
+
+export async function fetchKeyFacts(docId: string): Promise<KeyFactsResponse> {
+  const res = await fetch(`${API_BASE}/api/documents/${docId}/facts`, { cache: "no-store" });
+  return parseResponse<KeyFactsResponse>(res);
+}
+
+export async function compareWithPdf(docId: string, file: File): Promise<CompareResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE}/api/documents/${docId}/compare`, {
+    method: "POST",
+    body: form,
+  });
+  return parseResponse<CompareResponse>(res);
 }
 
 export function pageImageUrl(

@@ -1,4 +1,4 @@
-export type ViewId = "risk" | "ask" | "clauses" | "pdf";
+export type ViewId = "risk" | "ask" | "clauses" | "pdf" | "compare" | "saved";
 export type Language = "English" | "Hindi" | "Hinglish";
 export type Verdict = "risky" | "caution" | "safe" | "not_present";
 export type Severity = "high" | "medium" | "low";
@@ -182,4 +182,59 @@ export interface DrawerTarget {
   clause: ClauseItem;
   highlightWords: string[];
   riskItem?: RiskItem;
+}
+
+export interface KeyFactItem {
+  value: string;
+  clause: string;
+  page: number;
+  heading: string;
+  snippet: string;
+}
+
+export interface KeyTopicHit {
+  id: string;
+  title: string;
+  count: number;
+  first_clause: string;
+  first_page: number;
+}
+
+export interface KeyFactsResponse {
+  durations: KeyFactItem[];
+  percentages: KeyFactItem[];
+  amounts: KeyFactItem[];
+  topics: KeyTopicHit[];
+}
+
+export interface CompareDocSide {
+  present: boolean;
+  count: number;
+  clause: string | null;
+  page: number | null;
+  numbers: string[];
+  snippet: string;
+}
+
+export interface CompareTopicRow {
+  id: string;
+  title: string;
+  status: "both" | "only_a" | "only_b";
+  doc_a: CompareDocSide;
+  doc_b: CompareDocSide;
+}
+
+export interface CompareResponse {
+  doc_a: { filename: string; pages: number; clauses: number; words: number };
+  doc_b: { filename: string; pages: number; clauses: number; words: number };
+  summary: { both: number; only_a: number; only_b: number; total_compared: number };
+  matrix: CompareTopicRow[];
+}
+
+export interface BookmarkItem {
+  doc_id: string;
+  filename: string;
+  clause: ClauseItem;
+  note: string;
+  created_at: string;
 }
