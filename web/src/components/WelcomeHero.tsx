@@ -138,37 +138,33 @@ export function WelcomeHero({
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 pb-16 pt-6 sm:px-6 lg:px-8 animate-fade-up">
-      {/* Hero section */}
-      <section className="glass-card glow-border relative overflow-hidden p-6 sm:p-10 lg:p-12">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-teal-400/12 blur-3xl"
-        />
-
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.22fr_0.9fr]">
+      {/* Hero section — frosted glass with cursor glaze & clean hierarchy */}
+      <section
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
+        }}
+        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-10 lg:p-11"
+      >
+        <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.18fr_0.92fr]">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--primary)]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Citation-grounded Hybrid RAG
+            <div className="anim-rise-1 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-hover)] px-3 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
+              Verified Document AI
             </div>
 
-            <h1 className="font-display hero-gradient-text mt-5 text-4xl font-extrabold leading-[1.03] sm:text-5xl lg:text-6xl">
-              Know before you sign.
+            <h1 className="anim-rise-2 font-display mt-4 text-4xl font-extrabold leading-[1.04] tracking-[-0.036em] text-[var(--text)] sm:text-5xl lg:text-[54px]">
+              Know before
+              <br />
+              <span className="text-[var(--text-muted)]">you sign.</span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-              Upload any insurance policy, rental lease, or loan agreement.{" "}
+            <p className="anim-rise-3 mt-4 max-w-lg text-[15px] leading-relaxed text-[var(--text-muted)]">
+              Upload any insurance policy, rental lease, or loan PDF.{" "}
               <strong className="font-semibold text-[var(--text)]">DocSy</strong>{" "}
-              flags risky fine print, answers in plain language, and proves every
-              claim on the{" "}
-              <span className="font-medium text-[var(--text)]">
-                exact highlighted PDF page
-              </span>{" "}
-              — or honestly abstains when evidence isn&apos;t there.
+              flags risky fine print, answers in plain language, and links every claim straight to the{" "}
+              <span className="font-medium text-[var(--text)]">exact PDF page</span>.
             </p>
 
             {/* Dropzone */}
@@ -189,10 +185,10 @@ export function WelcomeHero({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
               }}
-              className={`mt-7 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-5 transition sm:flex-row ${
+              className={`anim-rise-4 mt-6 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-4 transition sm:flex-row sm:p-5 ${
                 dragging
-                  ? "border-[var(--primary)] bg-[var(--primary-soft)] scale-[1.01]"
-                  : "border-[var(--border-strong)] bg-[var(--surface-hover)]/60 hover:border-[var(--primary)]"
+                  ? "border-[var(--emerald)] bg-[var(--emerald-soft)] scale-[1.01]"
+                  : "border-[var(--border-strong)] bg-[var(--surface-hover)]/50 hover:border-[var(--text)]"
               }`}
             >
               <input
@@ -203,11 +199,11 @@ export function WelcomeHero({
                 onChange={(e) => handleFiles(e.target.files)}
               />
               <div className="flex items-center gap-3.5 text-center sm:text-left">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text)]">
                   {loading ? (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4.5 w-4.5 animate-spin" />
                   ) : (
-                    <Upload className="h-5 w-5" />
+                    <Upload className="h-4.5 w-4.5" />
                   )}
                 </div>
                 <div>
@@ -217,28 +213,28 @@ export function WelcomeHero({
                       : "Drop your PDF here, or click to browse"}
                   </div>
                   <div className="text-xs text-[var(--text-subtle)]">
-                    Public digital PDFs only · Max 25 MB · Free Gemini tier
+                    Digital PDFs only · Max 25 MB · English, Hindi &amp; Hinglish
                   </div>
                 </div>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text)]">
+              <span className="auth-cta-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold">
                 Choose PDF
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="anim-rise-4 mt-3.5 flex flex-wrap items-center gap-3">
               {sampleAvailable && (
                 <button
                   type="button"
                   disabled={loading}
                   onClick={onLoadSample}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="h-4 w-4" />
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
                   )}
                   Try sample health policy
                 </button>
@@ -246,10 +242,10 @@ export function WelcomeHero({
               {!isSignedIn && (
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--text)]"
                 >
                   Create free account
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}
             </div>
@@ -262,16 +258,16 @@ export function WelcomeHero({
             )}
           </div>
 
-          {/* Clean zero-overlap document preview card */}
-          <div className="hidden lg:block" aria-hidden="true">
+          {/* Clean zero-overlap, zero-truncation document preview card */}
+          <div className="anim-card-in hidden lg:block" aria-hidden="true">
             <div className="space-y-3">
-              <div className="glass-card p-5">
+              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-5 shadow-lg">
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-                  <span className="rounded-lg bg-[var(--cta-bg)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--cta-fg)]">
+                  <span className="rounded-md bg-[var(--cta-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--cta-fg)]">
                     § 9.A.2
                   </span>
                   <span className="text-[11px] font-medium text-[var(--text-subtle)]">
-                    Page 5 · Health Insurance Sample
+                    Page 5 · Sample Policy
                   </span>
                 </div>
                 <div className="mt-4 space-y-2.5">
@@ -279,14 +275,14 @@ export function WelcomeHero({
                   <div className="h-2 w-3/5 rounded-full bg-[var(--border)]" />
                   <div className="rounded-xl border border-[var(--risk-med-border)] border-l-[3px] border-l-[var(--amber)] bg-[var(--risk-med-bg)] px-3.5 py-2.5">
                     <div className="text-[12px] font-semibold text-[var(--risk-med)]">
-                      Joint replacement — 24-month waiting period
+                      Joint replacement — 24-month wait
                     </div>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-high-border)] border-l-[3px] border-l-[var(--risk-high)] bg-[var(--risk-high-bg)] px-3.5 py-2.5">
                     <span className="text-[12px] font-semibold text-[var(--risk-high)]">
-                      Room rent capped at 1% of sum insured
+                      Room rent capped at 1% sum insured
                     </span>
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--risk-high)]" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--risk-high)]" />
                   </div>
                   <div className="h-2 w-11/12 rounded-full bg-[var(--border)]" />
                   <div className="h-2 w-2/3 rounded-full bg-[var(--border)]" />
@@ -294,33 +290,27 @@ export function WelcomeHero({
               </div>
 
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="glass-card flex items-center gap-2 px-3 py-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--risk-low-bg)] text-[var(--risk-low)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] font-semibold text-[var(--text)]">Page Proof</div>
-                    <div className="truncate text-[9.5px] text-[var(--risk-low)]">Exact source</div>
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" />
+                  <div className="min-w-0 leading-tight">
+                    <div className="whitespace-nowrap text-[10.5px] font-semibold text-[var(--text)]">Page Proof</div>
+                    <div className="whitespace-nowrap text-[9.5px] text-[var(--text-subtle)]">Exact line</div>
                   </div>
                 </div>
 
-                <div className="glass-card flex items-center gap-2 px-3 py-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--risk-high-bg)] text-[var(--risk-high)]">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] font-semibold text-[var(--text)]">Red Flags</div>
-                    <div className="truncate text-[9.5px] text-[var(--risk-high)]">Auto-spotted</div>
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-2">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--risk-high)]" />
+                  <div className="min-w-0 leading-tight">
+                    <div className="whitespace-nowrap text-[10.5px] font-semibold text-[var(--text)]">Red Flags</div>
+                    <div className="whitespace-nowrap text-[9.5px] text-[var(--text-subtle)]">Auto-found</div>
                   </div>
                 </div>
 
-                <div className="glass-card flex items-center gap-2 px-3 py-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <HelpCircle className="h-3.5 w-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[11px] font-semibold text-[var(--text)]">No Guessing</div>
-                    <div className="truncate text-[9.5px] text-[var(--primary)]">Says if missing</div>
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-2">
+                  <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                  <div className="min-w-0 leading-tight">
+                    <div className="whitespace-nowrap text-[10.5px] font-semibold text-[var(--text)]">Honest AI</div>
+                    <div className="whitespace-nowrap text-[9.5px] text-[var(--text-subtle)]">No guessing</div>
                   </div>
                 </div>
               </div>
