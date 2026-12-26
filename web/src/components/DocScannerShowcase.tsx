@@ -12,6 +12,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+type TopicNote = {
+  label: string;
+  insight: string;
+  cite: string;
+};
+
 type DemoScenario = {
   id: string;
   tabLabel: string;
@@ -24,7 +30,7 @@ type DemoScenario = {
   citation: string;
   statusLabel: string;
   tone: "emerald" | "amber" | "sapphire";
-  tags: string[];
+  topics: TopicNote[];
 };
 
 const SCENARIOS: DemoScenario[] = [
@@ -40,7 +46,23 @@ const SCENARIOS: DemoScenario[] = [
     citation: "Page 4 · Clause 7.2",
     statusLabel: "Clear to know",
     tone: "emerald",
-    tags: ["Lock-in period", "Deposit refund", "Notice window"],
+    topics: [
+      {
+        label: "Lock-in period",
+        insight: "Minimum stay is 6 months before early exit opens.",
+        cite: "Page 4 · Clause 7.1",
+      },
+      {
+        label: "Deposit refund",
+        insight: "2 months' deposit returned within 15 days of handover.",
+        cite: "Page 5 · Clause 8.3",
+      },
+      {
+        label: "Notice window",
+        insight: "Written notice required 30 days before vacating.",
+        cite: "Page 4 · Clause 7.2",
+      },
+    ],
   },
   {
     id: "loan",
@@ -54,7 +76,23 @@ const SCENARIOS: DemoScenario[] = [
     citation: "Page 11 · Section 14.3",
     statusLabel: "Key term found",
     tone: "sapphire",
-    tags: ["Prepayment fee", "Rate reset", "Late penalty"],
+    topics: [
+      {
+        label: "Prepayment fee",
+        insight: "Zero fee on floating rates; 2% on fixed-rate closure.",
+        cite: "Page 11 · Section 14.3",
+      },
+      {
+        label: "Rate reset",
+        insight: "Interest rate resets every quarter against benchmark.",
+        cite: "Page 6 · Section 5.2",
+      },
+      {
+        label: "Late penalty",
+        insight: "2% per month overdue fee applies after a 7-day grace window.",
+        cite: "Page 9 · Section 10.4",
+      },
+    ],
   },
   {
     id: "offer",
@@ -68,14 +106,31 @@ const SCENARIOS: DemoScenario[] = [
     citation: "Page 7 · Clause 11.4",
     statusLabel: "Read carefully",
     tone: "amber",
-    tags: ["Non-compete", "Notice period", "IP rights"],
+    topics: [
+      {
+        label: "Non-compete",
+        insight: "Restricts direct competitor projects for 12 months post-exit.",
+        cite: "Page 7 · Clause 11.4",
+      },
+      {
+        label: "Notice period",
+        insight: "60 days' notice or salary buyout required on resignation.",
+        cite: "Page 3 · Clause 4.1",
+      },
+      {
+        label: "IP rights",
+        insight: "Work built on company hours or devices belongs to employer.",
+        cite: "Page 8 · Clause 12.1",
+      },
+    ],
   },
 ];
 
-const CYCLE_MS = 6000;
+const CYCLE_MS = 6200;
 
 export function DocScannerShowcase() {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [selectedTopic, setSelectedTopic] = useState<number | null>(null);
   const [typedLen, setTypedLen] = useState(0);
   const [phase, setPhase] = useState<"typing" | "reading" | "answered">("typing");
   const [paused, setPaused] = useState(false);
@@ -83,8 +138,9 @@ export function DocScannerShowcase() {
   const scenario = SCENARIOS[activeIdx];
   const ActiveIcon = scenario.icon;
 
-  // Typewriter + Reading -> Answered reveal sequence
+  // Reset topic preview whenever scenario changes
   useEffect(() => {
+    setSelectedTopic(null);
     setTypedLen(0);
     setPhase("typing");
 
@@ -99,11 +155,11 @@ export function DocScannerShowcase() {
       } else {
         setTypedLen(i);
       }
-    }, 26);
+    }, 24);
 
     const answerTimer = setTimeout(() => {
       setPhase("answered");
-    }, Math.ceil(q.length / 2) * 26 + 480);
+    }, Math.ceil(q.length / 2) * 24 + 440);
 
     return () => {
       clearInterval(typeTimer);
@@ -111,18 +167,14 @@ export function DocScannerShowcase() {
     };
   }, [activeIdx, scenario.question]);
 
-  // Smooth auto-cycle across document scenarios (pauses on hover)
+  // Auto-cycle scenarios (pauses on hover or while inspecting a topic chip)
   useEffect(() => {
-    if (paused) return;
+    if (paused || selectedTopic !== null) return;
     const nextTimer = setTimeout(() => {
       setActiveIdx((idx) => (idx + 1) % SCENARIOS.length);
     }, CYCLE_MS);
     return () => clearTimeout(nextTimer);
-  }, [activeIdx, paused]);
-
-  const selectTab = (idx: number) => {
-    setActiveIdx(idx);
-  };
+  }, [activeIdx, paused, selectedTopic]);
 
   const toneBadge =
     scenario.tone === "amber"
@@ -139,17 +191,18 @@ export function DocScannerShowcase() {
       : "bg-[var(--risk-low-bg)] text-[var(--risk-low)] border border-[var(--risk-low-border)]";
 
   const stageStep = phase === "typing" ? 0 : phase === "reading" ? 1 : 2;
+  const activeTopic = selectedTopic !== null ? scenario.topics[selectedTopic] : null;
 
   return (
     <div
-      className="w-full max-w-[520px] space-y-3"
+      className="w-full max-w-[528px] space-y-2.5"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Interactive multi-document live Q&A stage */}
-      <div className="glass-card relative overflow-hidden p-4 sm:p-5">
+      {/* Interactive multi-document live Q&A stage with top edge sheen */}
+      <div className="glass-card stage-sheen relative overflow-hidden p-4">
         {/* Soft background sweep beam */}
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[18px] opacity-40">
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[18px] opacity-35">
           <div className="scan-beam">
             <div className="scan-glow-trail" />
           </div>
@@ -164,7 +217,7 @@ export function DocScannerShowcase() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => selectTab(idx)}
+                onClick={() => setActiveIdx(idx)}
                 className={`relative overflow-hidden rounded-lg px-2 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                   isActive
                     ? "bg-[var(--surface-solid)] text-[var(--text)] shadow-sm ring-1 ring-[var(--border-strong)]"
@@ -179,7 +232,7 @@ export function DocScannerShowcase() {
                   />
                   <span className="truncate">{item.tabLabel}</span>
                 </span>
-                {isActive && !paused && (
+                {isActive && !paused && selectedTopic === null && (
                   <span
                     key={`${activeIdx}-bar`}
                     className="tab-progress-bar absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[var(--primary)] to-[var(--emerald)]"
@@ -191,7 +244,7 @@ export function DocScannerShowcase() {
         </div>
 
         {/* File header + live 3-step indicator */}
-        <div className="relative z-10 mt-3 flex items-center justify-between gap-2 px-0.5">
+        <div className="relative z-10 mt-2.5 flex items-center justify-between gap-2 px-0.5">
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
               <ActiveIcon className="h-3.5 w-3.5" />
@@ -201,17 +254,19 @@ export function DocScannerShowcase() {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium text-[var(--text-subtle)]">
+          <div className="flex shrink-0 items-center gap-2 text-[10px] font-medium text-[var(--text-subtle)]">
             {["Ask", "Scan", "Cite"].map((lbl, idx) => (
               <span
                 key={lbl}
                 className={`inline-flex items-center gap-1 transition-colors duration-300 ${
-                  stageStep >= idx ? "text-[var(--emerald)]" : "opacity-50"
+                  stageStep >= idx || activeTopic ? "text-[var(--emerald)]" : "opacity-45"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${
-                    stageStep >= idx ? "bg-[var(--emerald)]" : "bg-[var(--border-strong)]"
+                    stageStep >= idx || activeTopic
+                      ? "bg-[var(--emerald)] shadow-[0_0_6px_rgba(16,185,129,0.7)]"
+                      : "bg-[var(--border-strong)]"
                   }`}
                 />
                 {lbl}
@@ -223,22 +278,50 @@ export function DocScannerShowcase() {
         {/* Live typed question bubble */}
         <div
           key={`${scenario.id}-q`}
-          className="stage-in relative z-10 mt-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 px-3.5 py-2.5"
+          className="stage-in relative z-10 mt-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 px-3.5 py-2"
         >
-          <div className="mb-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+          <div className="mb-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
             You ask
           </div>
-          <p className="min-h-[36px] text-[12.5px] font-medium leading-snug text-[var(--text)]">
+          <p className="min-h-[34px] text-[12.5px] font-medium leading-snug text-[var(--text)]">
             &ldquo;{scenario.question.slice(0, typedLen)}
             {phase === "typing" && <span className="typing-caret" />}
             {phase !== "typing" && <>&rdquo;</>}
           </p>
         </div>
 
-        {/* Animated DocSy response area (fixed min height prevents any layout shift) */}
-        <div className="relative z-10 mt-2.5 min-h-[128px]">
-          {phase !== "answered" ? (
-            <div className="flex h-[128px] flex-col justify-center gap-2.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)]/70 px-3.5 py-3">
+        {/* Animated DocSy response area (fixed height = 0px layout shift!) */}
+        <div className="relative z-10 mt-2 min-h-[118px]">
+          {activeTopic ? (
+            <div
+              key={`${scenario.id}-topic-${selectedTopic}`}
+              className="stage-in flex min-h-[118px] flex-col justify-between rounded-xl border border-[var(--border)] border-l-[3px] border-l-[var(--primary)] bg-[var(--bg-elevated)]/95 px-3.5 py-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--primary)]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Quick Check · {activeTopic.label}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTopic(null)}
+                  className="text-[10px] font-medium text-[var(--text-subtle)] transition hover:text-[var(--text)] cursor-pointer"
+                >
+                  Back
+                </button>
+              </div>
+              <p className="text-[12.5px] font-medium leading-snug text-[var(--text)]">
+                {activeTopic.insight}
+              </p>
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+                <span className="rounded bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--primary)]">
+                  {activeTopic.cite}
+                </span>
+                <span className="text-[10px] text-[var(--text-subtle)]">Extracted from PDF</span>
+              </div>
+            </div>
+          ) : phase !== "answered" ? (
+            <div className="flex h-[118px] flex-col justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)]/70 px-3.5 py-2.5">
               <div className="flex items-center gap-2 text-[11.5px] font-medium text-[var(--text-muted)]">
                 <FileSearch className="h-3.5 w-3.5 animate-pulse text-[var(--primary)]" />
                 <span>
@@ -255,9 +338,9 @@ export function DocScannerShowcase() {
           ) : (
             <div
               key={`${scenario.id}-a`}
-              className="stage-in flex min-h-[128px] flex-col justify-between rounded-xl border border-[var(--border)] border-l-[3px] border-l-[var(--emerald)] bg-[var(--bg-elevated)]/90 px-3.5 py-3"
+              className="stage-in flex min-h-[118px] flex-col justify-between rounded-xl border border-[var(--border)] border-l-[3px] border-l-[var(--emerald)] bg-[var(--bg-elevated)]/95 px-3.5 py-2.5"
             >
-              <div className="mb-1.5 flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--emerald)]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   DocSy Answer
@@ -271,13 +354,13 @@ export function DocScannerShowcase() {
 
               <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
                 {scenario.answerBefore}
-                <span className={`rounded px-1.5 py-0.5 font-semibold ${highlightStyle}`}>
+                <span className={`rounded px-1 py-0.5 font-semibold ${highlightStyle}`}>
                   {scenario.answerHighlight}
                 </span>
                 {scenario.answerAfter}
               </p>
 
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
+              <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
                 <span className="rounded bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--primary)]">
                   {scenario.citation}
                 </span>
@@ -289,48 +372,66 @@ export function DocScannerShowcase() {
           )}
         </div>
 
-        {/* Click-feel extracted topic chips */}
-        <div className="relative z-10 mt-3 flex flex-wrap items-center gap-1.5">
-          {scenario.tags.map((tag) => (
-            <span
-              key={`${scenario.id}-${tag}`}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--text-muted)]"
-            >
-              {tag}
-            </span>
-          ))}
+        {/* Clickable topic chips — users can click to inspect extracted facts live! */}
+        <div className="relative z-10 mt-2.5 flex flex-wrap items-center gap-1.5">
+          {scenario.topics.map((topic, idx) => {
+            const isChipActive = selectedTopic === idx;
+            return (
+              <button
+                key={`${scenario.id}-${topic.label}`}
+                type="button"
+                onClick={() => setSelectedTopic(isChipActive ? null : idx)}
+                className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
+                  isChipActive
+                    ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                }`}
+              >
+                {topic.label}
+              </button>
+            );
+          })}
+          <span className="ml-auto hidden text-[9.5px] text-[var(--text-subtle)] sm:inline">
+            Click a chip to peek
+          </span>
         </div>
       </div>
 
-      {/* Clean 3-column capability strip BELOW the stage — zero overlap guaranteed */}
+      {/* Crisp 3-column capability strip with jewel icon pills */}
       <div className="grid grid-cols-3 gap-2.5">
-        <div className="glass-card px-3 py-2.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
-            <GitCompareArrows className="h-3 w-3 shrink-0 text-[var(--primary)]" />
-            <span>Compare</span>
+        <div className="glass-card glass-card-hover stage-sheen flex items-center gap-2.5 px-3 py-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-blue-400/20">
+            <GitCompareArrows className="h-4 w-4" />
           </div>
-          <div className="mt-1 truncate text-[12px] font-bold text-[var(--text)]">
-            2 PDFs side-by-side
-          </div>
-        </div>
-
-        <div className="glass-card px-3 py-2.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
-            <Sparkles className="h-3 w-3 shrink-0 text-[var(--amber)]" />
-            <span>Auto Facts</span>
-          </div>
-          <div className="mt-1 truncate text-[12px] font-bold text-[var(--text)]">
-            Dates, caps &amp; fees
+          <div className="min-w-0 leading-tight">
+            <div className="text-[10px] font-medium text-[var(--text-subtle)]">Compare</div>
+            <div className="truncate text-[11.5px] font-bold text-[var(--text)]">
+              2 PDFs side-by-side
+            </div>
           </div>
         </div>
 
-        <div className="glass-card px-3 py-2.5">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
-            <ShieldCheck className="h-3 w-3 shrink-0 text-[var(--emerald)]" />
-            <span>Honest AI</span>
+        <div className="glass-card glass-card-hover stage-sheen flex items-center gap-2.5 px-3 py-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--risk-med-bg)] text-[var(--amber)] ring-1 ring-amber-400/20">
+            <Sparkles className="h-4 w-4" />
           </div>
-          <div className="mt-1 truncate text-[12px] font-bold text-[var(--text)]">
-            Never guesses
+          <div className="min-w-0 leading-tight">
+            <div className="text-[10px] font-medium text-[var(--text-subtle)]">Auto Facts</div>
+            <div className="truncate text-[11.5px] font-bold text-[var(--text)]">
+              Dates, caps &amp; fees
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card glass-card-hover stage-sheen flex items-center gap-2.5 px-3 py-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--risk-low-bg)] text-[var(--emerald)] ring-1 ring-emerald-400/20">
+            <ShieldCheck className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 leading-tight">
+            <div className="text-[10px] font-medium text-[var(--text-subtle)]">Honest AI</div>
+            <div className="truncate text-[11.5px] font-bold text-[var(--text)]">
+              Never guesses
+            </div>
           </div>
         </div>
       </div>
