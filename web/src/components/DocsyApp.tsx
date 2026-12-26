@@ -608,18 +608,20 @@ export function DocsyApp() {
           {/* Center horizontal feature tabs */}
           {renderTabBar(false)}
 
-          {/* Right action controls — exact uniform h-9 height & rounded-xl radius */}
+          {/* Right action controls — exact uniform h-9 height & single focal CTA on Home */}
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={docLoading}
-              onClick={() => fileRef.current?.click()}
-              title="Upload a PDF file"
-              className="auth-cta-btn inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Upload PDF</span>
-            </button>
+            {(activeTab !== "home" || Boolean(doc)) && (
+              <button
+                type="button"
+                disabled={docLoading}
+                onClick={() => fileRef.current?.click()}
+                title="Upload a PDF file"
+                className="auth-cta-btn inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Upload PDF</span>
+              </button>
+            )}
 
             {/* Simple Language & Settings popover */}
             <div className="relative">
