@@ -1,24 +1,21 @@
 "use client";
 
 import {
-  ArrowLeft,
   Bookmark,
   BookOpen,
   Download,
   FileText,
   Flag,
   GitCompareArrows,
-  History,
+  Home,
   Keyboard,
   Lock,
-  Menu,
   MessageSquare,
   Scale,
   Search,
+  SlidersHorizontal,
   Sparkles,
-  Trash2,
   Upload,
-  X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -79,13 +76,44 @@ import { WelcomeHero } from "./WelcomeHero";
 
 const BOOKMARKS_KEY = "docsy-bookmarks-v1";
 
-const VIEWS: { id: ViewId; label: string; icon: typeof Flag }[] = [
-  { id: "risk", label: "Risk report", icon: Flag },
-  { id: "ask", label: "Ask DocSy", icon: MessageSquare },
-  { id: "clauses", label: "Clauses", icon: FileText },
-  { id: "pdf", label: "PDF viewer", icon: BookOpen },
-  { id: "compare", label: "Compare", icon: GitCompareArrows },
-  { id: "saved", label: "Saved", icon: Bookmark },
+const NAV_TABS: { id: "home" | ViewId; label: string; icon: typeof Home; desc: string }[] = [
+  { id: "home", label: "Home", icon: Home, desc: "Upload a PDF or open a recent document." },
+  {
+    id: "risk",
+    label: "Risk",
+    icon: Flag,
+    desc: "Scan 10 consumer contract traps — waiting periods, caps, penalties, and exclusions — with an executive 0–100 score.",
+  },
+  {
+    id: "ask",
+    label: "Ask",
+    icon: MessageSquare,
+    desc: "Ask questions in English, Hindi, or Hinglish and get plain-language answers tied straight to exact PDF pages.",
+  },
+  {
+    id: "compare",
+    label: "Compare",
+    icon: GitCompareArrows,
+    desc: "Put two policies or contracts side-by-side to catch missing protections and stricter terms immediately.",
+  },
+  {
+    id: "clauses",
+    label: "Clauses",
+    icon: FileText,
+    desc: "Explore every extracted section hierarchically and test BM25 vs vector Hybrid Search rankings.",
+  },
+  {
+    id: "pdf",
+    label: "PDF",
+    icon: BookOpen,
+    desc: "Browse actual rendered PDF pages with matched clauses and flagged traps highlighted in place.",
+  },
+  {
+    id: "saved",
+    label: "Saved",
+    icon: Bookmark,
+    desc: "Review your bookmarked clauses, personal notes, and checklist items across sessions.",
+  },
 ];
 
 export function DocsyApp() {
@@ -93,7 +121,7 @@ export function DocsyApp() {
   const { user, token, ready, refreshUser } = useAuth();
   const toast = useToast();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -110,7 +138,9 @@ export function DocsyApp() {
   const [riskByDoc, setRiskByDoc] = useState<Record<string, RiskReport>>({});
   const [chatsByDoc, setChatsByDoc] = useState<Record<string, ChatMessage[]>>({});
 
-  const [view, setView] = useState<ViewId>("risk");
+  const [activeTab, setActiveTab] = useState<"home" | ViewId>("home");
+  const view: ViewId = activeTab === "home" ? "risk" : activeTab;
+  const setView = useCallback((v: ViewId) => setActiveTab(v), []);
   const [language, setLanguage] = useState<Language>("English");
   const [topK, setTopK] = useState(4);
   const [skipPages, setSkipPages] = useState("");
@@ -319,7 +349,7 @@ export function DocsyApp() {
         }
         setChatsByDoc((prev) => ({ ...prev, [summary.doc_id]: restored }));
       }
-      setSidebarOpen(false);
+      setActiveTab((cur) => (cur === "home" ? "risk" : cur));
       reloadLibrary();
     },
     [token, isMember, reloadLibrary]
@@ -524,350 +554,268 @@ export function DocsyApp() {
       .map((p) => p[0]?.toUpperCase() || "")
       .join("") || "U";
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => {
-            setDoc(null);
-            setSidebarOpen(false);
-          }}
-          className="cursor-pointer text-left"
-        >
-          <BrandLogo />
-        </button>
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(false)}
-          aria-label="Close sidebar"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] lg:hidden cursor-pointer"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+  const activeTabMeta = NAV_TABS.find((t) => t.id === activeTab) || NAV_TABS[0];
 
-      {/* Document controls */}
-      <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-          Document
-        </div>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/pdf,.pdf"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) handleUpload(f, "");
-          }}
-        />
-        <button
-          type="button"
-          disabled={docLoading}
-          onClick={() => fileRef.current?.click()}
-          className="auth-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          Upload PDF
-        </button>
-
-        {health?.sample_available !== false && (
+  const renderTabBar = (mobile = false) => (
+    <nav
+      aria-label="Workspace sections"
+      className={
+        mobile
+          ? "flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-3 py-2 lg:hidden"
+          : "hidden items-center gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/65 p-1 lg:flex"
+      }
+    >
+      {NAV_TABS.map((t) => {
+        const Icon = t.icon;
+        const isActive = activeTab === t.id;
+        return (
           <button
+            key={t.id}
             type="button"
-            disabled={docLoading}
-            onClick={() => handleSample("")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--text)] hover:text-[var(--text)] cursor-pointer disabled:opacity-60"
+            onClick={() => setActiveTab(t.id)}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              isActive
+                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
+            }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
-            Sample health policy
-          </button>
-        )}
-
-        {doc && (
-          <button
-            type="button"
-            onClick={() => {
-              setDoc(null);
-              setSkipPages("");
-            }}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to home
-          </button>
-        )}
-      </div>
-
-      {/* Saved Library (for signed-in members) */}
-      {isMember && (
-        <div className="space-y-2 border-t border-[var(--border)] pt-3.5">
-          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-            <span className="inline-flex items-center gap-1.5">
-              <History className="h-3 w-3" />
-              Saved library
-            </span>
-            <span>{savedDocs.length}</span>
-          </div>
-          {savedDocs.length === 0 ? (
-            <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/35 p-2.5 text-[11px] text-[var(--text-subtle)]">
-              Documents you analyze will appear here.
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              {savedDocs.slice(0, 6).map((sd) => (
-                <div
-                  key={sd.doc_id}
-                  className={`group flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] transition ${
-                    doc?.doc_id === sd.doc_id
-                      ? "border-[var(--primary)] bg-[var(--primary-soft)]"
-                      : "border-[var(--border)] bg-[var(--surface)]"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (sd.is_sample) handleSample("");
-                      else toast.push("Re-upload PDF to view pages", "info", sd.filename);
-                    }}
-                    className="min-w-0 flex-1 text-left cursor-pointer"
-                  >
-                    <div className="truncate font-medium text-[var(--text)]">{sd.filename}</div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-subtle)]">
-                      <span>{sd.clause_count} clauses</span>
-                      {sd.risk_score !== null && (
-                        <span className="font-mono font-semibold text-[var(--primary)]">
-                          · {sd.risk_score}/100
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteSaved(sd.doc_id)}
-                    aria-label={`Remove ${sd.filename}`}
-                    className="rounded-md p-1 text-[var(--text-subtle)] opacity-60 hover:bg-[var(--risk-high-bg)] hover:text-[var(--risk-high)] hover:opacity-100 cursor-pointer"
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Preferences */}
-      <div className="space-y-3 border-t border-[var(--border)] pt-3.5">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-          Answer language
-        </div>
-        <div className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/70 p-1">
-          {(["English", "Hindi", "Hinglish"] as Language[]).map((lang) => (
-            <button
-              key={lang}
-              type="button"
-              onClick={() => setLanguage(lang)}
-              className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
-                language === lang
-                  ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
-                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
-              }`}
-            >
-              {lang}
-            </button>
-          ))}
-        </div>
-
-        <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">Clauses per answer (k)</span>
-            <span className="rounded-md bg-[var(--surface-hover)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
-              {topK}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={2}
-            max={8}
-            value={topK}
-            onChange={(e) => setTopK(Number(e.target.value))}
-            aria-label="Clauses per answer"
-            className="docsy-slider w-full"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="skip-pages-input" className="block text-xs text-[var(--text-muted)]">
-            Skip pages (optional)
-          </label>
-          <div className="flex gap-1.5">
-            <input
-              id="skip-pages-input"
-              type="text"
-              value={skipPages}
-              onChange={(e) => setSkipPages(e.target.value)}
-              placeholder="e.g. 15-19"
-              className="h-8 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
-            />
-            {doc && (
-              <button
-                type="button"
-                disabled={docLoading}
-                onClick={() =>
-                  lastFile ? handleUpload(lastFile, skipPages) : handleSample(skipPages)
-                }
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] px-2.5 text-[11px] font-semibold text-[var(--text)] hover:border-[var(--primary)] cursor-pointer"
+            <Icon className="h-3.5 w-3.5" />
+            <span>{t.label}</span>
+            {t.id === "saved" && bookmarks.length > 0 && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[9.5px] leading-none ${
+                  isActive
+                    ? "bg-[var(--cta-fg)]/20 text-[var(--cta-fg)]"
+                    : "bg-[var(--primary-soft)] text-[var(--text)]"
+                }`}
               >
-                Apply
-              </button>
+                {bookmarks.length}
+              </span>
             )}
-          </div>
-          {doc?.is_sample && (
-            <button
-              type="button"
-              onClick={() => {
-                setSkipPages("15-19");
-                handleSample("15-19");
-              }}
-              className="text-[11px] font-medium text-[var(--primary)] hover:underline cursor-pointer"
-            >
-              Skip sample rate tables (15–19)
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Status + Privacy footer */}
-      <div className="mt-auto space-y-2 border-t border-[var(--border)] pt-3.5 text-[11px] text-[var(--text-subtle)]">
-        <div className="flex items-center gap-2">
-          <span className="relative flex h-2 w-2 items-center justify-center">
-            {health?.status === "ok" && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-55" />
-            )}
-            <span
-              className={`relative h-2 w-2 rounded-full ${
-                health?.status === "ok" ? "bg-[var(--emerald)]" : "bg-amber-400"
-              }`}
-            />
-          </span>
-          <span className="font-medium text-[var(--text-muted)]">
-            API {health?.status === "ok" ? "online" : health ? "offline" : "connecting…"}
-          </span>
-        </div>
-        <div className="flex items-start gap-2 leading-relaxed">
-          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Free Gemini tier: public PDFs only.</span>
-        </div>
-        <div className="flex items-start gap-2 leading-relaxed">
-          <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>AI-generated review. Not legal advice.</span>
-        </div>
-      </div>
-    </div>
+          </button>
+        );
+      })}
+    </nav>
   );
 
   return (
-    <div className="docsy-bg relative flex min-h-dvh">
+    <div className="docsy-bg relative flex min-h-dvh flex-col">
+      {/* Hidden shared PDF upload input */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) handleUpload(f, "");
+          e.target.value = "";
+        }}
+      />
+
       {/* Unified animated silk backdrop (toned down subtly behind workspace) */}
       <div className="pointer-events-none fixed inset-0 z-0 opacity-60">
         <CourtroomBackdrop />
       </div>
 
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 z-20 hidden h-dvh w-64 shrink-0 border-r border-[var(--border)] bg-[var(--bg-elevated)]/78 backdrop-blur-2xl lg:block">
-        {sidebarContent}
-      </aside>
+      {/* Sleek full-width frosted top navbar — zero left sidebar */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/78 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          {/* Brand → Home */}
+          <button
+            type="button"
+            onClick={() => setActiveTab("home")}
+            className="shrink-0 cursor-pointer text-left transition-transform hover:scale-[1.01]"
+          >
+            <BrandLogo showTagline={false} />
+          </button>
 
-      {/* Mobile drawer sidebar */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <aside className="relative z-10 h-full w-72 border-r border-[var(--border-strong)] bg-[var(--bg-elevated)]">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+          {/* Center horizontal feature tabs */}
+          {renderTabBar(false)}
 
-      {/* Main area */}
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Sticky glass topbar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)]/72 px-4 py-3 backdrop-blur-2xl sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+          {/* Right action controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] lg:hidden cursor-pointer"
+              disabled={docLoading}
+              onClick={() => fileRef.current?.click()}
+              title="Upload PDF"
+              className="auth-cta-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60 sm:px-3"
             >
-              <Menu className="h-4 w-4" />
+              <Upload className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Upload</span>
             </button>
-            <div className="lg:hidden">
-              <BrandLogo compact />
-            </div>
-            {doc ? (
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-display text-sm font-bold text-[var(--text)] sm:text-base">
-                    {doc.filename}
-                  </span>
-                  <span className="hidden rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text)] sm:inline-block">
-                    {doc.doc_label}
-                  </span>
-                </div>
-                <div className="hidden text-[11px] text-[var(--text-subtle)] sm:block">
-                  {doc.size_kb.toFixed(0)} KB · {doc.total_pages} pages
-                  {doc.skipped_pages.length > 0 ? ` (${doc.skipped_pages.length} skipped)` : ""} · Hybrid RRF
-                </div>
-              </div>
-            ) : (
-              <div className="hidden items-center gap-2 text-xs font-medium text-[var(--text-muted)] md:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
-                <span>New analysis</span>
-              </div>
-            )}
-          </div>
 
-          <div className="flex items-center gap-2">
-            {/* Command palette button */}
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              aria-label="Open command palette"
-              className="hidden h-9 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:inline-flex cursor-pointer"
+              aria-label="Search commands"
+              title="Command palette (Ctrl+K)"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer sm:px-2.5"
             >
               <Search className="h-3.5 w-3.5" />
-              <span>Search…</span>
-              <span className="kbd">⌘K</span>
+              <span className="kbd hidden xl:inline-flex">⌘K</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShortcutsOpen(true)}
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts (?)"
-              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] md:inline-flex cursor-pointer"
-            >
-              <Keyboard className="h-4 w-4" />
-            </button>
+            {/* Analysis Preferences popover (replaces bulky sidebar controls) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsOpen((v) => !v);
+                  setExportOpen(false);
+                }}
+                aria-label="Analysis settings"
+                title="Language, clauses & status"
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer ${
+                  settingsOpen
+                    ? "border-[var(--text)] bg-[var(--surface-hover)] text-[var(--text)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+              </button>
+
+              {settingsOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setSettingsOpen(false)} />
+                  <div className="animate-modal absolute right-0 top-10 z-20 w-72 space-y-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-4 shadow-2xl">
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                        Answer language
+                      </div>
+                      <div className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/70 p-1">
+                        {(["English", "Hindi", "Hinglish"] as Language[]).map((lang) => (
+                          <button
+                            key={lang}
+                            type="button"
+                            onClick={() => setLanguage(lang)}
+                            className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                              language === lang
+                                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                                : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                            }`}
+                          >
+                            {lang}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[var(--text-muted)]">Clauses per answer (k)</span>
+                        <span className="rounded-md bg-[var(--surface-hover)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
+                          {topK}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={2}
+                        max={8}
+                        value={topK}
+                        onChange={(e) => setTopK(Number(e.target.value))}
+                        aria-label="Clauses per answer"
+                        className="docsy-slider w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label htmlFor="skip-pages-input" className="block text-xs text-[var(--text-muted)]">
+                        Skip pages (optional)
+                      </label>
+                      <div className="flex gap-1.5">
+                        <input
+                          id="skip-pages-input"
+                          type="text"
+                          value={skipPages}
+                          onChange={(e) => setSkipPages(e.target.value)}
+                          placeholder="e.g. 15-19"
+                          className="h-8 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--text)] focus:outline-none"
+                        />
+                        {doc && (
+                          <button
+                            type="button"
+                            disabled={docLoading}
+                            onClick={() => {
+                              setSettingsOpen(false);
+                              lastFile ? handleUpload(lastFile, skipPages) : handleSample(skipPages);
+                            }}
+                            className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-hover)] px-2.5 text-[11px] font-semibold text-[var(--text)] cursor-pointer"
+                          >
+                            Apply
+                          </button>
+                        )}
+                      </div>
+                      {doc?.is_sample && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSkipPages("15-19");
+                            setSettingsOpen(false);
+                            handleSample("15-19");
+                          }}
+                          className="text-[11px] font-medium text-[var(--emerald)] hover:underline cursor-pointer"
+                        >
+                          Skip sample rate tables (15–19)
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5 border-t border-[var(--border)] pt-3 text-[11px] text-[var(--text-subtle)]">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            health?.status === "ok" ? "bg-[var(--emerald)]" : "bg-amber-400"
+                          }`}
+                        />
+                        <span className="font-medium text-[var(--text-muted)]">
+                          API {health?.status === "ok" ? "online" : health ? "offline" : "connecting…"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Lock className="h-3 w-3 shrink-0" />
+                        <span>Free Gemini tier: public PDFs only</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Scale className="h-3 w-3 shrink-0" />
+                        <span>AI review, not legal advice</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSettingsOpen(false);
+                          setShortcutsOpen(true);
+                        }}
+                        className="mt-1 inline-flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                      >
+                        <Keyboard className="h-3 w-3" />
+                        Keyboard shortcuts (?)
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             {doc && (
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setExportOpen((v) => !v)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
+                  onClick={() => {
+                    setExportOpen((v) => !v);
+                    setSettingsOpen(false);
+                  }}
+                  aria-label="Export document reports"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Export</span>
+                  <span className="hidden xl:inline">Export</span>
                 </button>
                 {exportOpen && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
-                    <div className="absolute right-0 top-11 z-20 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1.5 shadow-2xl">
+                    <div className="animate-modal absolute right-0 top-10 z-20 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1.5 shadow-2xl">
                       {activeRisk?.ready && (
                         <>
                           <button
@@ -946,208 +894,256 @@ export function DocsyApp() {
               <button
                 type="button"
                 onClick={() => setAccountOpen(true)}
-                className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-1.5 pr-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] cursor-pointer"
+                className="inline-flex h-8 items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] pl-1 pr-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--text)] cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--cta-bg)] font-display text-[10px] font-bold text-[var(--cta-fg)]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--cta-bg)] font-display text-[10px] font-bold text-[var(--cta-fg)]">
                   {userInitials}
                 </span>
-                <span className="hidden max-w-[96px] truncate sm:inline">
+                <span className="hidden max-w-[84px] truncate sm:inline">
                   {user.name.split(" ")[0]}
                 </span>
               </button>
             )}
           </div>
-        </header>
+        </div>
 
-        {/* Workspace content */}
-        <main className="flex-1">
-          {!doc ? (
-            <WelcomeHero
-              sampleAvailable={health?.sample_available !== false}
-              loading={docLoading}
-              error={docError}
-              isSignedIn={Boolean(user)}
-              onUploadFile={(f) => handleUpload(f, "")}
-              onLoadSample={() => handleSample("")}
+        {/* Mobile scrollable feature tabs */}
+        {renderTabBar(true)}
+      </header>
+
+      {/* Main full-width workspace content */}
+      <main className="relative z-10 flex-1">
+        {activeTab === "home" ? (
+          <WelcomeHero
+            sampleAvailable={health?.sample_available !== false}
+            loading={docLoading}
+            error={docError}
+            savedDocs={isMember ? savedDocs : []}
+            activeDocId={doc?.doc_id || null}
+            onUploadFile={(f) => handleUpload(f, "")}
+            onLoadSample={() => handleSample("")}
+            onSelectTab={(t) => setActiveTab(t)}
+            onDeleteSaved={handleDeleteSaved}
+            onOpenSaved={(sd) => {
+              if (sd.is_sample) handleSample("");
+              else toast.push("Re-upload PDF to view pages", "info", sd.filename);
+            }}
+          />
+        ) : activeTab === "saved" && !doc ? (
+          <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
+            <SavedNotesView
+              bookmarks={bookmarks}
+              onUpdateNote={updateBookmarkNote}
+              onRemove={removeBookmark}
+              onInspect={(target) => {
+                setDrawer(target);
+                toast.push("Load the document to preview its PDF page", "info", target.clause.label);
+              }}
+              onAsk={() => setActiveTab("ask")}
             />
-          ) : (
-            <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-6">
-              {/* KPI strip */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <div className="glass-card p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                    Pages indexed
-                  </div>
-                  <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
-                    {doc.indexed_pages}
-                    <span className="ml-1.5 text-xs font-medium text-[var(--text-subtle)]">
-                      / {doc.total_pages}
-                    </span>
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {doc.word_count.toLocaleString()} words extracted
-                  </div>
-                </div>
-
-                <div className="glass-card p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                    Clauses
-                  </div>
-                  <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
-                    {doc.clause_count}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {doc.sections.length} hierarchical sections
-                  </div>
-                </div>
-
-                <div className="glass-card p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                    Risk score
-                  </div>
-                  <div
-                    className={`font-display mt-1 text-2xl font-extrabold ${
-                      !activeRisk?.ready || activeRisk.score === null
-                        ? "text-[var(--text)]"
-                        : activeRisk.score < 34
-                        ? "text-[var(--risk-low)]"
-                        : activeRisk.score < 67
-                        ? "text-[var(--risk-med)]"
-                        : "text-[var(--risk-high)]"
-                    }`}
+          </div>
+        ) : !doc ? (
+          /* Friendly tailored feature starter when tapping Risk/Ask/Compare/Clauses/PDF before loading a PDF */
+          <div className="mx-auto flex min-h-[calc(100dvh-110px)] max-w-3xl items-center px-4 py-10 sm:px-6 animate-fade-up">
+            <div className="glass-card card-glaze w-full p-8 text-center sm:p-10">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-hover)] text-[var(--text)]">
+                {(() => {
+                  const TabIcon = activeTabMeta.icon;
+                  return <TabIcon className="h-5 w-5" />;
+                })()}
+              </div>
+              <h1 className="font-display mt-4 text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
+                {activeTabMeta.label} needs a document
+              </h1>
+              <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
+                {activeTabMeta.desc}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  disabled={docLoading}
+                  onClick={() => fileRef.current?.click()}
+                  className="auth-cta-btn inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
+                >
+                  <Upload className="h-4 w-4" />
+                  Upload PDF
+                </button>
+                {health?.sample_available !== false && (
+                  <button
+                    type="button"
+                    disabled={docLoading}
+                    onClick={() => handleSample("")}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] cursor-pointer disabled:opacity-60"
                   >
-                    {activeRisk?.ready && activeRisk.score !== null
-                      ? `${activeRisk.score}/100`
-                      : "—"}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {activeRisk?.ready ? activeRisk.level : "Not scanned yet"}
-                  </div>
-                </div>
-
-                <div className="glass-card p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                    Q&amp;A turns
-                  </div>
-                  <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
-                    {nQuestions}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                    {nQuestions > 0 ? `${nCited} with verified cites` : "Hybrid RRF ready"}
-                  </div>
-                </div>
+                    <Sparkles className="h-4 w-4 text-[var(--emerald)]" />
+                    Try sample health policy
+                  </button>
+                )}
               </div>
-
-              {/* View switcher */}
-              <div className="flex overflow-x-auto pb-1">
-                <div className="inline-flex gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1">
-                  {VIEWS.map((v) => {
-                    const Icon = v.icon;
-                    const active = view === v.id;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setView(v.id)}
-                        className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm cursor-pointer ${
-                          active
-                            ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
-                            : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {v.label}
-                        {v.id === "saved" && bookmarks.length > 0 && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
-                              active ? "bg-white/25 text-white" : "bg-[var(--primary-soft)] text-[var(--primary)]"
-                            }`}
-                          >
-                            {bookmarks.length}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {docError && (
-                <div className="rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-2.5 text-sm text-[var(--risk-high)]">
-                  {docError}
-                </div>
-              )}
-
-              {/* Active view */}
-              {view === "risk" && (
-                <RiskView
-                  filename={doc.filename}
-                  patterns={patterns}
-                  risk={activeRisk}
-                  clauses={clauses}
-                  facts={factsByDoc[doc.doc_id] || null}
-                  loading={riskLoading}
-                  error={riskError}
-                  geminiConfigured={geminiConfigured}
-                  onRunScan={handleRunRisk}
-                  onInspect={setDrawer}
-                  onAsk={handleAskFromAnywhere}
-                />
-              )}
-              {view === "ask" && (
-                <AskView
-                  filename={doc.filename}
-                  docType={doc.doc_type}
-                  docLabel={doc.doc_label}
-                  language={language}
-                  topK={topK}
-                  messages={activeChat}
-                  loading={chatLoading}
-                  geminiConfigured={geminiConfigured}
-                  onSend={handleSendQuestion}
-                  onClear={handleClearChat}
-                  onFeedback={handleFeedback}
-                  onInspect={setDrawer}
-                />
-              )}
-              {view === "clauses" && (
-                <ClausesView
-                  docId={doc.doc_id}
-                  docType={doc.doc_type}
-                  clauses={clauses}
-                  sections={doc.sections}
-                  pageDensity={pageDensity}
-                  onInspect={setDrawer}
-                />
-              )}
-              {view === "pdf" && (
-                <PdfViewerView
-                  docId={doc.doc_id}
-                  filename={doc.filename}
-                  totalPages={doc.total_pages}
-                  skippedPages={doc.skipped_pages}
-                  clauses={clauses}
-                  risk={activeRisk}
-                  onInspect={setDrawer}
-                  onAsk={handleAskFromAnywhere}
-                />
-              )}
-              {view === "compare" && (
-                <CompareView docId={doc.doc_id} filename={doc.filename} />
-              )}
-              {view === "saved" && (
-                <SavedNotesView
-                  bookmarks={bookmarks}
-                  onUpdateNote={updateBookmarkNote}
-                  onRemove={removeBookmark}
-                  onInspect={setDrawer}
-                  onAsk={handleAskFromAnywhere}
-                />
+                <p className="mt-4 text-xs font-medium text-[var(--risk-high)]">{docError}</p>
               )}
             </div>
-          )}
-        </main>
-      </div>
+          </div>
+        ) : (
+          <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-6">
+            {/* Active document header strip */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="truncate font-display text-base font-bold text-[var(--text)] sm:text-lg">
+                  {doc.filename}
+                </span>
+                <span className="hidden rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text)] sm:inline-block">
+                  {doc.doc_label}
+                </span>
+              </div>
+              <span className="text-[11px] text-[var(--text-subtle)]">
+                {doc.size_kb.toFixed(0)} KB · {doc.total_pages} pages
+                {doc.skipped_pages.length > 0 ? ` (${doc.skipped_pages.length} skipped)` : ""} · {language}
+              </span>
+            </div>
+
+            {/* KPI strip */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="glass-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Pages indexed
+                </div>
+                <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
+                  {doc.indexed_pages}
+                  <span className="ml-1.5 text-xs font-medium text-[var(--text-subtle)]">
+                    / {doc.total_pages}
+                  </span>
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  {doc.word_count.toLocaleString()} words extracted
+                </div>
+              </div>
+
+              <div className="glass-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Clauses
+                </div>
+                <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
+                  {doc.clause_count}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  {doc.sections.length} hierarchical sections
+                </div>
+              </div>
+
+              <div className="glass-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Risk score
+                </div>
+                <div
+                  className={`font-display mt-1 text-2xl font-extrabold ${
+                    !activeRisk?.ready || activeRisk.score === null
+                      ? "text-[var(--text)]"
+                      : activeRisk.score < 34
+                      ? "text-[var(--risk-low)]"
+                      : activeRisk.score < 67
+                      ? "text-[var(--risk-med)]"
+                      : "text-[var(--risk-high)]"
+                  }`}
+                >
+                  {activeRisk?.ready && activeRisk.score !== null
+                    ? `${activeRisk.score}/100`
+                    : "—"}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  {activeRisk?.ready ? activeRisk.level : "Not scanned yet"}
+                </div>
+              </div>
+
+              <div className="glass-card p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                  Q&amp;A turns
+                </div>
+                <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
+                  {nQuestions}
+                </div>
+                <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                  {nQuestions > 0 ? `${nCited} with verified cites` : "Hybrid RRF ready"}
+                </div>
+              </div>
+            </div>
+
+            {docError && (
+              <div className="rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-2.5 text-sm text-[var(--risk-high)]">
+                {docError}
+              </div>
+            )}
+
+            {/* Active feature view */}
+            {view === "risk" && (
+              <RiskView
+                filename={doc.filename}
+                patterns={patterns}
+                risk={activeRisk}
+                clauses={clauses}
+                facts={factsByDoc[doc.doc_id] || null}
+                loading={riskLoading}
+                error={riskError}
+                geminiConfigured={geminiConfigured}
+                onRunScan={handleRunRisk}
+                onInspect={setDrawer}
+                onAsk={handleAskFromAnywhere}
+              />
+            )}
+            {view === "ask" && (
+              <AskView
+                filename={doc.filename}
+                docType={doc.doc_type}
+                docLabel={doc.doc_label}
+                language={language}
+                topK={topK}
+                messages={activeChat}
+                loading={chatLoading}
+                geminiConfigured={geminiConfigured}
+                onSend={handleSendQuestion}
+                onClear={handleClearChat}
+                onFeedback={handleFeedback}
+                onInspect={setDrawer}
+              />
+            )}
+            {view === "clauses" && (
+              <ClausesView
+                docId={doc.doc_id}
+                docType={doc.doc_type}
+                clauses={clauses}
+                sections={doc.sections}
+                pageDensity={pageDensity}
+                onInspect={setDrawer}
+              />
+            )}
+            {view === "pdf" && (
+              <PdfViewerView
+                docId={doc.doc_id}
+                filename={doc.filename}
+                totalPages={doc.total_pages}
+                skippedPages={doc.skipped_pages}
+                clauses={clauses}
+                risk={activeRisk}
+                onInspect={setDrawer}
+                onAsk={handleAskFromAnywhere}
+              />
+            )}
+            {view === "compare" && (
+              <CompareView docId={doc.doc_id} filename={doc.filename} />
+            )}
+            {view === "saved" && (
+              <SavedNotesView
+                bookmarks={bookmarks}
+                onUpdateNote={updateBookmarkNote}
+                onRemove={removeBookmark}
+                onInspect={setDrawer}
+                onAsk={handleAskFromAnywhere}
+              />
+            )}
+          </div>
+        )}
+      </main>
 
       {/* Overlays */}
       {doc && (
