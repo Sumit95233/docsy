@@ -3,13 +3,16 @@
 import {
   AlertCircle,
   CheckCircle2,
+  Download,
   GitCompareArrows,
   Loader2,
   MinusCircle,
+  RotateCcw,
   Upload,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { compareWithPdf } from "@/lib/api";
+import { triggerDownload } from "@/lib/export";
 import type { CompareResponse } from "@/lib/types";
 
 export function CompareView({
@@ -21,11 +24,16 @@ export function CompareView({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CompareResponse | null>(null);
   const [filter, setFilter] = useState<"all" | "both" | "only_a" | "only_b">("all");
 
   const runCompare = async (file: File) => {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setError("Please select a valid .pdf file to compare.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -37,6 +45,26 @@ export function CompareView({
     } finally {
       setLoading(false);
     }
+  };
+
+  const exportDiff = () => {
+    if (!result) return;
+    const lines = [
+      `# DocSy Comparison Report`,
+      `**Doc A:** ${result.doc_a.filename} (${result.doc_a.pages}p, ${result.doc_a.clauses} clauses)`,
+      `**Doc B:** ${result.doc_b.filename} (${result.doc_b.pages}p, ${result.doc_b.clauses} clauses)`,
+      `**Shared:** ${result.summary.both} · **Only A:** ${result.summary.only_a} · **Only B:** ${result.summary.only_b}`,
+      "",
+      "| Topic | Status | Doc A | Doc B |",
+      "| --- | --- | --- | --- |",
+      ...result.matrix.map(
+        (r) =>
+          `| ${r.title} | ${r.status} | ${r.doc_a.present ? `${r.doc_a.count} hit(s)${r.doc_a.page ? `, p.${r.doc_a.page}` : ""}` : "—"} | ${r.doc_b.present ? `${r.doc_b.count} hit(s)${r.doc_b.page ? `, p.${r.doc_b.page}` : ""}` : "—"} |`
+      ),
+      "",
+      "_AI-assisted comparison. Not legal advice._",
+    ];
+    triggerDownload(lines.join("\n"), "docsy_comparison.md", "text/markdown");
   };
 
   const rows = result
@@ -70,17 +98,43 @@ export function CompareView({
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) runCompare(f);
+              e.target.value = "";
             }}
           />
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            {result ? "Compare another PDF" : "Upload Doc B (.pdf)"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {result && (
+              <>
+                <button
+                  type="button"
+                  onClick={exportDiff}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--text)] cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export diff (.md)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null);
+                    setError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {result ? "Compare another PDF" : "Upload Doc B (.pdf)"}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -92,13 +146,36 @@ export function CompareView({
       </div>
 
       {!result && !loading && (
-        <div className="glass-card p-10 text-center">
-          <GitCompareArrows className="mx-auto h-10 w-10 text-[var(--primary)]/70" />
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            const f = e.dataTransfer.files?.[0];
+            if (f) runCompare(f);
+          }}
+          onClick={() => fileRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") fileRef.current?.click();
+          }}
+          className={`glass-card cursor-pointer border-dashed p-10 text-center transition ${
+            dragging
+              ? "border-[var(--emerald)] bg-[var(--emerald-soft)] scale-[1.005]"
+              : "hover:border-[var(--text)]"
+          }`}
+        >
+          <GitCompareArrows className="mx-auto h-10 w-10 text-[var(--text-subtle)]" />
           <h3 className="font-display mt-3 text-base font-bold text-[var(--text)]">
-            Side-by-side contract &amp; policy diff
+            Drop Doc B here, or click to upload
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-            Compare waiting periods, room rent caps, co-payments, deductibles, maternity limits, free-look periods, cancellation penalties, and notice rules instantly — without calling any LLM.
+            Compare waiting periods, room rent caps, co-payments, deductibles, maternity limits, free-look periods, cancellation penalties, and notice rules instantly — zero AI cost.
           </p>
         </div>
       )}
