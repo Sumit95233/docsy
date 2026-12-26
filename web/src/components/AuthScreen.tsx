@@ -8,21 +8,24 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  HelpCircle,
   Loader2,
   Lock,
   Mail,
   ShieldCheck,
   Sparkles,
   User,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 
 type ShowcaseTab = "citation" | "risk" | "abstain";
+const SHOWCASE_ORDER: ShowcaseTab[] = ["citation", "risk", "abstain"];
 
 function evaluatePassword(pw: string) {
   const checks = {
@@ -47,40 +50,65 @@ function evaluatePassword(pw: string) {
 
 function ShowcasePreview() {
   const [tab, setTab] = useState<ShowcaseTab>("citation");
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const timer = setInterval(() => {
+      setTab((cur) => {
+        const nextIdx = (SHOWCASE_ORDER.indexOf(cur) + 1) % SHOWCASE_ORDER.length;
+        return SHOWCASE_ORDER[nextIdx];
+      });
+    }, 4800);
+    return () => clearInterval(timer);
+  }, [paused]);
 
   return (
-    <div className="space-y-3">
-      {/* Mini preview tab pills */}
-      <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)]/80 p-1 backdrop-blur-md">
+    <div
+      className="space-y-2.5"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {/* Mini preview tab pills with auto-progress line */}
+      <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)]/85 p-1 backdrop-blur-md">
         {(
           [
             { id: "citation", label: "Citation proof" },
             { id: "risk", label: "Risk gauge" },
             { id: "abstain", label: "Zero guessing" },
           ] as { id: ShowcaseTab; label: string }[]
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`rounded-lg px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
-              tab === t.id
-                ? "bg-[var(--primary-soft)] text-[var(--primary)] shadow-sm ring-1 ring-indigo-400/30"
-                : "text-[var(--text-subtle)] hover:text-[var(--text)]"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        ).map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`relative overflow-hidden rounded-lg px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                active
+                  ? "bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-indigo-400/35"
+                  : "text-[var(--text-subtle)] hover:text-[var(--text)]"
+              }`}
+            >
+              {t.label}
+              {active && !paused && (
+                <span
+                  key={tab}
+                  className="tab-progress absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-400 to-pink-400"
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Preview card */}
-      <div className="glass-card glow-border min-h-[146px] p-5 transition-all">
+      <div className="glass-card glow-border auth-beam min-h-[142px] p-4 sm:p-5">
         {tab === "citation" && (
-          <div className="animate-fade-up">
+          <div key="cit" className="animate-fade-up">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="rounded-md bg-indigo-500 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
+                <span className="rounded-md bg-gradient-to-r from-indigo-500 to-violet-500 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
                   § 9.A.2
                 </span>
                 <span className="text-xs font-medium text-[var(--text-muted)]">
@@ -91,7 +119,7 @@ function ShowcasePreview() {
                 24-mo wait
               </span>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--text)]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text)]">
               Joint replacement carries a{" "}
               <mark className="docsy-hl">24-month waiting period</mark>{" "}
               unless arising directly from an accidental injury.
@@ -107,7 +135,7 @@ function ShowcasePreview() {
         )}
 
         {tab === "risk" && (
-          <div className="animate-fade-up flex items-center gap-5">
+          <div key="rsk" className="animate-fade-up flex items-center gap-5">
             <div className="relative h-24 w-24 shrink-0">
               <svg viewBox="0 0 100 100" className="h-full w-full -rotate-[225deg]">
                 <circle
@@ -138,7 +166,7 @@ function ShowcasePreview() {
                 </span>
               </div>
             </div>
-            <div className="min-w-0 flex-1 space-y-2">
+            <div className="min-w-0 flex-1 space-y-1.5">
               <div className="text-xs font-bold text-[var(--text)]">Top red flags detected</div>
               <div className="flex items-center gap-2 rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-2.5 py-1.5 text-[11px] text-[var(--text)]">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--risk-high)]" />
@@ -153,7 +181,7 @@ function ShowcasePreview() {
         )}
 
         {tab === "abstain" && (
-          <div className="animate-fade-up space-y-2.5">
+          <div key="abs" className="animate-fade-up space-y-2.5">
             <div className="inline-flex rounded-xl bg-indigo-500/18 px-3 py-1.5 text-xs font-medium text-[var(--text)]">
               &ldquo;Is cricket injury covered under this policy?&rdquo;
             </div>
@@ -164,7 +192,7 @@ function ShowcasePreview() {
                   Abstained — no supporting evidence
                 </div>
                 <div className="mt-0.5 text-[var(--text-muted)]">
-                  DocSy refuses to guess when retrieved clauses lack proof (8 / 8 clean refusals).
+                  Refuses to guess when retrieved clauses lack proof (8 / 8 clean refusals).
                 </div>
               </div>
             </div>
@@ -176,21 +204,27 @@ function ShowcasePreview() {
 }
 
 export function AuthScreen({
-  initialMode,
+  initialMode = "login",
   embedded = false,
 }: {
-  initialMode: "login" | "register";
+  initialMode?: "login" | "register";
   embedded?: boolean;
 }) {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
   const { user, login, register, continueAsGuest } = useAuth();
   const toast = useToast();
 
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  // Always default to "login" (Sign in) when embedded or unspecified
+  const [mode, setMode] = useState<"login" | "register">(
+    embedded ? "login" : initialMode
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [showPw, setShowPw] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -198,12 +232,26 @@ export function AuthScreen({
 
   const strength = useMemo(() => evaluatePassword(password), [password]);
 
-  // Keep standalone /login and /register redirected once authenticated
   useEffect(() => {
     if (!embedded && user) {
       router.replace("/");
     }
   }, [embedded, user, router]);
+
+  const switchMode = (next: "login" | "register") => {
+    setMode(next);
+    setError(null);
+    if (!embedded && typeof window !== "undefined") {
+      window.history.replaceState(null, "", next === "login" ? "/login" : "/register");
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = rootRef.current;
+    if (!el) return;
+    el.style.setProperty("--mx", `${e.clientX}px`);
+    el.style.setProperty("--my", `${e.clientY}px`);
+  };
 
   const fail = (msg: string) => {
     setError(msg);
@@ -232,7 +280,7 @@ export function AuthScreen({
     try {
       const signedIn =
         mode === "login"
-          ? await login(email.trim(), password)
+          ? await login(email.trim(), password, remember)
           : await register(name.trim(), email.trim(), password);
       toast.push(
         mode === "login"
@@ -269,53 +317,59 @@ export function AuthScreen({
   };
 
   return (
-    <div className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:overflow-hidden">
-      {/* Unified ambient aurora orbs flowing across full viewport (no harsh center seam) */}
+    <div
+      ref={rootRef}
+      onMouseMove={handleMouseMove}
+      className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:overflow-hidden"
+    >
+      {/* Interactive cursor spotlight */}
+      <div className="spotlight-layer" aria-hidden="true" />
+
+      {/* Unified ambient aurora orbs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -left-32 -top-32 h-[480px] w-[480px] rounded-full bg-indigo-500/22 blur-[120px]"
+        className="pointer-events-none fixed -left-32 -top-32 h-[460px] w-[460px] rounded-full bg-indigo-500/24 blur-[120px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -bottom-36 right-[-8%] h-[440px] w-[440px] rounded-full bg-violet-500/16 blur-[120px]"
+        className="pointer-events-none fixed -bottom-36 right-[-8%] h-[420px] w-[420px] rounded-full bg-violet-500/18 blur-[120px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed left-[42%] top-[38%] h-[320px] w-[320px] rounded-full bg-teal-400/8 blur-[120px]"
+        className="pointer-events-none fixed left-[42%] top-[36%] h-[300px] w-[300px] rounded-full bg-teal-400/9 blur-[120px]"
       />
 
-      {/* Top minimal chrome (NO "Back to app" link) */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
+      {/* Minimal top bar (NO "Back to app") */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-3 lg:px-12">
         <div className="flex items-center gap-3">
           <BrandLogo />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 font-mono text-[10px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
             Hybrid RAG v3.0
           </span>
         </div>
         <ThemeToggle />
       </header>
 
-      {/* Main centered split canvas fitting effortlessly inside 100dvh */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 pb-4 lg:px-10">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
-          {/* Left editorial showcase */}
-          <section className="hidden flex-col gap-6 lg:flex animate-fade-up">
+      {/* Main split layout sized cleanly to fit inside laptop viewports */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-10">
+        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+          {/* Left showcase */}
+          <section className="hidden flex-col gap-5 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display hero-gradient-text text-4xl font-extrabold leading-[1.06] xl:text-[52px]">
+              <h1 className="font-display hero-gradient-text text-4xl font-extrabold leading-[1.05] xl:text-[50px]">
                 Every clause verified.
                 <br />
                 Zero guesswork.
               </h1>
-              <p className="mt-3.5 max-w-lg text-[15px] leading-relaxed text-[var(--text-muted)]">
-                Sign in to DocSy to scan insurance policies, rental leases, and loan terms — with exact page-level PDF proof behind every answer.
+              <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+                Scan insurance policies, rental leases, and loan agreements with Hybrid RRF search and highlighted page-level PDF proof.
               </p>
             </div>
 
             <ShowcasePreview />
 
-            {/* Clean horizontal metric bar */}
-            <div className="flex items-center gap-6 border-t border-[var(--border)] pt-5">
+            <div className="flex items-center gap-6 border-t border-[var(--border)] pt-4">
               {[
                 { value: "1.00", label: "hit@5 Hybrid" },
                 { value: "0.93", label: "MRR score" },
@@ -335,46 +389,43 @@ export function AuthScreen({
             </div>
           </section>
 
-          {/* Right auth card */}
-          <section className="mx-auto w-full max-w-[430px] animate-fade-up">
-            <div className="glass-card glow-border p-6 sm:p-8">
+          {/* Right auth card — Sign in ALWAYS first & primary */}
+          <section className="mx-auto w-full max-w-[420px] animate-fade-up">
+            <div className="glass-card glow-border auth-beam p-6 sm:p-7">
               <div className="text-center">
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">
-                  {mode === "login" ? "Welcome back" : "Create your account"}
+                  {mode === "login" ? "Sign in to DocSy" : "Create your account"}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {mode === "login"
-                    ? "Sign in to enter your DocSy workspace."
-                    : "Start analyzing contracts with verified citations."}
+                    ? "Enter your credentials to access your workspace."
+                    : "Save your analyzed contracts, risk scores, and citations."}
                 </p>
               </div>
 
-              {/* Elevated segmented pill switcher */}
-              <div className="mt-5 grid grid-cols-2 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/80 p-1">
+              {/* Sliding pill segmented switcher (Sign in ALWAYS left / first) */}
+              <div className="relative mt-4 grid grid-cols-2 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/85 p-1">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 top-1 w-[calc(50%-4px)] rounded-lg bg-[var(--bg-elevated)] shadow-sm ring-1 ring-[var(--border-strong)] transition-transform duration-200 ease-out"
+                  style={{
+                    transform: mode === "login" ? "translateX(4px)" : "translateX(calc(100% + 4px))",
+                  }}
+                />
                 <button
                   type="button"
-                  onClick={() => {
-                    setMode("login");
-                    setError(null);
-                  }}
-                  className={`rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    mode === "login"
-                      ? "bg-[var(--bg-elevated)] text-[var(--text)] shadow-sm ring-1 ring-[var(--border-strong)]"
-                      : "text-[var(--text-subtle)] hover:text-[var(--text)]"
+                  onClick={() => switchMode("login")}
+                  className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    mode === "login" ? "text-[var(--text)]" : "text-[var(--text-subtle)] hover:text-[var(--text)]"
                   }`}
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setMode("register");
-                    setError(null);
-                  }}
-                  className={`rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    mode === "register"
-                      ? "bg-[var(--bg-elevated)] text-[var(--text)] shadow-sm ring-1 ring-[var(--border-strong)]"
-                      : "text-[var(--text-subtle)] hover:text-[var(--text)]"
+                  onClick={() => switchMode("register")}
+                  className={`relative z-10 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    mode === "register" ? "text-[var(--text)]" : "text-[var(--text-subtle)] hover:text-[var(--text)]"
                   }`}
                 >
                   Create account
@@ -385,20 +436,17 @@ export function AuthScreen({
                 <div
                   key={shakeKey}
                   role="alert"
-                  className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3.5 py-2.5 text-xs text-[var(--risk-high)]"
+                  className="animate-shake mt-3.5 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+              <form onSubmit={handleSubmit} className="mt-4 space-y-3">
                 {mode === "register" && (
                   <div>
-                    <label
-                      htmlFor="auth-name"
-                      className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                    >
+                    <label htmlFor="auth-name" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
                       Full name
                     </label>
                     <div className="relative">
@@ -418,10 +466,7 @@ export function AuthScreen({
                 )}
 
                 <div>
-                  <label
-                    htmlFor="auth-email"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
+                  <label htmlFor="auth-email" className="mb-1 block text-xs font-medium text-[var(--text-muted)]">
                     Email address
                   </label>
                   <div className="relative">
@@ -440,12 +485,20 @@ export function AuthScreen({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="auth-password"
-                    className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]"
-                  >
-                    Password
-                  </label>
+                  <div className="mb-1 flex items-center justify-between">
+                    <label htmlFor="auth-password" className="text-xs font-medium text-[var(--text-muted)]">
+                      Password
+                    </label>
+                    {mode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => setShowForgot(true)}
+                        className="text-[11px] font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
                   <div className="relative">
                     <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
                     <input
@@ -469,7 +522,7 @@ export function AuthScreen({
                   </div>
 
                   {mode === "register" && password.length > 0 && (
-                    <div className="mt-2 space-y-1.5">
+                    <div className="mt-2 space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
                         <span className="text-[var(--text-subtle)]">Password strength</span>
                         <span className="font-semibold" style={{ color: strength.color }}>
@@ -480,7 +533,7 @@ export function AuthScreen({
                         {[1, 2, 3, 4].map((idx) => (
                           <div
                             key={idx}
-                            className="h-1.5 rounded-full transition-all duration-300"
+                            className="h-1 rounded-full transition-all duration-300"
                             style={{
                               background:
                                 idx <= strength.score ? strength.color : "var(--border-strong)",
@@ -488,7 +541,7 @@ export function AuthScreen({
                           />
                         ))}
                       </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-[var(--text-subtle)]">
+                      <div className="flex flex-wrap gap-x-2.5 text-[10px] text-[var(--text-subtle)]">
                         <span className={strength.checks.length ? "text-[var(--risk-low)]" : ""}>
                           {strength.checks.length ? "✓" : "○"} 8+ chars
                         </span>
@@ -506,10 +559,22 @@ export function AuthScreen({
                   )}
                 </div>
 
+                {mode === "login" && (
+                  <label className="flex items-center gap-2 pt-0.5 text-xs text-[var(--text-muted)] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-indigo-500"
+                    />
+                    Keep me signed in on this device
+                  </label>
+                )}
+
                 <button
                   type="submit"
                   disabled={loading || guestLoading}
-                  className="auth-primary-btn mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
+                  className="auth-primary-btn mt-1 flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -522,7 +587,7 @@ export function AuthScreen({
                 </button>
               </form>
 
-              <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+              <div className="my-3.5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
                 <div className="h-px flex-1 bg-[var(--border)]" />
                 <span>or</span>
                 <div className="h-px flex-1 bg-[var(--border)]" />
@@ -532,7 +597,7 @@ export function AuthScreen({
                 type="button"
                 disabled={loading || guestLoading}
                 onClick={handleGuest}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-hover)]/70 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] disabled:opacity-60 cursor-pointer"
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-hover)]/75 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] disabled:opacity-60 cursor-pointer"
               >
                 {guestLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -542,19 +607,16 @@ export function AuthScreen({
                 Continue with Guest Session (24h)
               </button>
 
-              <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
+              <p className="mt-3.5 text-center text-xs text-[var(--text-muted)]">
                 {mode === "login" ? (
                   <>
-                    Don&apos;t have an account?{" "}
+                    New to DocSy?{" "}
                     <button
                       type="button"
-                      onClick={() => {
-                        setMode("register");
-                        setError(null);
-                      }}
+                      onClick={() => switchMode("register")}
                       className="font-semibold text-[var(--primary)] hover:underline cursor-pointer"
                     >
-                      Sign up
+                      Create an account
                     </button>
                   </>
                 ) : (
@@ -562,10 +624,7 @@ export function AuthScreen({
                     Already have an account?{" "}
                     <button
                       type="button"
-                      onClick={() => {
-                        setMode("login");
-                        setError(null);
-                      }}
+                      onClick={() => switchMode("login")}
                       className="font-semibold text-[var(--primary)] hover:underline cursor-pointer"
                     >
                       Sign in
@@ -578,14 +637,68 @@ export function AuthScreen({
         </div>
       </main>
 
-      {/* Bottom bar cleanly visible inside 100dvh */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border)]/70 px-6 py-3 text-[11px] text-[var(--text-subtle)] lg:px-12">
+      {/* Bottom trust footer cleanly inside 100dvh */}
+      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/70 px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           Protected with salted scrypt &amp; HS256 JWT sessions
         </span>
         <span>AI-assisted review, not legal advice · Public PDFs only</span>
       </footer>
+
+      {/* Forgot password helper modal */}
+      {showForgot && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setShowForgot(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Password reset help"
+            className="animate-modal glass-card relative z-10 w-full max-w-sm p-6 shadow-2xl"
+            style={{ background: "var(--surface-solid)" }}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+                <HelpCircle className="h-4 w-4 text-[var(--primary)]" />
+                Reset password
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowForgot(false)}
+                aria-label="Close"
+                className="rounded-lg p-1 text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
+              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can create a fresh account anytime or launch a 24-hour Guest Session instantly.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForgot(false);
+                  switchMode("register");
+                }}
+                className="flex-1 rounded-xl bg-[var(--primary)] py-2 text-xs font-semibold text-white cursor-pointer"
+              >
+                Create account
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowForgot(false)}
+                className="flex-1 rounded-xl border border-[var(--border-strong)] py-2 text-xs font-semibold text-[var(--text)] cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

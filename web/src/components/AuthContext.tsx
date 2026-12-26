@@ -10,7 +10,7 @@ interface AuthContextValue {
   user: UserProfile | null;
   token: string | null;
   ready: boolean;
-  login: (email: string, password: string) => Promise<UserProfile>;
+  login: (email: string, password: string, remember?: boolean) => Promise<UserProfile>;
   register: (name: string, email: string, password: string) => Promise<UserProfile>;
   continueAsGuest: () => Promise<UserProfile>;
   logout: () => void;
@@ -25,21 +25,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
-  const persist = useCallback((nextToken: string | null, nextUser: UserProfile | null) => {
-    setToken(nextToken);
-    setUser(nextUser);
-    try {
-      if (nextToken) localStorage.setItem(TOKEN_KEY, nextToken);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // ignore storage failure
-    }
-  }, []);
+  const persist = useCallback(
+    (nextToken: string | null, nextUser: UserProfile | null, remember = true) => {
+      setToken(nextToken);
+      setUser(nextUser);
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        if (nextToken) {
+          (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, nextToken);
+        }
+      } catch {
+        // ignore storage failure
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     let saved: string | null = null;
     try {
-      saved = localStorage.getItem(TOKEN_KEY);
+      saved = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
     } catch {
       saved = null;
     }
@@ -59,9 +65,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [persist]);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, remember = true) => {
       const res = await loginUser(email, password);
-      persist(res.token, res.user);
+      persist(res.token, res.user, remember);
       return res.user;
     },
     [persist]
