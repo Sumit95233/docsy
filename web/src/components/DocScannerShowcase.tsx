@@ -180,7 +180,7 @@ export function DocScannerShowcase() {
     scenario.tone === "amber"
       ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
       : scenario.tone === "sapphire"
-      ? "border-blue-400/35 bg-[var(--primary-soft)] text-[var(--primary)]"
+      ? "border-[var(--risk-med-border)] bg-[var(--primary-soft)] text-[var(--primary)]"
       : "border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] text-[var(--risk-low)]";
 
   const highlightStyle =
@@ -401,7 +401,7 @@ export function DocScannerShowcase() {
       {/* Crisp 3-column capability strip with jewel icon pills (zero truncation) */}
       <div className="grid grid-cols-3 gap-2.5">
         <div className="glass-card glass-card-hover stage-sheen flex items-center gap-2.5 px-3 py-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-blue-400/20">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-amber-300/20">
             <GitCompareArrows className="h-4 w-4" />
           </div>
           <div className="min-w-0 leading-tight">

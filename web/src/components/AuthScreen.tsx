@@ -40,7 +40,7 @@ function evaluatePassword(pw: string) {
       : score === 2
       ? "#f59e0b"
       : score === 3
-      ? "#3b82f6"
+      ? "#e0b464"
       : "#10b981";
   return { checks, score, label, color };
 }
@@ -143,12 +143,8 @@ export function AuthScreen({
       onMouseMove={handleMouseMove}
       className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden"
     >
-      {/* Atmospheric courtroom lawyer silhouette, aurora mesh, masked grid & subtle dust */}
+      {/* Clean warm obsidian + drafting dot matrix + floating contract folios */}
       <CourtroomBackdrop />
-      <div className="docsy-grid-mask" aria-hidden="true" />
-      <div className="aurora-orb-a" aria-hidden="true" />
-      <div className="aurora-orb-b" aria-hidden="true" />
-      <div className="aurora-orb-center" aria-hidden="true" />
       <div aria-hidden="true" className="hidden lg:block">
         <span className="dust-dot" style={{ left: "14%", top: "78%", "--dust-dur": "10s", "--dust-delay": "0s" } as React.CSSProperties} />
         <span className="dust-dot dust-dot-emerald" style={{ left: "49%", top: "68%", "--dust-dur": "12s", "--dust-delay": "2s" } as React.CSSProperties} />
@@ -345,7 +341,7 @@ export function AuthScreen({
                         type="checkbox"
                         checked={remember}
                         onChange={(e) => setRemember(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-blue-600"
+                        className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-amber-500"
                       />
                       Keep me signed in on this device
                     </label>

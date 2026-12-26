@@ -502,7 +502,7 @@ export function DocsyApp() {
       <div className="docsy-bg flex min-h-dvh flex-col items-center justify-center gap-5 px-6">
         <BrandLogo />
         <div className="h-1 w-36 overflow-hidden rounded-full bg-[var(--border-strong)]">
-          <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-blue-600 to-emerald-500" />
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-[#e0b464] to-[#10b981]" />
         </div>
         <p className="text-xs font-medium text-[var(--text-subtle)]">
           Checking your session…
@@ -576,7 +576,7 @@ export function DocsyApp() {
             type="button"
             disabled={docLoading}
             onClick={() => handleSample("")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-3 py-2.5 text-xs font-semibold text-white shadow-md shadow-blue-500/20 transition hover:brightness-110 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-3 py-2.5 text-xs font-semibold text-[#09090b] shadow-md shadow-amber-500/15 transition hover:brightness-110 cursor-pointer"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Sample health policy
@@ -690,7 +690,7 @@ export function DocsyApp() {
             value={topK}
             onChange={(e) => setTopK(Number(e.target.value))}
             aria-label="Clauses per answer"
-            className="w-full accent-blue-500 cursor-pointer"
+            className="w-full accent-amber-500 cursor-pointer"
           />
         </div>
 
@@ -801,7 +801,7 @@ export function DocsyApp() {
                   <span className="truncate font-display text-sm font-bold text-[var(--text)] sm:text-base">
                     {doc.filename}
                   </span>
-                  <span className="hidden rounded-full border border-blue-400/35 bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--primary)] sm:inline-block">
+                  <span className="hidden rounded-full border border-[var(--risk-med-border)] bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--primary)] sm:inline-block">
                     {doc.doc_label}
                   </span>
                 </div>
@@ -942,7 +942,7 @@ export function DocsyApp() {
                 onClick={() => setAccountOpen(true)}
                 className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-1.5 pr-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] cursor-pointer"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 font-display text-[10px] font-bold text-white">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[#e0b464] to-[#10b981] font-display text-[10px] font-bold text-[#09090b]">
                   {userInitials}
                 </span>
                 <span className="hidden max-w-[96px] truncate sm:inline">
@@ -1045,7 +1045,7 @@ export function DocsyApp() {
                         onClick={() => setView(v.id)}
                         className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition sm:text-sm cursor-pointer ${
                           active
-                            ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-md shadow-blue-500/25"
+                            ? "bg-gradient-to-r from-[#e0b464] to-[#c8963e] text-[#09090b] shadow-md shadow-amber-500/20"
                             : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                         }`}
                       >

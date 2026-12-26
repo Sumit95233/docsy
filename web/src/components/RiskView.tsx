@@ -381,7 +381,7 @@ export function RiskView({
             type="button"
             disabled={loading}
             onClick={() => onRunScan(Boolean(risk?.ready))}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-4 py-2 text-sm font-semibold text-[#09090b] shadow-lg shadow-amber-500/15 transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />

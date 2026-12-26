@@ -63,7 +63,7 @@ function AnswerBody({
             type="button"
             onClick={() => onInspect({ clause: hit, highlightWords: words })}
             title={`Inspect clause ${hit.label} on page ${hit.page_start}`}
-            className="mx-0.5 inline-flex items-center gap-1 rounded-md border border-blue-400/35 bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)] transition hover:brightness-115 cursor-pointer"
+            className="mx-0.5 inline-flex items-center gap-1 rounded-md border border-[var(--risk-med-border)] bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)] transition hover:brightness-115 cursor-pointer"
           >
             {tok}
           </button>
@@ -307,7 +307,7 @@ export function AskView({
             return (
               <div key={m.id} className="flex justify-end">
                 <div className="flex max-w-[85%] items-start gap-2.5 sm:max-w-[72%]">
-                  <div className="rounded-2xl rounded-tr-md bg-gradient-to-br from-blue-600 to-blue-700 px-4 py-3 text-sm leading-relaxed text-white shadow-lg shadow-blue-500/20">
+                  <div className="rounded-2xl rounded-tr-md bg-gradient-to-br from-[#e0b464] to-[#c8963e] px-4 py-3 text-sm font-medium leading-relaxed text-[#09090b] shadow-lg shadow-amber-500/15">
                     {m.content}
                   </div>
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]">
@@ -555,7 +555,7 @@ export function AskView({
             disabled={!draft.trim() || loading}
             onClick={submit}
             aria-label="Send question"
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition hover:brightness-110 disabled:opacity-45 cursor-pointer"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e0b464] to-[#c8963e] px-4 text-sm font-semibold text-[#09090b] shadow-lg shadow-amber-500/15 transition hover:brightness-110 disabled:opacity-45 cursor-pointer"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span className="hidden sm:inline">Ask</span>
