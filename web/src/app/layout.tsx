@@ -35,11 +35,11 @@ export const metadata: Metadata = {
 const themeScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('docsy-theme');
-    var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    var saved = localStorage.getItem('docsy-theme-v2');
+    var theme = saved === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
   } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 })();
 `;
@@ -52,14 +52,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="antialiased selection:bg-amber-400/25 selection:text-amber-100">
+      <body className="antialiased selection:bg-slate-900/15 selection:text-slate-900">
         <Providers>{children}</Providers>
       </body>
     </html>
