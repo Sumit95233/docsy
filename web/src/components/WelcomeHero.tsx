@@ -3,111 +3,37 @@
 import {
   AlertTriangle,
   ArrowRight,
-  Ban,
-  BookOpen,
-  Check,
   CheckCircle2,
-  ChevronDown,
-  Download,
   FileSearch,
-  FileUp,
-  Globe,
+  GitCompareArrows,
   HelpCircle,
   Loader2,
-  Lock,
-  ShieldCheck,
+  MessageSquare,
   Sparkles,
   Upload,
-  X,
-  Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { useRef, useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 
-const ABLATION_DATA = [
-  { method: "Vector only", "hit@5": 0.92, "recall@5": 0.92, MRR: 0.86 },
-  { method: "BM25 only", "hit@5": 0.97, "recall@5": 0.97, MRR: 0.9 },
-  { method: "Hybrid (RRF)", "hit@5": 1.0, "recall@5": 0.99, MRR: 0.93 },
-];
-
-const BENTO_FEATURES = [
-  {
-    icon: Zap,
-    title: "Hybrid RRF Retrieval",
-    desc: "Fuses BM25 exact legal term matching with bge-small dense semantics via Reciprocal Rank Fusion.",
-    tag: "0.93 MRR",
-  },
+const QUICK_CAPABILITIES = [
   {
     icon: AlertTriangle,
-    title: "10-Pattern Risk Radar",
-    desc: "Scores waiting periods, room rent caps, sub-limits, co-pay, exclusions, penalties, and non-disclosure.",
-    tag: "0–100 score",
+    title: "Risk Scan",
+    desc: "Spots caps, waiting periods, penalties, and hidden traps automatically.",
   },
   {
-    icon: Ban,
-    title: "Zero-Guess Abstention",
-    desc: "Generic PDF tools hallucinate confidently. DocSy says \"no evidence\" when the document doesn't cover it.",
-    tag: "8 / 8 clean",
+    icon: MessageSquare,
+    title: "Ask & Verify",
+    desc: "Ask in English, Hindi, or Hinglish — every answer links to its PDF page.",
   },
   {
-    icon: BookOpen,
-    title: "Highlighted PDF Proof",
-    desc: "Click any citation chip to slide open the actual PyMuPDF-rendered page with matched terms highlighted.",
-    tag: "Page-level",
+    icon: GitCompareArrows,
+    title: "Compare PDFs",
+    desc: "Check two contracts side-by-side to catch missing or stricter clauses.",
   },
   {
-    icon: Globe,
-    title: "English · Hindi · Hinglish",
-    desc: "Read complex legal clauses in the language you actually think in — clause IDs stay preserved.",
-    tag: "3 languages",
-  },
-  {
-    icon: Download,
-    title: "Multi-Format Exports",
-    desc: "Download complete Risk Reports (.md / .json), Q&A transcripts (.md), and Clause Index spreadsheets (.csv).",
-    tag: "1-click",
-  },
-];
-
-const COMPARISONS = [
-  { feature: "Hierarchical clause IDs (e.g. 9.A.2)", generic: false, docsy: true },
-  { feature: "BM25 + dense Hybrid RRF retrieval", generic: false, docsy: true },
-  { feature: "Drops invented / ungrounded citations", generic: false, docsy: true },
-  { feature: "Refuses to guess when evidence is missing", generic: false, docsy: true },
-  { feature: "Actual PDF page preview with highlights", generic: false, docsy: true },
-  { feature: "Free zero-API Search Lab comparison", generic: false, docsy: true },
-];
-
-const FAQS = [
-  {
-    q: "Is it safe to upload personal or confidential contracts?",
-    a: "DocSy currently runs on the free Gemini tier for LLM answers and risk scans, so please upload public or redacted documents only. The Clauses Explorer, Hybrid Search Lab, and PDF page viewer run without sending text to Gemini.",
-  },
-  {
-    q: "What kinds of PDFs work best?",
-    a: "Any digital (text-based) PDF such as health/life insurance policies, rental leases, loan agreements, offer letters, or terms of service. Scanned image-only PDFs require OCR, which is on the roadmap.",
-  },
-  {
-    q: "Why do I need an account?",
-    a: "You don't! Click \"Try sample health policy\" or \"Continue as Guest\" to explore immediately. Creating a free account saves your analyzed document library, risk score snapshots, and Q&A history in SQLite.",
-  },
-  {
-    q: "Can DocSy replace a lawyer?",
-    a: "No. DocSy is an AI-powered reading and evidence-finding assistant to help you spot key terms and ask better questions before you sign — it is not legal advice.",
-  },
-  {
-    q: "Why is Hybrid RRF better than regular vector search?",
-    a: "Legal documents mix paraphrases ('knee replacement') with exact contract wording ('Joint Replacement', 'Code–Excl03'). Fusing dense embeddings and BM25 catches both and pushed our benchmark MRR from 0.86 to 0.93.",
+    icon: FileSearch,
+    title: "Key Facts",
+    desc: "Extracts dates, percentages, limits, and fees into a clean summary.",
   },
 ];
 
@@ -115,20 +41,18 @@ export function WelcomeHero({
   sampleAvailable,
   loading,
   error,
-  isSignedIn,
   onUploadFile,
   onLoadSample,
 }: {
   sampleAvailable: boolean;
   loading: boolean;
   error: string | null;
-  isSignedIn: boolean;
+  isSignedIn?: boolean;
   onUploadFile: (file: File) => void;
   onLoadSample: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const handleFiles = (files: FileList | null) => {
     if (!files || !files[0]) return;
@@ -137,15 +61,15 @@ export function WelcomeHero({
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 pb-16 pt-6 sm:px-6 lg:px-8 animate-fade-up">
-      {/* Hero section — frosted glass with cursor glaze & clean hierarchy */}
+    <div className="mx-auto flex min-h-[calc(100dvh-61px)] max-w-6xl flex-col justify-center gap-6 px-4 py-6 sm:px-6 lg:px-8 animate-fade-up">
+      {/* Focused workspace launchpad — zero marketing bloat */}
       <section
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
           e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
         }}
-        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-10 lg:p-11"
+        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-9 lg:p-10"
       >
         <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.18fr_0.92fr]">
           <div>
@@ -154,20 +78,20 @@ export function WelcomeHero({
               Verified Document AI
             </div>
 
-            <h1 className="anim-rise-2 font-display mt-4 text-4xl font-extrabold leading-[1.04] tracking-[-0.036em] text-[var(--text)] sm:text-5xl lg:text-[54px]">
+            <h1 className="anim-rise-2 font-display mt-4 text-4xl font-extrabold leading-[1.04] tracking-[-0.036em] text-[var(--text)] sm:text-5xl">
               Know before
               <br />
               <span className="text-[var(--text-muted)]">you sign.</span>
             </h1>
 
-            <p className="anim-rise-3 mt-4 max-w-lg text-[15px] leading-relaxed text-[var(--text-muted)]">
+            <p className="anim-rise-3 mt-3.5 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
               Upload any insurance policy, rental lease, or loan PDF.{" "}
               <strong className="font-semibold text-[var(--text)]">DocSy</strong>{" "}
-              flags risky fine print, answers in plain language, and links every claim straight to the{" "}
+              flags risky fine print, answers in plain language, and links every claim straight to its{" "}
               <span className="font-medium text-[var(--text)]">exact PDF page</span>.
             </p>
 
-            {/* Dropzone */}
+            {/* Primary dropzone */}
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -223,8 +147,8 @@ export function WelcomeHero({
               </span>
             </div>
 
-            <div className="anim-rise-4 mt-3.5 flex flex-wrap items-center gap-3">
-              {sampleAvailable && (
+            {sampleAvailable && (
+              <div className="anim-rise-4 mt-3.5">
                 <button
                   type="button"
                   disabled={loading}
@@ -238,17 +162,8 @@ export function WelcomeHero({
                   )}
                   Try sample health policy
                 </button>
-              )}
-              {!isSignedIn && (
-                <Link
-                  href="/register"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--text)]"
-                >
-                  Create free account
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </div>
+              </div>
+            )}
 
             {error && (
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-2.5 text-sm text-[var(--risk-high)]">
@@ -258,7 +173,7 @@ export function WelcomeHero({
             )}
           </div>
 
-          {/* Clean zero-overlap, zero-truncation document preview card */}
+          {/* Clean preview card — zero overlap, zero truncation */}
           <div className="anim-card-in hidden lg:block" aria-hidden="true">
             <div className="space-y-3">
               <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-5 shadow-lg">
@@ -319,292 +234,33 @@ export function WelcomeHero({
         </div>
       </section>
 
-      {/* Supported document types strip */}
-      <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-[var(--text-muted)]">
-        <span className="font-semibold uppercase tracking-[0.12em] text-[var(--text-subtle)]">
-          Built for:
-        </span>
-        {[
-          "Health & Life Insurance",
-          "Rental & Lease Agreements",
-          "Personal & Home Loans",
-          "Offer Letters & NDAs",
-          "SaaS Terms & Policies",
-        ].map((chip) => (
-          <span
-            key={chip}
-            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-medium"
-          >
-            {chip}
-          </span>
-        ))}
-      </div>
-
-      {/* 3-step flow */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {[
-          {
-            icon: FileUp,
-            step: "01",
-            title: "Upload & clause-split",
-            desc: "Strips repeated headers/footers and builds hierarchical IDs like 9.A.2 and 8.B.4 so citations never collide.",
-          },
-          {
-            icon: AlertTriangle,
-            step: "02",
-            title: "Executive risk scan",
-            desc: "Scores 10 consumer fine-print traps (0–100) with interactive charts, radar profile, and PDF proof.",
-          },
-          {
-            icon: FileSearch,
-            step: "03",
-            title: "Ask with proof",
-            desc: "BM25 + dense bge-small fused with RRF, strict citation verification, and honest refusal when missing.",
-          },
-        ].map((item) => {
-          const Icon = item.icon;
+      {/* Compact 4-card workspace capability strip */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {QUICK_CAPABILITIES.map((cap) => {
+          const Icon = cap.icon;
           return (
-            <div key={item.step} className="glass-card glass-card-hover p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <span className="font-mono text-xs font-semibold text-[var(--text-subtle)]">
-                  {item.step}
-                </span>
+            <div
+              key={cap.title}
+              className="glass-card glass-card-hover flex flex-col gap-2 p-4"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text)]">
+                <Icon className="h-4 w-4" />
               </div>
-              <h2 className="font-display mt-4 text-base font-bold text-[var(--text)]">
-                {item.title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                {item.desc}
+              <div className="text-[13px] font-semibold text-[var(--text)]">
+                {cap.title}
+              </div>
+              <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
+                {cap.desc}
               </p>
             </div>
           );
         })}
-      </section>
+      </div>
 
-      {/* Bento Feature Grid */}
-      <section id="features" className="space-y-4">
-        <div className="text-center">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">
-            Engineered for trust
-          </span>
-          <h2 className="font-display mt-1.5 text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
-            Everything generic PDF bots get wrong — fixed.
-          </h2>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {BENTO_FEATURES.map((f) => {
-            const Icon = f.icon;
-            return (
-              <div key={f.title} className="glass-card glass-card-hover flex flex-col p-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
-                    <Icon className="h-4.5 w-4.5" />
-                  </div>
-                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface-hover)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)]">
-                    {f.tag}
-                  </span>
-                </div>
-                <h3 className="font-display mt-4 text-base font-bold text-[var(--text)]">
-                  {f.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                  {f.desc}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Comparison + Benchmark */}
-      <section id="benchmark" className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        <div className="glass-card p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="font-display text-base font-bold text-[var(--text)]">
-                Why Hybrid RRF beats single-mode search
-              </h2>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Retrieval ablation on 38 labelled policy questions
-              </p>
-            </div>
-            <span className="rounded-full border border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--risk-low)]">
-              MRR +0.07
-            </span>
-          </div>
-          <div className="mt-4 h-60 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={ABLATION_DATA} barGap={6}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis
-                  dataKey="method"
-                  tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-                  axisLine={{ stroke: "var(--border)" }}
-                  tickLine={false}
-                />
-                <YAxis
-                  domain={[0.8, 1.02]}
-                  tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--surface-solid)",
-                    border: "1px solid var(--border-strong)",
-                    borderRadius: 12,
-                    color: "var(--text)",
-                    fontSize: 12,
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: 12, color: "var(--text-muted)" }} />
-                <Bar dataKey="hit@5" fill="#6366f1" radius={[6, 6, 0, 0]} maxBarSize={28} />
-                <Bar dataKey="recall@5" fill="#2dd4bf" radius={[6, 6, 0, 0]} maxBarSize={28} />
-                <Bar dataKey="MRR" fill="#f472b6" radius={[6, 6, 0, 0]} maxBarSize={28} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {[
-              { l: "Refusals", v: "8/8" },
-              { l: "False refus.", v: "0/38" },
-              { l: "Valid cites", v: "37/38" },
-              { l: "MRR", v: "0.93" },
-            ].map((x) => (
-              <div key={x.l} className="rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/45 p-2.5 text-center">
-                <div className="font-display text-base font-extrabold text-[var(--text)]">{x.v}</div>
-                <div className="text-[10px] text-[var(--text-subtle)]">{x.l}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="glass-card p-6">
-          <h2 className="font-display text-base font-bold text-[var(--text)]">
-            Generic PDF Chat vs DocSy
-          </h2>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Built for high-stakes fine print, not vague summaries
-          </p>
-          <div className="mt-4 overflow-hidden rounded-xl border border-[var(--border)]">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[var(--surface-hover)] text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">
-                <tr>
-                  <th className="px-3.5 py-2.5">Capability</th>
-                  <th className="px-3 py-2.5 text-center">Generic</th>
-                  <th className="px-3 py-2.5 text-center text-[var(--primary)]">DocSy</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)]">
-                {COMPARISONS.map((row) => (
-                  <tr key={row.feature}>
-                    <td className="px-3.5 py-2.5 text-[var(--text-muted)]">{row.feature}</td>
-                    <td className="px-3 py-2.5 text-center">
-                      <X className="mx-auto h-4 w-4 text-[var(--risk-high)]/70" />
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      <Check className="mx-auto h-4 w-4 text-[var(--risk-low)]" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section id="faq" className="mx-auto max-w-3xl space-y-3">
-        <h2 className="font-display text-center text-2xl font-extrabold text-[var(--text)]">
-          Frequently asked questions
-        </h2>
-        <div className="space-y-2.5 pt-2">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div key={item.q} className="glass-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-hover)]/40 cursor-pointer"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[var(--text-subtle)] transition-transform ${
-                      isOpen ? "rotate-180 text-[var(--primary)]" : ""
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="border-t border-[var(--border)] px-5 py-3.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                    {item.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Bottom CTA */}
-      <section className="glass-card glow-border relative overflow-hidden p-8 text-center">
-        <div className="mx-auto max-w-xl">
-          <h2 className="font-display text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
-            Ready to catch what&apos;s hiding in the fine print?
-          </h2>
-          <p className="mt-2 text-sm text-[var(--text-muted)]">
-            Jump straight in with the sample health policy, or create a free account to keep your document history.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {sampleAvailable && (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={onLoadSample}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 cursor-pointer"
-              >
-                <Sparkles className="h-4 w-4" />
-                Launch demo now
-              </button>
-            )}
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-hover)]"
-            >
-              <Lock className="h-4 w-4 text-[var(--primary)]" />
-              {isSignedIn ? "Manage account" : "Sign in to DocSy"}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6 text-xs text-[var(--text-subtle)]">
-        <div className="flex items-center gap-3">
-          <span className="font-display font-bold text-[var(--text)]">DocSy</span>
-          <span>·</span>
-          <span>AI-generated review, not legal advice</span>
-        </div>
-        <div className="flex items-center gap-4">
-          <a
-            href="https://github.com/Sumit95233/docsy"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-[var(--text)] transition"
-          >
-            GitHub
-          </a>
-          <Link href="/login" className="hover:text-[var(--text)] transition">
-            Sign in
-          </Link>
-          <Link href="/register" className="hover:text-[var(--text)] transition">
-            Sign up
-          </Link>
-        </div>
-      </footer>
+      {/* Minimal supported document hint */}
+      <p className="text-center text-[11.5px] text-[var(--text-subtle)]">
+        Works best with digital PDFs · Insurance · Rental Leases · Loan Agreements · Offer Letters · NDAs
+      </p>
     </div>
   );
 }
