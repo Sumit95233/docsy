@@ -65,67 +65,117 @@ Generic *"chat with your PDF"* tools make this riskier: they **hallucinate confi
 
 ---
 
-## 📸 Screenshots Walkthrough
+## 📸 Live Screenshots Walkthrough
 
-*Click any screenshot to open it at full resolution.*
+*Every screenshot below was captured straight from the live production app (`docsy-ivory.vercel.app`) running against the real Railway backend and Gemini 2.5 Flash. Click any image to inspect it at full resolution.*
 
 ### 1. Login-First Gate (`/login`)
-A calm, distraction-free entry gate with a live 3-tab contract preview (**Rental Lease · Loan Terms · Offer & NDA**) so visitors immediately understand what DocSy checks before signing in.
+A calm, distraction-free entry screen with a live 3-tab contract preview (**Rental Lease · Loan Terms · Offer & NDA**) so visitors instantly understand DocSy before signing in.
 
 <p align="center">
   <a href="docs/screenshots/login.jpg">
-    <img src="docs/screenshots/login.jpg" alt="DocSy Login-First Gate with 3-tab live contract preview" width="100%"/>
+    <img src="docs/screenshots/login.jpg" alt="DocSy Sign-In screen with 3-tab live contract preview" width="100%"/>
   </a>
 </p>
 
-- **Security:** Mandatory sign-in gate with `scrypt` password hashing and `HS256` JWT sessions
-- **Live Preview:** Switch between *Rental Lease*, *Loan Terms*, and *Offer & NDA* to see real verified citation examples
-- **Design:** Locked high-contrast Dark Mode with an interactive 3D silk wave backdrop
+- Locked high-contrast Dark Mode with an interactive 3D silk wave backdrop
+- Mandatory sign-in gate using `scrypt` password hashing and `HS256` JWT sessions
 
 ---
 
 ### 2. Open-Canvas Home & Dropzone (`/`)
-After signing in, users land on a clean, full-width top-navigation workspace — zero cluttered sidebars, zero jargon. Drop any PDF directly into the comet-beam dropbar or try the built-in sample health policy in one click.
+Clean full-width top navigation (`Home · Risks · Ask · Compare · Terms · PDF · Saved`) with an orbiting comet-beam dropbar and live scenario morphing (**Insurance · Lease · Loan · Offer**).
 
 <p align="center">
   <a href="docs/screenshots/home.jpg">
-    <img src="docs/screenshots/home.jpg" alt="DocSy Open-Canvas Home with floating dropbar and visual bento showcase" width="100%"/>
+    <img src="docs/screenshots/home.jpg" alt="DocSy Open-Canvas Home with floating dropbar and interactive bento tiles" width="100%"/>
   </a>
 </p>
 
-- **Single Focal Action:** Floating drag-and-drop command bar with animated emerald-to-cyan perimeter glow
-- **Interactive Showcase:** Live bento previews for **Spot Hidden Risks** (0–100 gauge), **Ask in Any Language** (Hinglish Q&A with page proof), and **Compare 2 PDFs** (3D fanning sheets) — the live app also includes interactive `Insurance · Lease · Loan · Offer` scenario morphing with cursor-tracked 3D tilt
-- **Clean Top Navigation:** `Home · Risks · Ask · Compare · Terms · PDF · Saved` — simple one-word labels anyone can understand
+- One-click **Try sample health policy** plus interactive 3D-tilt showcase tiles
+- Live previews of Risk Gauge (`62/100`), Hinglish Q&A (`p.8`), and Dual-PDF Comparison (`3 diffs`)
 
 ---
 
-### 3. Active Compare Two PDFs Workspace (`Compare`)
-Once a PDF is loaded (`health_insurance_policy.pdf` — 19 pages, 83 sections), the top KPI strip summarizes **Pages ready**, **Sections found**, **Risk score**, and **Questions asked**. All four cards are clickable shortcuts straight to their views.
+### 3. Risks — AI Safety Score, Charts & Priority Red Flags
+Weighted **0–100 risk score** gauge, interactive clickable **Donut** chart, **Bar / Radar** exposure view, and top red-flag cards with one-click **Inspect PDF**, **Ask AI**, and **Bookmark** actions.
+
+<p align="center">
+  <a href="docs/screenshots/risks.jpg">
+    <img src="docs/screenshots/risks.jpg" alt="DocSy Risk Dashboard showing 61/100 gauge, donut chart, bar chart, and red-flag cards" width="100%"/>
+  </a>
+</p>
+
+- Live scan on `health_insurance_policy.pdf` flagged **61/100 (Medium Risk)** across **10 findings** (`4 Risky · 5 Caution · 1 Safe`)
+- Filter bar supports verdict tabs, severity chips (`High · Medium · Low`), and live keyword search
+
+---
+
+### 4. Ask — Grounded Hinglish Q&A with Verified Citations
+Ask any question in **English, Hindi, or Hinglish** (typed or via the voice mic button). Every answer links directly to verified `[clause]` IDs and refuses to guess when evidence isn't in the PDF.
+
+<p align="center">
+  <a href="docs/screenshots/ask.jpg">
+    <img src="docs/screenshots/ask.jpg" alt="DocSy Ask tab answering a Hinglish question with clickable verified citations" width="100%"/>
+  </a>
+</p>
+
+- Real query: *"Room rent limit kya hai aur kya knee replacement cover hai?"* → cited **`[8.A.1]` (p.2)** & **`[8.A.1.2]` (p.3)**
+- Expandable **Proof check** panel (`4 sections checked · 2 verified links`), confidence bar (`match 62%`), excerpt previews, follow-up pills, and `.md` export
+
+---
+
+### 5. Compare — Real Side-by-Side PDF Diff Matrix
+Put any two PDFs head-to-head across **16 key contract & policy topics**. Built-in **Sample Plan A** and **Sample Plan B** let anyone test real diffs in one click.
 
 <p align="center">
   <a href="docs/screenshots/compare.jpg">
-    <img src="docs/screenshots/compare.jpg" alt="DocSy Active Compare Two PDFs Workspace with VS duel dropzone" width="100%"/>
+    <img src="docs/screenshots/compare.jpg" alt="DocSy Compare tab showing 63% overlap match and side-by-side waiting period diffs" width="100%"/>
   </a>
 </p>
 
-- **VS Duel Dropzone:** Visual `DOC A · READY` vs `Drop 2nd PDF here` interface with comet border beam
-- **Zero-Friction Testing:** Live app adds one-click **Try sample Plan B** (`health_insurance_plan_b.pdf`) to immediately inspect 10 shared topics and 6 real differences (63% match)
-- **Export Ready:** One-click diff download as Markdown (`.md`) plus `Only diffs` filter and topic search
+- Live diff of `health_insurance_policy.pdf` vs `health_insurance_plan_b.pdf`: **`63%` Overlap Match**, **`10 shared`**, **`6 differences`** (`5 only A · 1 only B`)
+- Side-by-side extracted numbers highlight differences immediately (e.g., `48 months / 24 months` vs `12 months / 24 months`) with `Only diffs` filter and `Export diff (.md)`
 
 ---
 
-### 4. Smart Interactive Empty Starters (Every Tab)
-Tapping `Risks`, `Ask`, `Compare`, `Terms`, or `PDF` before uploading a file never shows a dead error box. Each tab explains itself visually, supports drag-and-drop right in place, shows recent saved PDFs, and offers one-click sample launchers.
+### 6. Terms — Hierarchical Clause Explorer & Page Density
+Every PDF is split into clean legal clauses (not arbitrary fixed chunks). Click any bar in the **Sections per page** chart or use quick-find chips (`Waiting`, `Room Rent`, `Refund`, `Cancel`, `Excluded`, `Penalty`, `Notice`, `Fee`).
 
 <p align="center">
-  <a href="docs/screenshots/compare-starter.jpg">
-    <img src="docs/screenshots/compare-starter.jpg" alt="DocSy Smart Interactive Empty Starter on Compare tab" width="100%"/>
+  <a href="docs/screenshots/terms.jpg">
+    <img src="docs/screenshots/terms.jpg" alt="DocSy Terms Explorer with emerald page density chart and quick-find chips" width="100%"/>
   </a>
 </p>
 
-- **Live Checklist Badge:** Notice `Saved 3` right in the top bar, tracking saved clauses and custom signing reminders across tabs
-- **Built-in Sample Pair:** Live app offers **Load sample as PDF A**, **Load sample as PDF B**, and instant **Compare Sample A vs B**
-- **Ask Starters:** On the `Ask` tab, tapping a starter question loads the sample policy and submits that question automatically
+- Includes **Card / Table** layouts, one-click text copy, direct bookmarking, and **Smart Search (instant)** (zero-AI Vector vs BM25 vs Hybrid RRF ranking)
+
+---
+
+### 7. PDF — Highlighted Page Viewer & Flagged-Page Jumps
+Inspect the exact source page with searched or flagged words highlighted directly in yellow, flip pages using **`←` / `→` arrow keys**, and jump straight to flagged pages (`p.2`, `p.3`, `p.5`, `p.6`, `p.9`, `p.10`).
+
+<p align="center">
+  <a href="docs/screenshots/pdf-viewer.jpg">
+    <img src="docs/screenshots/pdf-viewer.jpg" alt="DocSy PDF Viewer rendering page 5 with yellow highlights and right-rail clause inspector" width="100%"/>
+  </a>
+</p>
+
+- Real page `5 of 19` highlighting every occurrence of `waiting` alongside right-rail cards (`[9.A.1]`, `[9.A.2]`, `[9.A.3]`) with `Inspect`, `Ask AI`, and Bookmark buttons
+- Background `page ± 1` prefetching + backend 48-page LRU PNG cache for instant flipping
+
+---
+
+### 8. Saved — Personal Signing & Negotiation Checklist
+Bookmark any risky or important clause from `Risks`, `Terms`, `PDF`, or the clause drawer — or add your own custom reminders before signing.
+
+<p align="center">
+  <a href="docs/screenshots/saved.jpg">
+    <img src="docs/screenshots/saved.jpg" alt="DocSy Saved checklist showing bookmarked exclusion clause, progress bar, and notes" width="100%"/>
+  </a>
+</p>
+
+- Live **Checklist progress bar** (`0/1 checked`), `All · Pending · Done` filters, editable review notes, starter templates (*Insurance · Lease · Loan*), `Copy`, and `Export (.md)`
 
 ---
 
