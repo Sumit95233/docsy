@@ -15,6 +15,7 @@ from typing import Any
 import yaml
 from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -80,6 +81,8 @@ class _State:
         self.lock = threading.Lock()
         self.embedder: Embedder | None = None
         self.docs: OrderedDict[str, DocSession] = OrderedDict()
+        self.page_png_cache: OrderedDict[tuple[str, int, tuple[str, ...], float], bytes] = OrderedDict()
+        self.sample_b_cache: tuple[list[Chunk], int] | None = None
         db_path = default_db_path()
         self.store = DocsyStore(db_path)
         self.jwt_secret = load_or_create_secret(db_path)
@@ -103,6 +106,30 @@ class _State:
             if doc is not None:
                 self.docs.move_to_end(doc_id)
             return doc
+
+    def get_page_png(self, key: tuple[str, int, tuple[str, ...], float]) -> bytes | None:
+        with self.lock:
+            png = self.page_png_cache.get(key)
+            if png is not None:
+                self.page_png_cache.move_to_end(key)
+            return png
+
+    def put_page_png(self, key: tuple[str, int, tuple[str, ...], float], png: bytes) -> None:
+        with self.lock:
+            self.page_png_cache[key] = png
+            self.page_png_cache.move_to_end(key)
+            while len(self.page_png_cache) > 48:
+                self.page_png_cache.popitem(last=False)
+
+    def get_sample_b_parsed(self) -> tuple[list[Chunk], int]:
+        with self.lock:
+            if self.sample_b_cache is not None:
+                return self.sample_b_cache
+        pages_b = load_pdf(SAMPLE_PDF_B)
+        chunks_b = split_into_clauses(pages_b)
+        with self.lock:
+            self.sample_b_cache = (chunks_b, len(pages_b))
+            return self.sample_b_cache
 
 
 state = _State()
@@ -331,6 +358,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 class RegisterRequest(BaseModel):
@@ -587,7 +615,11 @@ def get_document(doc_id: str) -> dict[str, Any]:
 @app.get("/api/documents/{doc_id}/facts")
 def get_facts(doc_id: str) -> dict[str, Any]:
     doc = _require_doc(doc_id)
-    return extract_key_facts(doc.chunks)
+    cached = doc.extra.get("facts")
+    if cached is None:
+        cached = extract_key_facts(doc.chunks)
+        doc.extra["facts"] = cached
+    return cached
 
 
 @app.post("/api/documents/{doc_id}/compare")
@@ -628,8 +660,7 @@ def compare_with_sample(doc_id: str) -> dict[str, Any]:
     doc_a = _require_doc(doc_id)
     if not SAMPLE_PDF_B.exists():
         raise HTTPException(status_code=404, detail="Sample Plan B PDF not found on server.")
-    pages_b = load_pdf(SAMPLE_PDF_B)
-    chunks_b = split_into_clauses(pages_b)
+    chunks_b, pages_b_count = state.get_sample_b_parsed()
     if not chunks_b:
         raise HTTPException(status_code=422, detail="No extractable text found in Sample Plan B PDF.")
     return compare_documents(
@@ -638,7 +669,7 @@ def compare_with_sample(doc_id: str) -> dict[str, Any]:
         doc_a.indexed_pages,
         SAMPLE_PDF_B.name,
         chunks_b,
-        len(pages_b),
+        pages_b_count,
     )
 
 
@@ -817,9 +848,13 @@ def page_png(
     if not (1 <= page_no <= doc.total_pages):
         raise HTTPException(status_code=404, detail=f"Page {page_no} out of range.")
     terms = tuple(t.strip() for t in q.split(",") if t.strip())[:8]
-    png = render_page_png(doc.pdf_bytes, page_no, highlight_terms=terms, zoom=zoom)
+    cache_key = (doc_id, page_no, terms, round(zoom, 2))
+    png = state.get_page_png(cache_key)
+    if png is None:
+        png = render_page_png(doc.pdf_bytes, page_no, highlight_terms=terms, zoom=zoom)
+        state.put_page_png(cache_key, png)
     return Response(
         content=png,
         media_type="image/png",
-        headers={"Cache-Control": "public, max-age=3600"},
+        headers={"Cache-Control": "public, max-age=86400"},
     )
