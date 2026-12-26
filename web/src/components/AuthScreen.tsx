@@ -5,14 +5,15 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
+  FileLock2,
   HelpCircle,
   Loader2,
   Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
   User,
   X,
+  Zap,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -52,7 +53,7 @@ export function AuthScreen({
 }) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
-  const { user, login, register, continueAsGuest } = useAuth();
+  const { user, login, register } = useAuth();
   const toast = useToast();
 
   const [mode, setMode] = useState<"login" | "register">(
@@ -65,7 +66,6 @@ export function AuthScreen({
   const [showPw, setShowPw] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shakeKey, setShakeKey] = useState(0);
 
@@ -99,7 +99,7 @@ export function AuthScreen({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || guestLoading) return;
+    if (loading) return;
     setError(null);
 
     if (mode === "register" && name.trim().length < 2) {
@@ -136,25 +136,6 @@ export function AuthScreen({
     }
   };
 
-  const handleGuest = async () => {
-    if (loading || guestLoading) return;
-    setError(null);
-    setGuestLoading(true);
-    try {
-      await continueAsGuest();
-      toast.push(
-        "Signed in as Guest Explorer",
-        "info",
-        "24-hour demo session active. Try the sample health policy!"
-      );
-      if (!embedded) router.replace("/");
-    } catch (err) {
-      fail(err instanceof Error ? err.message : "Could not start guest session.");
-    } finally {
-      setGuestLoading(false);
-    }
-  };
-
   return (
     <div
       ref={rootRef}
@@ -182,7 +163,10 @@ export function AuthScreen({
         <div className="flex items-center gap-3">
           <BrandLogo compact={false} />
           <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
+            <span className="relative flex h-2 w-2 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--emerald)] opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
+            </span>
             Interactive PDF Workspace
           </span>
         </div>
@@ -208,20 +192,20 @@ export function AuthScreen({
             <DocScannerShowcase />
           </section>
 
-          {/* Right crisp Swiss-glass login panel with subtle rotating sapphire-emerald conic rim */}
-          <section className="mx-auto w-full max-w-[396px] animate-fade-up">
+          {/* Right smoked-crystal login card with rotating sapphire-emerald conic rim */}
+          <section className="mx-auto w-full max-w-[404px] animate-fade-up">
             <div className="conic-card">
-              <div className="conic-card-inner p-6">
+              <div className="conic-card-inner p-7 sm:p-8">
                 <div className="flex flex-col items-center text-center">
-                  <div className="brand-halo mb-2.5">
-                    <BrandMark size={44} />
+                  <div className="brand-halo mb-3.5">
+                    <BrandMark size={46} />
                   </div>
-                  <h2 className="font-display text-[22px] font-extrabold tracking-tight text-[var(--text)]">
+                  <h2 className="font-display text-[24px] font-extrabold tracking-tight text-[var(--text)]">
                     {mode === "login" ? "Welcome to DocSy" : "Create your account"}
                   </h2>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {mode === "login"
-                      ? "Sign in to review your documents and risk alerts."
+                      ? "Sign in to access your documents and alerts."
                       : "Save your analyzed PDFs, highlights, and notes."}
                   </p>
                 </div>
@@ -230,21 +214,21 @@ export function AuthScreen({
                   <div
                     key={shakeKey}
                     role="alert"
-                    className="animate-shake mt-3.5 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
+                    className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
                   >
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                   {mode === "register" && (
                     <div>
                       <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
                         Full name
                       </label>
-                      <div className="relative">
-                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                      <div className="group relative">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)] transition-colors group-focus-within:text-[var(--primary)]" />
                         <input
                           id="auth-name"
                           type="text"
@@ -367,8 +351,8 @@ export function AuthScreen({
 
                   <button
                     type="submit"
-                    disabled={loading || guestLoading}
-                    className="auth-cta-btn group flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                    disabled={loading}
+                    className="auth-cta-btn group mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
                   >
                     {loading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -381,30 +365,25 @@ export function AuthScreen({
                   </button>
                 </form>
 
-                <div className="my-3.5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-                  <div className="h-px flex-1 bg-[var(--border)]" />
-                  <span>or</span>
-                  <div className="h-px flex-1 bg-[var(--border)]" />
+                {/* Quiet enterprise trust bar inside card */}
+                <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[var(--border)] pt-4 text-center">
+                  <div className="flex flex-col items-center gap-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
+                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Encrypted</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1 border-x border-[var(--border)]">
+                    <Zap className="h-3.5 w-3.5 text-[var(--primary)]" />
+                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Synced</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <FileLock2 className="h-3.5 w-3.5 text-[var(--amber)]" />
+                    <span className="text-[10px] font-medium text-[var(--text-subtle)]">Private PDFs</span>
+                  </div>
                 </div>
-
-                <button
-                  type="button"
-                  disabled={loading || guestLoading}
-                  onClick={handleGuest}
-                  className="group flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] hover:shadow-[0_0_20px_rgba(16,185,129,0.14)] disabled:opacity-60 cursor-pointer"
-                >
-                  {guestLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)] transition-transform group-hover:scale-110" />
-                  )}
-                  <span>Try Instant Demo (No signup needed)</span>
-                  <ArrowRight className="h-3 w-3 -ml-0.5 text-[var(--emerald)] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </button>
               </div>
             </div>
 
-            <p className="mt-3 text-center text-xs text-[var(--text-muted)]">
+            <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
               {mode === "login" ? (
                 <>
                   Don&apos;t have an account?{" "}
@@ -470,7 +449,7 @@ export function AuthScreen({
               </button>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can create a new account anytime or launch a 24-hour Guest Demo immediately.
+              DocSy currently stores accounts in a self-hosted database without email reset links yet. You can create a new account anytime in seconds.
             </p>
             <div className="mt-4 flex gap-2">
               <button
