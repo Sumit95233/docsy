@@ -199,8 +199,15 @@ export function DocScannerShowcase() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Calm, crisp interactive multi-document Q&A card — zero laser gimmicks */}
-      <div className="glass-card relative overflow-hidden p-4 sm:p-5">
+      {/* Calm, crisp interactive multi-document Q&A card with subtle cursor glaze */}
+      <div
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
+          e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
+        }}
+        className="glass-card card-glaze relative overflow-hidden p-4 sm:p-5"
+      >
         {/* Scenario switcher tabs with minimal bottom progress hairline */}
         <div className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)] p-1">
           {SCENARIOS.map((item, idx) => {
@@ -333,7 +340,7 @@ export function DocScannerShowcase() {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--emerald)]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <CheckCircle2 className="anim-check-pop h-3.5 w-3.5" />
                   Verified answer
                 </span>
                 <span

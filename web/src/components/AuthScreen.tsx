@@ -137,6 +137,12 @@ export function AuthScreen({
     }
   };
 
+  const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
       ref={rootRef}
@@ -146,41 +152,47 @@ export function AuthScreen({
       <CourtroomBackdrop />
 
       {/* Crisp minimal header */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
-        <BrandLogo compact={false} />
+      <header className="anim-header relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
+        <div className="transition-transform duration-200 hover:scale-[1.02]">
+          <BrandLogo compact={false} />
+        </div>
         <ThemeToggle />
       </header>
 
-      {/* Editorial split layout — calm, confident, zero clutter */}
+      {/* Editorial split layout — staggered entrance, calm precision */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-12">
         <div className="grid w-full items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16">
-          {/* Left clear editorial copy + crisp product preview */}
-          <section className="hidden flex-col items-start gap-5 lg:flex animate-fade-up">
+          {/* Left clear editorial copy + crisp interactive product preview */}
+          <section className="hidden flex-col items-start gap-5 lg:flex">
             <div>
               <h1 className="font-display text-[38px] font-extrabold leading-[1.06] tracking-[-0.036em] text-[var(--text)] xl:text-[44px]">
-                Ask your PDF.
-                <br />
-                <span className="text-[var(--text-muted)]">Trust every line.</span>
+                <span className="anim-rise-1 block">Ask your PDF.</span>
+                <span className="anim-rise-2 block text-[var(--text-muted)]">Trust every line.</span>
               </h1>
-              <p className="mt-3 max-w-[490px] text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+              <p className="anim-rise-3 mt-3 max-w-[490px] text-[14.5px] leading-relaxed text-[var(--text-muted)]">
                 Upload any lease, loan, policy, or offer letter. Ask questions in English, Hindi, or Hinglish — every answer cites the exact page.
               </p>
             </div>
 
-            <DocScannerShowcase />
+            <div className="anim-rise-4 w-full">
+              <DocScannerShowcase />
+            </div>
           </section>
 
-          {/* Right clean elevated Sign in card (Stripe / Linear / OpenAI restraint) */}
-          <section className="mx-auto w-full max-w-[400px] animate-fade-up">
-            <div className="auth-surface-card p-7 sm:p-8">
-              <div className="flex flex-col items-center text-center">
-                <div className="mb-3.5">
+          {/* Right clean elevated Sign in card with tactile cursor glaze */}
+          <section className="anim-card-in mx-auto w-full max-w-[400px]">
+            <div
+              onMouseMove={handleCardMove}
+              className="auth-surface-card card-glaze p-7 sm:p-8"
+            >
+              <div className="relative z-10 flex flex-col items-center text-center">
+                <div className="mb-3.5 transition-transform duration-300 hover:scale-105">
                   <BrandMark size={42} />
                 </div>
-                <h2 className="font-display text-[22px] font-bold tracking-tight text-[var(--text)]">
+                <h2 key={`${mode}-h`} className="stage-in font-display text-[22px] font-bold tracking-tight text-[var(--text)]">
                   {mode === "login" ? "Sign in to DocSy" : "Create your account"}
                 </h2>
-                <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+                <p key={`${mode}-p`} className="stage-in mt-1 text-[13px] text-[var(--text-muted)]">
                   {mode === "login"
                     ? "Enter your details to open your workspace."
                     : "Save analyzed PDFs, highlights, and notes."}
@@ -198,7 +210,7 @@ export function AuthScreen({
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <form key={`${mode}-form`} onSubmit={handleSubmit} className="stage-in relative z-10 mt-6 space-y-4">
                   {mode === "register" && (
                     <div>
                       <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
@@ -344,7 +356,7 @@ export function AuthScreen({
                 </form>
 
                 {/* Quiet minimal trust strip */}
-                <div className="mt-6 flex items-center justify-center gap-4 border-t border-[var(--border)] pt-4 text-[11px] font-medium text-[var(--text-subtle)]">
+                <div className="relative z-10 mt-6 flex items-center justify-center gap-4 border-t border-[var(--border)] pt-4 text-[11px] font-medium text-[var(--text-subtle)]">
                   <span className="inline-flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
                     Encrypted
@@ -392,7 +404,7 @@ export function AuthScreen({
       </main>
 
       {/* Clean minimal footer */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
+      <footer className="anim-footer relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
           Private &amp; encrypted sessions
