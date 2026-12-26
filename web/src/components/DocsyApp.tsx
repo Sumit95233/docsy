@@ -6,19 +6,29 @@ import {
   Download,
   FileText,
   Flag,
+  History,
+  Keyboard,
   Lock,
+  LogIn,
   Menu,
   MessageSquare,
   Scale,
+  Search,
   Sparkles,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   askQuestion,
+  clearHistoryChats,
+  deleteHistoryDoc,
   fetchClauses,
   fetchHealth,
+  fetchHistoryChats,
+  fetchHistoryDocs,
   fetchRisk,
   fetchRiskPatterns,
   loadSamplePdf,
@@ -43,15 +53,21 @@ import type {
   PageDensity,
   RiskPattern,
   RiskReport,
+  SavedDocRecord,
   ViewId,
 } from "@/lib/types";
+import { AccountModal } from "./AccountModal";
 import { AskView } from "./AskView";
+import { useAuth } from "./AuthContext";
 import { BrandLogo } from "./BrandLogo";
 import { ClauseDrawer } from "./ClauseDrawer";
 import { ClausesView } from "./ClausesView";
+import { CommandPalette } from "./CommandPalette";
 import { PdfViewerView } from "./PdfViewerView";
 import { RiskView } from "./RiskView";
+import { ShortcutsModal } from "./ShortcutsModal";
 import { ThemeToggle } from "./ThemeToggle";
+import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
 
 const VIEWS: { id: ViewId; label: string; icon: typeof Flag }[] = [
@@ -63,11 +79,18 @@ const VIEWS: { id: ViewId; label: string; icon: typeof Flag }[] = [
 
 export function DocsyApp() {
   const fileRef = useRef<HTMLInputElement>(null);
+  const { user, token, refreshUser } = useAuth();
+  const toast = useToast();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [patterns, setPatterns] = useState<RiskPattern[]>([]);
+  const [savedDocs, setSavedDocs] = useState<SavedDocRecord[]>([]);
   const [doc, setDoc] = useState<DocumentSummary | null>(null);
   const [clauses, setClauses] = useState<ClauseItem[]>([]);
   const [pageDensity, setPageDensity] = useState<PageDensity[]>([]);
@@ -87,13 +110,21 @@ export function DocsyApp() {
   const [chatLoading, setChatLoading] = useState(false);
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
 
+  const isMember = Boolean(user && user.role !== "guest");
+
+  // Sync preferred language when user loads
+  useEffect(() => {
+    if (user?.preferred_language) setLanguage(user.preferred_language);
+  }, [user?.preferred_language]);
+
+  // Initial API health & risk patterns
   useEffect(() => {
     fetchHealth()
       .then(setHealth)
       .catch(() =>
         setHealth({
           status: "offline",
-          version: "2.0.0",
+          version: "3.0.0",
           model_loaded: false,
           gemini_configured: false,
           sample_available: true,
@@ -103,21 +134,101 @@ export function DocsyApp() {
     fetchRiskPatterns().then(setPatterns).catch(() => {});
   }, []);
 
-  const hydrateDoc = useCallback(async (summary: DocumentSummary) => {
-    setDoc(summary);
-    setDocError(null);
-    setRiskError(null);
-    const [clRes, rkRes] = await Promise.all([
-      fetchClauses(summary.doc_id),
-      fetchRisk(summary.doc_id).catch(() => null),
-    ]);
-    setClauses(clRes.clauses);
-    setPageDensity(clRes.page_density);
-    if (rkRes?.ready) {
-      setRiskByDoc((prev) => ({ ...prev, [summary.doc_id]: rkRes }));
+  // Load saved library for signed-in member
+  const reloadLibrary = useCallback(async () => {
+    if (!token || !isMember) {
+      setSavedDocs([]);
+      return;
     }
-    setSidebarOpen(false);
-  }, []);
+    try {
+      const list = await fetchHistoryDocs(token);
+      setSavedDocs(list);
+    } catch {
+      // ignore transient error
+    }
+  }, [token, isMember]);
+
+  useEffect(() => {
+    reloadLibrary();
+  }, [reloadLibrary]);
+
+  // Global keyboard shortcuts (Cmd/Ctrl+K, ?, 1-4)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      const inInput =
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        (e.target as HTMLElement | null)?.isContentEditable;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
+      if (inInput) return;
+      if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+      } else if (doc && e.key === "1") {
+        setView("risk");
+      } else if (doc && e.key === "2") {
+        setView("ask");
+      } else if (doc && e.key === "3") {
+        setView("clauses");
+      } else if (doc && e.key === "4") {
+        setView("pdf");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [doc]);
+
+  const hydrateDoc = useCallback(
+    async (summary: DocumentSummary) => {
+      setDoc(summary);
+      setDocError(null);
+      setRiskError(null);
+      const [clRes, rkRes, chRes] = await Promise.all([
+        fetchClauses(summary.doc_id),
+        fetchRisk(summary.doc_id, token).catch(() => null),
+        token && isMember
+          ? fetchHistoryChats(token, summary.doc_id).catch(() => [])
+          : Promise.resolve([]),
+      ]);
+      setClauses(clRes.clauses);
+      setPageDensity(clRes.page_density);
+      if (rkRes?.ready) {
+        setRiskByDoc((prev) => ({ ...prev, [summary.doc_id]: rkRes }));
+      }
+      if (chRes.length > 0) {
+        const restored: ChatMessage[] = [];
+        for (const item of chRes) {
+          restored.push({
+            id: `u-${item.id}`,
+            role: "user",
+            content: item.question,
+            timestamp: item.created_at,
+          });
+          restored.push({
+            id: `a-${item.id}`,
+            role: "assistant",
+            question: item.question,
+            answer: item.answer,
+            followups: item.answer.abstained
+              ? []
+              : buildFollowups(item.question, summary.doc_type, item.answer.citations),
+            timestamp: item.created_at,
+          });
+        }
+        setChatsByDoc((prev) => ({ ...prev, [summary.doc_id]: restored }));
+      }
+      setSidebarOpen(false);
+      reloadLibrary();
+    },
+    [token, isMember, reloadLibrary]
+  );
 
   const handleUpload = useCallback(
     async (file: File, skipSpec = "") => {
@@ -125,15 +236,22 @@ export function DocsyApp() {
       setDocError(null);
       setLastFile(file);
       try {
-        const summary = await uploadPdf(file, skipSpec);
+        const summary = await uploadPdf(file, skipSpec, token);
         await hydrateDoc(summary);
+        toast.push(
+          "Document indexed",
+          "success",
+          `${summary.clause_count} clauses across ${summary.indexed_pages} pages ready.`
+        );
       } catch (e) {
-        setDocError(e instanceof Error ? e.message : "Could not upload PDF");
+        const msg = e instanceof Error ? e.message : "Could not upload PDF";
+        setDocError(msg);
+        toast.push("Upload failed", "error", msg);
       } finally {
         setDocLoading(false);
       }
     },
-    [hydrateDoc]
+    [hydrateDoc, token, toast]
   );
 
   const handleSample = useCallback(
@@ -142,15 +260,36 @@ export function DocsyApp() {
       setDocError(null);
       setLastFile(null);
       try {
-        const summary = await loadSamplePdf(skipSpec);
+        const summary = await loadSamplePdf(skipSpec, token);
         await hydrateDoc(summary);
+        toast.push(
+          "Sample policy loaded",
+          "success",
+          `${summary.clause_count} clauses indexed via Hybrid RRF.`
+        );
       } catch (e) {
-        setDocError(e instanceof Error ? e.message : "Could not load sample PDF");
+        const msg = e instanceof Error ? e.message : "Could not load sample PDF";
+        setDocError(msg);
+        toast.push("Load failed", "error", msg);
       } finally {
         setDocLoading(false);
       }
     },
-    [hydrateDoc]
+    [hydrateDoc, token, toast]
+  );
+
+  const handleDeleteSaved = useCallback(
+    async (docId: string) => {
+      if (!token) return;
+      try {
+        await deleteHistoryDoc(token, docId);
+        setSavedDocs((prev) => prev.filter((d) => d.doc_id !== docId));
+        toast.push("Removed from library", "info");
+      } catch {
+        toast.push("Could not remove item", "error");
+      }
+    },
+    [token, toast]
   );
 
   const handleRunRisk = useCallback(
@@ -159,15 +298,20 @@ export function DocsyApp() {
       setRiskLoading(true);
       setRiskError(null);
       try {
-        const res = await runRiskAnalysis(doc.doc_id, force);
+        const res = await runRiskAnalysis(doc.doc_id, force, token);
         setRiskByDoc((prev) => ({ ...prev, [doc.doc_id]: res }));
+        reloadLibrary();
+        refreshUser();
+        toast.push("Risk scan complete", "success", `Score: ${res.score}/100 (${res.level})`);
       } catch (e) {
-        setRiskError(e instanceof Error ? e.message : "Risk scan failed");
+        const msg = e instanceof Error ? e.message : "Risk scan failed";
+        setRiskError(msg);
+        toast.push("Risk scan failed", "error", msg);
       } finally {
         setRiskLoading(false);
       }
     },
-    [doc, riskLoading]
+    [doc, riskLoading, token, reloadLibrary, refreshUser, toast]
   );
 
   const handleSendQuestion = useCallback(
@@ -186,7 +330,7 @@ export function DocsyApp() {
       }));
       setChatLoading(true);
       try {
-        const ans = await askQuestion(docId, question, topK, language);
+        const ans = await askQuestion(docId, question, topK, language, token);
         const asstMsg: ChatMessage = {
           id: `a-${Date.now()}`,
           role: "assistant",
@@ -199,6 +343,7 @@ export function DocsyApp() {
           ...prev,
           [docId]: [...(prev[docId] || []), asstMsg],
         }));
+        refreshUser();
       } catch (e) {
         const errMsg: ChatMessage = {
           id: `e-${Date.now()}`,
@@ -215,8 +360,17 @@ export function DocsyApp() {
         setChatLoading(false);
       }
     },
-    [doc, chatLoading, topK, language]
+    [doc, chatLoading, topK, language, token, refreshUser]
   );
+
+  const handleClearChat = useCallback(async () => {
+    if (!doc) return;
+    setChatsByDoc((prev) => ({ ...prev, [doc.doc_id]: [] }));
+    if (token && isMember) {
+      await clearHistoryChats(token, doc.doc_id).catch(() => {});
+    }
+    toast.push("Chat cleared", "info");
+  }, [doc, token, isMember, toast]);
 
   const handleAskFromAnywhere = useCallback(
     (q: string) => {
@@ -235,8 +389,9 @@ export function DocsyApp() {
           m.id === msgId ? { ...m, feedback: m.feedback === fb ? null : fb } : m
         ),
       }));
+      toast.push(fb === "up" ? "Marked helpful" : "Feedback recorded", "info");
     },
-    [doc]
+    [doc, toast]
   );
 
   const activeRisk = doc ? riskByDoc[doc.doc_id] || null : null;
@@ -247,8 +402,17 @@ export function DocsyApp() {
   ).length;
   const geminiConfigured = health ? health.gemini_configured : true;
 
+  const userInitials = user
+    ? user.name
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]?.toUpperCase() || "")
+        .join("") || "U"
+    : "";
+
   const sidebarContent = (
-    <div className="flex h-full flex-col gap-5 p-4">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -271,7 +435,7 @@ export function DocsyApp() {
       </div>
 
       {/* Document controls */}
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
           Document
         </div>
@@ -322,8 +486,66 @@ export function DocsyApp() {
         )}
       </div>
 
+      {/* Saved Library (for signed-in members) */}
+      {isMember && (
+        <div className="space-y-2 border-t border-[var(--border)] pt-3.5">
+          <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+            <span className="inline-flex items-center gap-1.5">
+              <History className="h-3 w-3" />
+              Saved library
+            </span>
+            <span>{savedDocs.length}</span>
+          </div>
+          {savedDocs.length === 0 ? (
+            <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/35 p-2.5 text-[11px] text-[var(--text-subtle)]">
+              Documents you analyze will appear here.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {savedDocs.slice(0, 6).map((sd) => (
+                <div
+                  key={sd.doc_id}
+                  className={`group flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[11px] transition ${
+                    doc?.doc_id === sd.doc_id
+                      ? "border-[var(--primary)] bg-[var(--primary-soft)]"
+                      : "border-[var(--border)] bg-[var(--surface)]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (sd.is_sample) handleSample("");
+                      else toast.push("Re-upload PDF to view pages", "info", sd.filename);
+                    }}
+                    className="min-w-0 flex-1 text-left cursor-pointer"
+                  >
+                    <div className="truncate font-medium text-[var(--text)]">{sd.filename}</div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-subtle)]">
+                      <span>{sd.clause_count} clauses</span>
+                      {sd.risk_score !== null && (
+                        <span className="font-mono font-semibold text-[var(--primary)]">
+                          · {sd.risk_score}/100
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteSaved(sd.doc_id)}
+                    aria-label={`Remove ${sd.filename}`}
+                    className="rounded-md p-1 text-[var(--text-subtle)] opacity-60 hover:bg-[var(--risk-high-bg)] hover:text-[var(--risk-high)] hover:opacity-100 cursor-pointer"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Preferences */}
-      <div className="space-y-3 border-t border-[var(--border)] pt-4">
+      <div className="space-y-3 border-t border-[var(--border)] pt-3.5">
         <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
           Answer language
         </div>
@@ -361,10 +583,7 @@ export function DocsyApp() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="skip-pages-input"
-            className="text-xs text-[var(--text-muted)] block"
-          >
+          <label htmlFor="skip-pages-input" className="block text-xs text-[var(--text-muted)]">
             Skip pages (optional)
           </label>
           <div className="flex gap-1.5">
@@ -405,7 +624,7 @@ export function DocsyApp() {
       </div>
 
       {/* Status + Privacy footer */}
-      <div className="mt-auto space-y-2.5 border-t border-[var(--border)] pt-4 text-[11px] text-[var(--text-subtle)]">
+      <div className="mt-auto space-y-2 border-t border-[var(--border)] pt-3.5 text-[11px] text-[var(--text-subtle)]">
         <div className="flex items-center gap-2">
           <span
             className={`h-2 w-2 rounded-full ${
@@ -418,7 +637,7 @@ export function DocsyApp() {
         </div>
         <div className="flex items-start gap-2 leading-relaxed">
           <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Free Gemini tier: upload public documents only.</span>
+          <span>Free Gemini tier: public PDFs only.</span>
         </div>
         <div className="flex items-start gap-2 leading-relaxed">
           <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -480,13 +699,43 @@ export function DocsyApp() {
                 </div>
               </div>
             ) : (
-              <span className="hidden text-xs font-medium text-[var(--text-muted)] lg:inline">
-                Citation-grounded contract &amp; policy intelligence
-              </span>
+              <nav className="hidden items-center gap-5 text-xs font-medium text-[var(--text-muted)] md:flex">
+                <a href="#features" className="transition hover:text-[var(--text)]">
+                  Features
+                </a>
+                <a href="#benchmark" className="transition hover:text-[var(--text)]">
+                  Benchmark
+                </a>
+                <a href="#faq" className="transition hover:text-[var(--text)]">
+                  FAQ
+                </a>
+              </nav>
             )}
           </div>
 
           <div className="flex items-center gap-2">
+            {/* Command palette button */}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="hidden h-9 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:inline-flex cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span>Search…</span>
+              <span className="kbd">⌘K</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label="Keyboard shortcuts"
+              title="Keyboard shortcuts (?)"
+              className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] md:inline-flex cursor-pointer"
+            >
+              <Keyboard className="h-4 w-4" />
+            </button>
+
             {doc && (
               <div className="relative">
                 <button
@@ -499,10 +748,7 @@ export function DocsyApp() {
                 </button>
                 {exportOpen && (
                   <>
-                    <div
-                      className="fixed inset-0 z-10"
-                      onClick={() => setExportOpen(false)}
-                    />
+                    <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
                     <div className="absolute right-0 top-11 z-20 w-52 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-1.5 shadow-2xl">
                       {activeRisk?.ready && (
                         <>
@@ -515,6 +761,7 @@ export function DocsyApp() {
                                 "text/markdown"
                               );
                               setExportOpen(false);
+                              toast.push("Downloaded risk report (.md)", "success");
                             }}
                             className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer"
                           >
@@ -529,6 +776,7 @@ export function DocsyApp() {
                                 "application/json"
                               );
                               setExportOpen(false);
+                              toast.push("Downloaded risk report (.json)", "success");
                             }}
                             className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer"
                           >
@@ -546,6 +794,7 @@ export function DocsyApp() {
                               "text/markdown"
                             );
                             setExportOpen(false);
+                            toast.push("Downloaded chat transcript (.md)", "success");
                           }}
                           className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer"
                         >
@@ -561,6 +810,7 @@ export function DocsyApp() {
                             "text/csv"
                           );
                           setExportOpen(false);
+                          toast.push("Downloaded clause index (.csv)", "success");
                         }}
                         className="w-full rounded-xl px-3 py-2 text-left text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-hover)] cursor-pointer"
                       >
@@ -571,7 +821,31 @@ export function DocsyApp() {
                 )}
               </div>
             )}
+
             <ThemeToggle />
+
+            {user ? (
+              <button
+                type="button"
+                onClick={() => setAccountOpen(true)}
+                className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-1.5 pr-3 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] cursor-pointer"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 font-display text-[10px] font-bold text-white">
+                  {userInitials}
+                </span>
+                <span className="hidden max-w-[96px] truncate sm:inline">
+                  {user.name.split(" ")[0]}
+                </span>
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-3.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/20 transition hover:brightness-110"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Sign in</span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -582,6 +856,7 @@ export function DocsyApp() {
               sampleAvailable={health?.sample_available !== false}
               loading={docLoading}
               error={docError}
+              isSignedIn={Boolean(user)}
               onUploadFile={(f) => handleUpload(f, "")}
               onLoadSample={() => handleSample("")}
             />
@@ -709,9 +984,7 @@ export function DocsyApp() {
                   loading={chatLoading}
                   geminiConfigured={geminiConfigured}
                   onSend={handleSendQuestion}
-                  onClear={() =>
-                    setChatsByDoc((prev) => ({ ...prev, [doc.doc_id]: [] }))
-                  }
+                  onClear={handleClearChat}
                   onFeedback={handleFeedback}
                   onInspect={setDrawer}
                 />
@@ -743,7 +1016,7 @@ export function DocsyApp() {
         </main>
       </div>
 
-      {/* Right-side Clause & PDF Inspector Drawer */}
+      {/* Overlays */}
       {doc && (
         <ClauseDrawer
           docId={doc.doc_id}
@@ -753,6 +1026,27 @@ export function DocsyApp() {
           onAskAbout={handleAskFromAnywhere}
         />
       )}
+
+      <CommandPalette
+        open={paletteOpen}
+        hasDoc={Boolean(doc)}
+        isSignedIn={Boolean(user)}
+        clauses={clauses}
+        onClose={() => setPaletteOpen(false)}
+        onSelectView={setView}
+        onLoadSample={() => handleSample("")}
+        onRunRisk={() => handleRunRisk(Boolean(activeRisk?.ready))}
+        onInspectClause={setDrawer}
+        onOpenAccount={() => setAccountOpen(true)}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
+
+      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <AccountModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        onLanguageChange={setLanguage}
+      />
     </div>
   );
 }
