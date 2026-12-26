@@ -9,10 +9,11 @@ import {
   MinusCircle,
   RotateCcw,
   Search,
+  Sparkles,
   Upload,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { compareWithPdf } from "@/lib/api";
+import { compareWithPdf, compareWithSample } from "@/lib/api";
 import { triggerDownload } from "@/lib/export";
 import type { CompareResponse } from "@/lib/types";
 
@@ -45,6 +46,21 @@ export function CompareView({
       setQuery("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Comparison failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const runSampleCompare = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await compareWithSample(docId);
+      setResult(data);
+      setFilter("all");
+      setQuery("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Sample comparison failed.");
     } finally {
       setLoading(false);
     }
@@ -149,6 +165,15 @@ export function CompareView({
             <button
               type="button"
               disabled={loading}
+              onClick={runSampleCompare}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-[var(--emerald-soft)] px-3.5 text-xs font-semibold text-[var(--emerald)] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Try sample Plan B
+            </button>
+            <button
+              type="button"
+              disabled={loading}
               onClick={() => fileRef.current?.click()}
               className="auth-cta-btn inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-semibold cursor-pointer disabled:opacity-60"
             >
@@ -201,12 +226,26 @@ export function CompareView({
             VS
           </div>
 
-          <div className="w-full max-w-[220px] rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-hover)]/50 p-3.5 text-center transition group-hover:border-emerald-500/50">
-            <Upload className="mx-auto h-5 w-5 text-[var(--emerald)]" />
-            <div className="mt-1 text-xs font-bold text-[var(--text)]">
-              {dragging ? "Release to compare!" : "Drop 2nd PDF here"}
+          <div className="w-full max-w-[240px] space-y-2.5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-hover)]/50 p-3.5 text-center transition group-hover:border-emerald-500/50">
+            <div>
+              <Upload className="mx-auto h-5 w-5 text-[var(--emerald)]" />
+              <div className="mt-1 text-xs font-bold text-[var(--text)]">
+                {dragging ? "Release to compare!" : "Drop 2nd PDF here"}
+              </div>
+              <div className="text-[10.5px] text-[var(--text-subtle)]">or click to browse</div>
             </div>
-            <div className="text-[10.5px] text-[var(--text-subtle)]">or click to browse</div>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={(e) => {
+                e.stopPropagation();
+                runSampleCompare();
+              }}
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-[var(--emerald-soft)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--emerald)] transition hover:brightness-110 cursor-pointer disabled:opacity-60"
+            >
+              <Sparkles className="h-3 w-3" />
+              Use sample Plan B
+            </button>
           </div>
         </div>
       )}

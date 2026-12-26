@@ -249,6 +249,13 @@ export async function compareWithPdf(docId: string, file: File): Promise<Compare
   return parseResponse<CompareResponse>(res);
 }
 
+export async function compareWithSample(docId: string): Promise<CompareResponse> {
+  const res = await fetch(`${API_BASE}/api/documents/${docId}/compare/sample`, {
+    method: "POST",
+  });
+  return parseResponse<CompareResponse>(res);
+}
+
 export function pageImageUrl(
   docId: string,
   pageNo: number,
