@@ -281,10 +281,10 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #10b981 20%, #3b82f6 50%, #10b981 80%, transparent);
-  box-shadow: 0 0 18px 2px rgba(16, 185, 129, 0.55), 0 0 36px 8px rgba(59, 130, 246, 0.22);
-  animation: scanBeam 4.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.75) 20%, rgba(59, 130, 246, 0.8) 50%, rgba(16, 185, 129, 0.75) 80%, transparent);
+  box-shadow: 0 0 14px 1px rgba(16, 185, 129, 0.35), 0 0 28px 6px rgba(59, 130, 246, 0.14);
+  animation: scanBeam 5.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 .scan-glow-trail {
@@ -302,17 +302,37 @@ body {
 }
 
 @keyframes pulseAmber {
-  0%, 35%, 100% { background-color: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.24); }
-  50%, 72% { background-color: rgba(245, 158, 11, 0.26); border-color: rgba(251, 191, 36, 0.72); }
+  0%, 35%, 100% {
+    background-color: rgba(245, 158, 11, 0.08);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16);
+  }
+  50%, 72% {
+    background-color: rgba(245, 158, 11, 0.15);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.14), 0 0 0 1px rgba(251, 191, 36, 0.36);
+  }
 }
 
 @keyframes pulseRose {
-  0%, 55%, 100% { background-color: rgba(244, 63, 94, 0.10); border-color: rgba(244, 63, 94, 0.22); }
-  68%, 88% { background-color: rgba(244, 63, 94, 0.24); border-color: rgba(251, 113, 133, 0.68); }
+  0%, 55%, 100% {
+    background-color: rgba(244, 63, 94, 0.08);
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.16);
+  }
+  68%, 88% {
+    background-color: rgba(244, 63, 94, 0.15);
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.14), 0 0 0 1px rgba(251, 113, 133, 0.36);
+  }
 }
 
-.clause-pulse-amber { animation: pulseAmber 4.4s ease-in-out infinite; }
-.clause-pulse-rose { animation: pulseRose 4.4s ease-in-out infinite; }
+.clause-pulse-amber {
+  border-color: rgba(245, 158, 11, 0.24);
+  border-left-color: var(--amber);
+  animation: pulseAmber 4.8s ease-in-out infinite;
+}
+.clause-pulse-rose {
+  border-color: rgba(244, 63, 94, 0.24);
+  border-left-color: var(--risk-high);
+  animation: pulseRose 4.8s ease-in-out infinite;
+}
 
 .scanner-3d {
   perspective: 1200px;
