@@ -824,17 +824,10 @@ export function DocsyApp() {
                 </div>
               </div>
             ) : (
-              <nav className="hidden items-center gap-5 text-xs font-medium text-[var(--text-muted)] md:flex">
-                <a href="#features" className="transition hover:text-[var(--text)]">
-                  Features
-                </a>
-                <a href="#benchmark" className="transition hover:text-[var(--text)]">
-                  Benchmark
-                </a>
-                <a href="#faq" className="transition hover:text-[var(--text)]">
-                  FAQ
-                </a>
-              </nav>
+              <div className="hidden items-center gap-2 text-xs font-medium text-[var(--text-muted)] md:flex">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
+                <span>New analysis</span>
+              </div>
             )}
           </div>
 
