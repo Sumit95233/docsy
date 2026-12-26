@@ -16,38 +16,53 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SavedDocRecord, ViewId } from "@/lib/types";
 
 const QUICK_CAPABILITIES: {
   id: ViewId;
   icon: typeof AlertTriangle;
+  iconWrap: string;
+  hoverBorder: string;
   title: string;
   desc: string;
+  delay: string;
 }[] = [
   {
     id: "risk",
     icon: AlertTriangle,
+    iconWrap: "bg-[var(--risk-high-bg)] text-[var(--risk-high)] border-[var(--risk-high-border)]",
+    hoverBorder: "hover:border-rose-400/45",
     title: "Find Risks",
     desc: "Spot extra fees, waiting times & hidden rules before you sign.",
+    delay: "0.22s",
   },
   {
     id: "ask",
     icon: MessageSquare,
+    iconWrap: "bg-[var(--emerald-soft)] text-[var(--emerald)] border-[var(--risk-low-border)]",
+    hoverBorder: "hover:border-emerald-400/45",
     title: "Ask Questions",
     desc: "Ask in English, Hindi, or Hinglish — get simple answers with proof.",
+    delay: "0.28s",
   },
   {
     id: "compare",
     icon: GitCompareArrows,
+    iconWrap: "bg-sky-500/10 text-sky-500 border-sky-400/25",
+    hoverBorder: "hover:border-sky-400/45",
     title: "Compare 2 PDFs",
     desc: "Put two files side-by-side to see what's different or missing.",
+    delay: "0.34s",
   },
   {
     id: "clauses",
     icon: FileSearch,
+    iconWrap: "bg-[var(--risk-med-bg)] text-[var(--amber)] border-[var(--risk-med-border)]",
+    hoverBorder: "hover:border-amber-400/45",
     title: "Important Terms",
     desc: "See all dates, prices, and rules in one clean searchable list.",
+    delay: "0.4s",
   },
 ];
 
@@ -76,6 +91,20 @@ export function WelcomeHero({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [focusClause, setFocusClause] = useState<0 | 1>(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setFocusClause((c) => (c === 0 ? 1 : 0));
+    }, 3400);
+    return () => clearInterval(id);
+  }, []);
+
+  const handleGlaze = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
+  };
 
   const handleFiles = (files: FileList | null) => {
     if (!files || !files[0]) return;
@@ -84,15 +113,11 @@ export function WelcomeHero({
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-60px)] max-w-6xl flex-col justify-center gap-4 px-4 py-4 sm:px-6 lg:px-8 animate-fade-up">
-      {/* Focused full-width hero launchpad — zero sidebar, fits cleanly above fold */}
+    <div className="mx-auto flex min-h-[calc(100dvh-64px)] max-w-6xl flex-col justify-center gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      {/* Focused full-width frosted hero launchpad */}
       <section
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
-          e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
-        }}
-        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-8 lg:p-9"
+        onMouseMove={handleGlaze}
+        className="glass-card card-glaze card-sheen-top relative overflow-hidden p-6 sm:p-8 lg:p-10"
       >
         <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.88fr]">
           <div>
@@ -131,10 +156,10 @@ export function WelcomeHero({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
               }}
-              className={`anim-rise-4 mt-5 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-4 transition sm:flex-row ${
+              className={`group anim-rise-4 mt-5 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-4 transition-all duration-200 sm:flex-row sm:px-5 sm:py-4 ${
                 dragging
                   ? "border-[var(--emerald)] bg-[var(--emerald-soft)] scale-[1.01]"
-                  : "border-[var(--border-strong)] bg-[var(--surface-hover)]/50 hover:border-[var(--text)]"
+                  : "border-[var(--border-strong)] bg-[var(--surface-hover)]/45 hover:border-[var(--text)] hover:bg-[var(--surface-hover)]/75"
               }`}
             >
               <input
@@ -144,18 +169,18 @@ export function WelcomeHero({
                 className="hidden"
                 onChange={(e) => handleFiles(e.target.files)}
               />
-              <div className="flex items-center gap-3 text-center sm:text-left">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text)]">
+              <div className="flex items-center gap-3.5 text-center sm:text-left">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text)] shadow-sm transition-transform duration-200 group-hover:-translate-y-0.5">
                   {loading ? (
-                    <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                   ) : (
-                    <Upload className="h-4.5 w-4.5" />
+                    <Upload className="h-5 w-5" />
                   )}
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-[var(--text)]">
+                  <div className="text-[14px] font-semibold text-[var(--text)]">
                     {loading
-                      ? "Reading PDF & indexing clauses…"
+                      ? "Reading PDF & indexing sections…"
                       : "Drop your PDF here, or click to browse"}
                   </div>
                   <div className="text-xs text-[var(--text-subtle)]">
@@ -163,19 +188,19 @@ export function WelcomeHero({
                   </div>
                 </div>
               </div>
-              <span className="auth-cta-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold">
+              <span className="auth-cta-btn inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-5 text-[13px] font-semibold">
                 Choose PDF
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </span>
             </div>
 
             {sampleAvailable && (
-              <div className="anim-rise-4 mt-3 flex flex-wrap items-center gap-3">
+              <div className="anim-rise-4 mt-3.5 flex flex-wrap items-center gap-3.5">
                 <button
                   type="button"
                   disabled={loading}
                   onClick={onLoadSample}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 px-4 text-[13px] font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -201,28 +226,46 @@ export function WelcomeHero({
           {/* Clean preview card — zero overlap, zero truncation */}
           <div className="anim-card-in hidden lg:block" aria-hidden="true">
             <div className="space-y-2.5">
-              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-4 shadow-lg">
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/88 p-5 shadow-xl transition-transform duration-300 hover:-translate-y-0.5">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
                   <span className="rounded-md bg-[var(--cta-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--cta-fg)]">
                     § 9.A.2
                   </span>
-                  <span className="text-[11px] font-medium text-[var(--text-subtle)]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-subtle)]">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
                     Page 5 · Sample Policy
                   </span>
                 </div>
-                <div className="mt-3.5 space-y-2">
+                <div className="mt-3.5 space-y-2.5">
                   <div className="h-2 w-4/5 rounded-full bg-[var(--border-strong)]" />
                   <div className="h-2 w-3/5 rounded-full bg-[var(--border)]" />
-                  <div className="rounded-xl border border-[var(--risk-med-border)] border-l-[3px] border-l-[var(--amber)] bg-[var(--risk-med-bg)] px-3 py-2">
-                    <div className="text-[11.5px] font-semibold text-[var(--risk-med)]">
+                  <div
+                    className={`flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-med-border)] border-l-[3px] border-l-[var(--amber)] bg-[var(--risk-med-bg)] px-3.5 py-2.5 transition-all duration-500 ${
+                      focusClause === 0 ? "preview-row-active-med scale-[1.01]" : "opacity-80"
+                    }`}
+                  >
+                    <span className="text-[12px] font-semibold text-[var(--risk-med)]">
                       Joint replacement — 24-month wait
-                    </div>
+                    </span>
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--amber)] transition-opacity ${
+                        focusClause === 0 ? "animate-pulse opacity-100" : "opacity-35"
+                      }`}
+                    />
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-high-border)] border-l-[3px] border-l-[var(--risk-high)] bg-[var(--risk-high-bg)] px-3 py-2">
-                    <span className="text-[11.5px] font-semibold text-[var(--risk-high)]">
+                  <div
+                    className={`flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-high-border)] border-l-[3px] border-l-[var(--risk-high)] bg-[var(--risk-high-bg)] px-3.5 py-2.5 transition-all duration-500 ${
+                      focusClause === 1 ? "preview-row-active-high scale-[1.01]" : "opacity-80"
+                    }`}
+                  >
+                    <span className="text-[12px] font-semibold text-[var(--risk-high)]">
                       Room rent capped at 1% sum insured
                     </span>
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--risk-high)]" />
+                    <span
+                      className={`h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--risk-high)] transition-opacity ${
+                        focusClause === 1 ? "animate-pulse opacity-100" : "opacity-35"
+                      }`}
+                    />
                   </div>
                   <div className="h-2 w-11/12 rounded-full bg-[var(--border)]" />
                 </div>
@@ -258,27 +301,29 @@ export function WelcomeHero({
         </div>
       </section>
 
-      {/* Clickable 4-card feature launcher */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Clickable 4-card feature launcher with subtle tinted icons & stagger entrance */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {QUICK_CAPABILITIES.map((cap) => {
           const Icon = cap.icon;
           return (
             <button
               key={cap.id}
               type="button"
+              onMouseMove={handleGlaze}
               onClick={() => onSelectTab?.(cap.id)}
-              className="group glass-card glass-card-hover flex flex-col gap-1.5 p-4 text-left cursor-pointer"
+              style={{ animation: `riseIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) ${cap.delay} both` }}
+              className={`group glass-card glass-card-hover card-glaze flex flex-col gap-2 p-5 text-left cursor-pointer ${cap.hoverBorder}`}
             >
-              <div className="flex items-center justify-between">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text)]">
+              <div className="relative z-10 flex items-center justify-between">
+                <div className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-105 ${cap.iconWrap}`}>
                   <Icon className="h-4 w-4" />
                 </div>
-                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-subtle)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text)]" />
+                <ArrowUpRight className="h-4 w-4 text-[var(--text-subtle)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text)]" />
               </div>
-              <div className="mt-1 text-[13px] font-semibold text-[var(--text)]">
+              <div className="relative z-10 mt-1 text-[13.5px] font-bold text-[var(--text)]">
                 {cap.title}
               </div>
-              <p className="text-[11.5px] leading-snug text-[var(--text-muted)]">
+              <p className="relative z-10 text-[12px] leading-snug text-[var(--text-muted)]">
                 {cap.desc}
               </p>
             </button>
