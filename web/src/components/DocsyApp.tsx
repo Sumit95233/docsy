@@ -2,10 +2,12 @@
 
 import {
   ArrowLeft,
+  Bookmark,
   BookOpen,
   Download,
   FileText,
   Flag,
+  GitCompareArrows,
   History,
   Keyboard,
   Lock,
@@ -27,6 +29,7 @@ import {
   fetchHealth,
   fetchHistoryChats,
   fetchHistoryDocs,
+  fetchKeyFacts,
   fetchRisk,
   fetchRiskPatterns,
   loadSamplePdf,
@@ -42,11 +45,13 @@ import {
   triggerDownload,
 } from "@/lib/export";
 import type {
+  BookmarkItem,
   ChatMessage,
   ClauseItem,
   DocumentSummary,
   DrawerTarget,
   HealthInfo,
+  KeyFactsResponse,
   Language,
   PageDensity,
   RiskPattern,
@@ -62,18 +67,24 @@ import { BrandLogo } from "./BrandLogo";
 import { ClauseDrawer } from "./ClauseDrawer";
 import { ClausesView } from "./ClausesView";
 import { CommandPalette } from "./CommandPalette";
+import { CompareView } from "./CompareView";
 import { PdfViewerView } from "./PdfViewerView";
 import { RiskView } from "./RiskView";
+import { SavedNotesView } from "./SavedNotesView";
 import { ShortcutsModal } from "./ShortcutsModal";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
+
+const BOOKMARKS_KEY = "docsy-bookmarks-v1";
 
 const VIEWS: { id: ViewId; label: string; icon: typeof Flag }[] = [
   { id: "risk", label: "Risk report", icon: Flag },
   { id: "ask", label: "Ask DocSy", icon: MessageSquare },
   { id: "clauses", label: "Clauses", icon: FileText },
   { id: "pdf", label: "PDF viewer", icon: BookOpen },
+  { id: "compare", label: "Compare", icon: GitCompareArrows },
+  { id: "saved", label: "Saved", icon: Bookmark },
 ];
 
 export function DocsyApp() {
@@ -93,6 +104,8 @@ export function DocsyApp() {
   const [doc, setDoc] = useState<DocumentSummary | null>(null);
   const [clauses, setClauses] = useState<ClauseItem[]>([]);
   const [pageDensity, setPageDensity] = useState<PageDensity[]>([]);
+  const [factsByDoc, setFactsByDoc] = useState<Record<string, KeyFactsResponse>>({});
+  const [bookmarks, setBookmarks] = useState<BookmarkItem[]>([]);
   const [riskByDoc, setRiskByDoc] = useState<Record<string, RiskReport>>({});
   const [chatsByDoc, setChatsByDoc] = useState<Record<string, ChatMessage[]>>({});
 
@@ -110,6 +123,67 @@ export function DocsyApp() {
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
 
   const isMember = Boolean(user && user.role !== "guest");
+
+  // Load browser-saved clause bookmarks once
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(BOOKMARKS_KEY);
+      if (raw) setBookmarks(JSON.parse(raw) as BookmarkItem[]);
+    } catch {
+      // ignore storage failure
+    }
+  }, []);
+
+  const persistBookmarks = useCallback((next: BookmarkItem[]) => {
+    setBookmarks(next);
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage failure
+    }
+  }, []);
+
+  const toggleBookmark = useCallback(
+    (docId: string, filename: string, clause: ClauseItem) => {
+      const exists = bookmarks.some(
+        (b) => b.doc_id === docId && b.clause.chunk_id === clause.chunk_id
+      );
+      if (exists) {
+        persistBookmarks(
+          bookmarks.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === clause.chunk_id))
+        );
+        toast.push("Bookmark removed", "info");
+      } else {
+        persistBookmarks([
+          { doc_id: docId, filename, clause, note: "", created_at: new Date().toISOString() },
+          ...bookmarks,
+        ]);
+        toast.push("Clause saved to checklist", "success", `[${clause.label}] added to Saved tab.`);
+      }
+    },
+    [bookmarks, persistBookmarks, toast]
+  );
+
+  const updateBookmarkNote = useCallback(
+    (docId: string, chunkId: string, note: string) => {
+      persistBookmarks(
+        bookmarks.map((b) =>
+          b.doc_id === docId && b.clause.chunk_id === chunkId ? { ...b, note } : b
+        )
+      );
+    },
+    [bookmarks, persistBookmarks]
+  );
+
+  const removeBookmark = useCallback(
+    (docId: string, chunkId: string) => {
+      persistBookmarks(
+        bookmarks.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === chunkId))
+      );
+      toast.push("Bookmark removed", "info");
+    },
+    [bookmarks, persistBookmarks, toast]
+  );
 
   // Sync preferred language when user loads
   useEffect(() => {
@@ -191,6 +265,10 @@ export function DocsyApp() {
         setView("clauses");
       } else if (doc && e.key === "4") {
         setView("pdf");
+      } else if (doc && e.key === "5") {
+        setView("compare");
+      } else if (doc && e.key === "6") {
+        setView("saved");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -202,15 +280,19 @@ export function DocsyApp() {
       setDoc(summary);
       setDocError(null);
       setRiskError(null);
-      const [clRes, rkRes, chRes] = await Promise.all([
+      const [clRes, rkRes, ftRes, chRes] = await Promise.all([
         fetchClauses(summary.doc_id),
         fetchRisk(summary.doc_id, token).catch(() => null),
+        fetchKeyFacts(summary.doc_id).catch(() => null),
         token && isMember
           ? fetchHistoryChats(token, summary.doc_id).catch(() => [])
           : Promise.resolve([]),
       ]);
       setClauses(clRes.clauses);
       setPageDensity(clRes.page_density);
+      if (ftRes) {
+        setFactsByDoc((prev) => ({ ...prev, [summary.doc_id]: ftRes }));
+      }
       if (rkRes?.ready) {
         setRiskByDoc((prev) => ({ ...prev, [summary.doc_id]: rkRes }));
       }
@@ -969,6 +1051,15 @@ export function DocsyApp() {
                       >
                         <Icon className="h-4 w-4" />
                         {v.label}
+                        {v.id === "saved" && bookmarks.length > 0 && (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
+                              active ? "bg-white/25 text-white" : "bg-[var(--primary-soft)] text-[var(--primary)]"
+                            }`}
+                          >
+                            {bookmarks.length}
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -984,9 +1075,11 @@ export function DocsyApp() {
               {/* Active view */}
               {view === "risk" && (
                 <RiskView
+                  filename={doc.filename}
                   patterns={patterns}
                   risk={activeRisk}
                   clauses={clauses}
+                  facts={factsByDoc[doc.doc_id] || null}
                   loading={riskLoading}
                   error={riskError}
                   geminiConfigured={geminiConfigured}
@@ -1033,6 +1126,18 @@ export function DocsyApp() {
                   onAsk={handleAskFromAnywhere}
                 />
               )}
+              {view === "compare" && (
+                <CompareView docId={doc.doc_id} filename={doc.filename} />
+              )}
+              {view === "saved" && (
+                <SavedNotesView
+                  bookmarks={bookmarks}
+                  onUpdateNote={updateBookmarkNote}
+                  onRemove={removeBookmark}
+                  onInspect={setDrawer}
+                  onAsk={handleAskFromAnywhere}
+                />
+              )}
             </div>
           )}
         </main>
@@ -1044,6 +1149,16 @@ export function DocsyApp() {
           docId={doc.doc_id}
           totalPages={doc.total_pages}
           target={drawer}
+          isBookmarked={
+            drawer
+              ? bookmarks.some(
+                  (b) => b.doc_id === doc.doc_id && b.clause.chunk_id === drawer.clause.chunk_id
+                )
+              : false
+          }
+          onToggleBookmark={
+            drawer ? () => toggleBookmark(doc.doc_id, doc.filename, drawer.clause) : undefined
+          }
           onClose={() => setDrawer(null)}
           onAskAbout={handleAskFromAnywhere}
         />
