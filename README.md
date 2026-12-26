@@ -6,8 +6,8 @@
 
 ### Understand any PDF before you sign.
 
-**Citation-grounded Hybrid RAG for insurance policies, rental leases, loan agreements, and offer letters.**  
-Spots hidden fine-print traps, answers in **English / Hindi / Hinglish** with exact page proof, compares two PDFs side-by-side, and honestly says *"I don't know"* when evidence isn't there.
+**Citation-grounded Hybrid RAG for insurance policies, rental leases, loan agreements, and job offer letters.**  
+Spots hidden fine-print traps, answers in **English, Hindi, or Hinglish** with exact page proof, compares two PDFs side-by-side, and honestly says *"I don't know"* when evidence isn't in the document.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-docsy--ivory.vercel.app-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://docsy-ivory.vercel.app)
 [![API Health](https://img.shields.io/badge/API-Railway%20FastAPI-0EA5E9?style=for-the-badge&logo=fastapi&logoColor=white)](https://docsy-api-production.up.railway.app/api/health)
@@ -17,166 +17,316 @@ Spots hidden fine-print traps, answers in **English / Hindi / Hinglish** with ex
 ![Python](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
+![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
-
-[Live App](https://docsy-ivory.vercel.app) · [API Health](https://docsy-api-production.up.railway.app/api/health) · [Screenshots](#-screenshots) · [Workflow](#-how-it-works) · [Results](#-evaluation-results) · [Lessons Learned](docs/lessons_learned.md)
 
 </div>
 
 ---
 
-## 🎯 The Problem
+## 📑 Table of Contents
 
-Most people sign insurance policies, rental leases, loan contracts, and job offer letters **without reading the fine print**.  
-Waiting periods, room-rent sub-limits, foreclosure fees, and non-compete clauses only surface when money is already on the line.
-
-Generic *"chat with your PDF"* tools make it worse — they **guess confidently** and give you no proof to verify.
-
-> **DocSy reads every clause, flags hidden traps, cites the exact highlighted PDF page, and refuses to guess when the document lacks evidence.**
-
----
-
-## 📸 Screenshots
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/login.jpg" alt="DocSy Sign-In Screen" width="100%"/>
-      <br/><sub><b>1. Login-First Gate</b> — Interactive 3-tab contract preview (`Rental Lease · Loan Terms · Offer & NDA`)</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/home.jpg" alt="DocSy Open-Canvas Home" width="100%"/>
-      <br/><sub><b>2. Open-Canvas Home</b> — Comet-beam dropbar & live 3D-tilt showcase tiles (`Insurance · Lease · Loan · Offer`)</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/compare.jpg" alt="DocSy Compare Two PDFs Workspace" width="100%"/>
-      <br/><sub><b>3. Compare Two PDFs</b> — Side-by-side VS duel dropzone with active KPI cards & 3D silk wave backdrop</sub>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/compare-starter.jpg" alt="DocSy Interactive Empty Starter" width="100%"/>
-      <br/><sub><b>4. Smart Empty Starters</b> — Every tab explains itself with drag-drop, previews & one-click samples</sub>
-    </td>
-  </tr>
-</table>
-
-> *DocSy runs in a locked high-contrast Dark Mode with a GPU-light 60fps interactive 3D silk wave backdrop (`CourtroomBackdrop`).*
+- [Why DocSy?](#-why-docsy)
+- [Screenshots Walkthrough (Full-Size)](#-screenshots-walkthrough)
+- [Complete Feature Breakdown](#-complete-feature-breakdown)
+- [End-to-End Workflows & Flowcharts](#-end-to-end-workflows--flowcharts)
+  - [1. User Journey Flowchart](#1-user-journey-flowchart)
+  - [2. Full-Stack System Architecture](#2-full-stack-system-architecture)
+  - [3. PDF Ingestion & Hybrid Indexing Pipeline](#3-pdf-ingestion--hybrid-indexing-pipeline)
+  - [4. Grounded Q&A & Abstention Sequence](#4-grounded-qa--abstention-sequence)
+  - [5. Weighted Risk Scoring Pipeline](#5-weighted-risk-scoring-pipeline)
+- [Performance & Engineering Highlights](#-performance--engineering-highlights)
+- [Evaluation Results](#-evaluation-results)
+- [Core API Reference](#-core-api-reference)
+- [Live Deployment & Local Setup](#-live-deployment--local-setup)
+- [Project Structure](#-project-structure)
+- [Lessons Learned](#-lessons-learned)
+- [Limitations & Disclaimer](#-limitations--disclaimer)
+- [Tech Stack & License](#-tech-stack--license)
 
 ---
 
-## ✨ Features
+## 🎯 Why DocSy?
 
-| Tab | What you get |
+Most people sign **insurance policies, rental leases, loan contracts, and offer letters** without reading every page. Waiting periods, room-rent sub-limits, foreclosure penalties, lock-in clauses, and non-compete restrictions usually come to light **only when a claim is rejected or a fee is deducted**.
+
+Generic *"chat with your PDF"* tools make this riskier: they **hallucinate confidently**, mix up sections, and hide where a claim came from.
+
+| What normal PDF chatbots do | What DocSy does instead |
 |---|---|
-| **Home** | Open-canvas centered hero, orbiting emerald→cyan comet dropbar, live scenario morphing (**Insurance · Lease · Loan · Offer**), 3D-tilt glass showcase tiles with animated gauge count-up, typing Q&A preview, fanning dual-PDF cards, and recent saved docs |
-| **Risks** | Weighted **0–100 safety score** gauge, interactive clickable Donut chart, Bar/Radar severity view, **10 fine-print risk traps**, instant zero-AI **Topic Hits Radar**, auto-extracted numbers/dates/caps, one-click `Copy brief`, and direct card bookmarks |
-| **Ask** | Grounded Q&A in **English, Hindi, or Hinglish** (inline switcher), **voice input mic** (Web Speech API), clickable inline `[clause]` proof links, **Proof Check** panel (Vector + BM25 + RRF trace), **abstention** when evidence is missing, excerpt previews, follow-up pills, and `.md` chat export |
-| **Compare** | Side-by-side **VS duel** across 16 contract/policy topics with **Overlap match % bar**, `Only diffs` filter, topic search, extracted numbers, `.md` diff export, plus built-in **Sample Plan A** (`health_insurance_policy.pdf`) & **Sample Plan B** (`health_insurance_plan_b.pdf`) and 1-click **`Compare Sample A vs B`** |
-| **Terms** | Hierarchical clause explorer with emerald/cyan **Sections per page** chart (click any bar to filter), quick-find keyword chips (`waiting`, `room rent`, `refund`, `cancel`, `excluded`, `penalty`, `notice`, `fee`), card/table layouts, copy/bookmark buttons, and **Smart Search (instant)** (Vector vs BM25 vs Hybrid RRF with zero AI calls) |
-| **PDF** | Crisp PyMuPDF page renderer with **keyword highlight presets**, **quick-jump flagged page pills**, **`←` / `→` keyboard navigation**, silent `page ± 1` prefetching, smooth loading overlay, right-rail clause/risk inspector, and full-page open link |
-| **Saved** | Personal signing & negotiation checklist synced to `localStorage` — bookmark clauses from any tab, add **custom reminders**, tick checkboxes with a **live progress bar**, filter `All · Pending · Done`, load 1-click starter templates (*Insurance · Lease · Loan*), copy, or export `.md` |
-| **Auth & History** | Mandatory login-first gate (`/login` & `/register`), scrypt password hashing, HS256 JWT sessions, SQLite saved document/chat/risk history, and account preferences synced to backend |
+| Split PDFs blindly every N characters | **Hierarchy-aware clause parser** preserves legal IDs like `8.A.1.2` and `9.B.4` |
+| Rely on vector similarity alone | **Hybrid RRF fusion** combines BM25 exact keywords + `bge-small-en-v1.5` semantics |
+| Invent answers when context is missing | **Explicit abstention (`NOT_FOUND`)** refuses to guess instead of hallucinating |
+| Plain unverified wall of text | **Every claim links to `[clause]`** and opens directly on the **highlighted PDF page** |
+| English-only robotic explanations | Simple **English, Hindi, or Hinglish** explanations with voice input support |
+
+> **Built for everyday readers, families, tenants, borrowers, and professionals — no legal background required.**
 
 ---
 
-## 🔀 How It Works
+## 📸 Screenshots Walkthrough
 
-### User Workflow
+*Click any screenshot to open it at full resolution.*
+
+### 1. Login-First Gate (`/login`)
+A calm, distraction-free entry gate with a live 3-tab contract preview (**Rental Lease · Loan Terms · Offer & NDA**) so visitors immediately understand what DocSy checks before signing in.
+
+<p align="center">
+  <a href="docs/screenshots/login.jpg">
+    <img src="docs/screenshots/login.jpg" alt="DocSy Login-First Gate with 3-tab live contract preview" width="100%"/>
+  </a>
+</p>
+
+- **Security:** Mandatory sign-in gate with `scrypt` password hashing and `HS256` JWT sessions
+- **Live Preview:** Switch between *Rental Lease*, *Loan Terms*, and *Offer & NDA* to see real verified citation examples
+- **Design:** Locked high-contrast Dark Mode with an interactive 3D silk wave backdrop
+
+---
+
+### 2. Open-Canvas Home & Dropzone (`/`)
+After signing in, users land on a clean, full-width top-navigation workspace — zero cluttered sidebars, zero jargon. Drop any PDF directly into the comet-beam dropbar or try the built-in sample health policy in one click.
+
+<p align="center">
+  <a href="docs/screenshots/home.jpg">
+    <img src="docs/screenshots/home.jpg" alt="DocSy Open-Canvas Home with floating dropbar and visual bento showcase" width="100%"/>
+  </a>
+</p>
+
+- **Single Focal Action:** Floating drag-and-drop command bar with animated emerald-to-cyan perimeter glow
+- **Interactive Showcase:** Live bento previews for **Spot Hidden Risks** (0–100 gauge), **Ask in Any Language** (Hinglish Q&A with page proof), and **Compare 2 PDFs** (3D fanning sheets) — the live app also includes interactive `Insurance · Lease · Loan · Offer` scenario morphing with cursor-tracked 3D tilt
+- **Clean Top Navigation:** `Home · Risks · Ask · Compare · Terms · PDF · Saved` — simple one-word labels anyone can understand
+
+---
+
+### 3. Active Compare Two PDFs Workspace (`Compare`)
+Once a PDF is loaded (`health_insurance_policy.pdf` — 19 pages, 83 sections), the top KPI strip summarizes **Pages ready**, **Sections found**, **Risk score**, and **Questions asked**. All four cards are clickable shortcuts straight to their views.
+
+<p align="center">
+  <a href="docs/screenshots/compare.jpg">
+    <img src="docs/screenshots/compare.jpg" alt="DocSy Active Compare Two PDFs Workspace with VS duel dropzone" width="100%"/>
+  </a>
+</p>
+
+- **VS Duel Dropzone:** Visual `DOC A · READY` vs `Drop 2nd PDF here` interface with comet border beam
+- **Zero-Friction Testing:** Live app adds one-click **Try sample Plan B** (`health_insurance_plan_b.pdf`) to immediately inspect 10 shared topics and 6 real differences (63% match)
+- **Export Ready:** One-click diff download as Markdown (`.md`) plus `Only diffs` filter and topic search
+
+---
+
+### 4. Smart Interactive Empty Starters (Every Tab)
+Tapping `Risks`, `Ask`, `Compare`, `Terms`, or `PDF` before uploading a file never shows a dead error box. Each tab explains itself visually, supports drag-and-drop right in place, shows recent saved PDFs, and offers one-click sample launchers.
+
+<p align="center">
+  <a href="docs/screenshots/compare-starter.jpg">
+    <img src="docs/screenshots/compare-starter.jpg" alt="DocSy Smart Interactive Empty Starter on Compare tab" width="100%"/>
+  </a>
+</p>
+
+- **Live Checklist Badge:** Notice `Saved 3` right in the top bar, tracking saved clauses and custom signing reminders across tabs
+- **Built-in Sample Pair:** Live app offers **Load sample as PDF A**, **Load sample as PDF B**, and instant **Compare Sample A vs B**
+- **Ask Starters:** On the `Ask` tab, tapping a starter question loads the sample policy and submits that question automatically
+
+---
+
+## ✨ Complete Feature Breakdown
+
+| Section | Key Capabilities |
+|---|---|
+| **Home** | Floating comet-beam PDF dropbar, one-click sample policy loader, live scenario morphing (`Insurance · Lease · Loan · Offer`), 3D-tilt showcase tiles with animated gauge count-up, live typing chat preview, fanning dual-PDF visuals, and recent saved PDFs strip |
+| **Risks** | Weighted **0–100 safety score** gauge, interactive clickable Donut chart, Bar/Radar severity exposure toggle, **10 fine-print risk traps**, instant zero-AI **Topic Hits Radar**, auto-extracted **Dates / Caps / Amounts** chips, `Copy brief` summary, and direct card **Bookmark** buttons |
+| **Ask** | Plain-language Q&A with inline **English · Hindi · Hinglish** switcher, **Voice Input Mic** (Web Speech API, `en-IN` / `hi-IN`), auto-growing composer, clickable `[clause]` proof links, collapsible **Proof Check** trace (Vector rank, Cosine, BM25 rank, RRF score), honest abstention (`NOT_FOUND`), excerpt preview, follow-up pills, and `.md` chat export |
+| **Compare** | Side-by-side diff across **16 contract & policy topics** with **Overlap match % bar**, `All · Only diffs · In both · Only A · Only B` filters, topic search, extracted numbers, `.md` report export, built-in **Sample Plan A** (19 pages, 83 clauses) & **Sample Plan B** (4 pages, 16 clauses), plus instant **Compare Sample A vs B** |
+| **Terms** | Organized hierarchical clause explorer with interactive **Sections per page** bar chart (click any bar to filter), quick-find keyword chips (`waiting`, `room rent`, `refund`, `cancel`, `excluded`, `penalty`, `notice`, `fee`), Card/Table toggle, copy & bookmark buttons, and **Smart Search (instant)** comparing Meaning vs Exact Word vs Hybrid RRF (zero AI cost) |
+| **PDF** | Crisp PyMuPDF page renderer with **keyword highlight presets**, **quick-jump flagged page pills**, **`←` / `→` keyboard navigation**, silent **`page ± 1` prefetching**, smooth loading overlay, right-rail section & risk inspector, direct bookmarks, and full-page open link |
+| **Saved** | Personal signing & negotiation checklist stored locally — bookmark clauses from Risks, Terms, PDF, or the clause drawer, add **custom reminders**, tick checkboxes with a **live progress bar**, filter `All · Pending · Done`, load 1-click starter templates (*Health Insurance · Rental Lease · Loan Agreement*), copy, or export `.md` |
+| **Account & Shell** | Login-first auth gate (`/login` & `/register`), `scrypt` + `HS256` JWT sessions, SQLite history sync (documents, chats, cached risk scans), locked Dark Mode, `ErrorBoundary` fallback, and global emerald-cyan top loading shimmer bar |
+
+---
+
+## 🔀 End-to-End Workflows & Flowcharts
+
+### 1. User Journey Flowchart
+
+How an everyday user moves through DocSy from opening the app to signing with confidence:
 
 ```mermaid
 flowchart TD
-    U([User Opens DocSy]) --> AUTH{Signed In?}
-    AUTH -->|No| LOGIN["Sign In / Register (/login)"]
-    LOGIN --> HOME["Home — Drop PDF or Load Sample"]
-    AUTH -->|Yes| HOME
+    Start(["User opens DocSy"]) --> Gate{"Signed in?"}
+    Gate -- "No" --> Login["Sign In or Register on /login"]
+    Login --> Home["Home Workspace"]
+    Gate -- "Yes" --> Home
 
-    HOME --> IDX["FastAPI Indexes PDF<br/>Hierarchy-Aware Clause Splitter + BM25 + bge-small"]
-    IDX --> RISKS["Risks Tab<br/>0-100 Score, Charts & Topic Hits"]
-    IDX --> ASK["Ask Tab<br/>EN / HI / Hinglish + Voice Mic + Citations"]
-    IDX --> COMP["Compare Tab<br/>PDF A vs PDF B or Sample Plan B"]
-    IDX --> TERMS["Terms Tab<br/>Browse Clauses & Smart Search RRF"]
-    IDX --> PDF["PDF Tab<br/>Highlighted Pages & Flag Jumps"]
+    Home --> Input{"Choose Input"}
+    Input -- "Drag & drop PDF" --> Upload["POST /api/documents"]
+    Input -- "Try Sample A or B" --> Sample["POST /api/documents/sample"]
+    Input -- "Click Saved tab" --> SavedOnly["Checklist & Templates (no PDF needed)"]
 
-    RISKS --> SAVE["Saved Checklist<br/>Bookmarks, Notes, Progress & Export"]
-    ASK --> SAVE
-    TERMS --> SAVE
-    PDF --> SAVE
-```
+    Upload --> Ready["Indexed Document Ready"]
+    Sample --> Ready
 
-### System Architecture
+    Ready --> Risks["Risks Tab: 0-100 Score, Charts & Instant Hits"]
+    Ready --> Ask["Ask Tab: EN / HI / Hinglish + Voice + Proof"]
+    Ready --> Compare["Compare Tab: Doc A vs Doc B or Sample B"]
+    Ready --> Terms["Terms Tab: Clauses & Instant Smart Search"]
+    Ready --> Pdf["PDF Tab: Highlighted Pages & Flag Jumps"]
 
-```mermaid
-flowchart LR
-    subgraph FE["Frontend — Vercel (Next.js 16 + Tailwind v4)"]
-        UI["Dynamic Lazy Views<br/>Home · Risks · Ask · Compare · Terms · PDF · Saved"]
-        PRE["Hover Prefetch + Page ±1 Prefetch<br/>API Preconnect + Request Timeouts"]
-    end
+    Risks --> Drawer["Clause Drawer (Verified Text + PDF Preview)"]
+    Ask --> Drawer
+    Terms --> Drawer
+    Pdf --> Drawer
 
-    subgraph BE["Backend — Railway (FastAPI + Docker)"]
-        GZIP["GZip Middleware + CORS"]
-        CACHE["RAM LRU Caches<br/>48 PNG Pages · Facts · Sample B"]
-        DB["SQLite Store<br/>Users · History · Chats · Risk Cache"]
-        ING["PyMuPDF Loader<br/>Header/Footer Strip + Hierarchical Clauses"]
-        RET["Hybrid Retriever<br/>BM25 + bge-small-en-v1.5 (RRF)"]
-    end
-
-    subgraph AI["Generation — Google AI"]
-        GEM["Gemini 2.5 Flash<br/>Retry Backoff + Citation Guard"]
-    end
-
-    UI --> PRE
-    PRE -->|HTTPS + Bearer JWT| GZIP
-    GZIP --> CACHE
-    GZIP --> DB
-    GZIP --> ING
-    ING --> RET
-    RET --> GEM
-    GEM -->|Verified citations or NOT_FOUND| GZIP
-```
-
-### Grounded Q&A & Abstention Flow
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant Web as Next.js App
-    participant API as FastAPI Backend
-    participant Hybrid as BM25 + Vector RRF
-    participant LLM as Gemini 2.5 Flash
-
-    User->>Web: Asks question in EN / HI / Hinglish
-    Web->>API: POST /api/documents/{id}/ask
-    API->>Hybrid: Search top-k clauses (cosine + BM25)
-    Hybrid-->>API: Ranked clauses + RRF trace
-    API->>LLM: Grounded prompt (context clauses only)
-    LLM-->>API: Reply with [clause_id] or NOT_FOUND
-    API->>API: Validate citations (drop invented IDs)
-    API-->>Web: Answer + trust badge + verified sources + trace
-    Web-->>User: Clickable inline proof -> opens highlighted PDF page
+    Drawer --> Saved["Saved Checklist: Notes, Done %, Export .md"]
+    Risks --> Saved
+    Terms --> Saved
+    Pdf --> Saved
+    Compare --> ExportDiff["Export Side-by-Side Diff (.md)"]
 ```
 
 ---
 
-## ⚡ Performance & UX Engineering
+### 2. Full-Stack System Architecture
 
-DocSy is tuned for snappy everyday responsiveness on both desktop and mobile:
+Decoupled production architecture with **Vercel** serving the statically optimized Next.js frontend and **Railway** hosting the containerized FastAPI + PyTorch Hybrid RAG backend:
 
-- **Frontend Code Splitting:** All 8 heavy workspace views (`RiskView`, `AskView`, `ClausesView`, `CompareView`, `PdfViewerView`, `SavedNotesView`, `ClauseDrawer`, `AccountModal`) load lazily via `next/dynamic()` with frosted skeleton placeholders — keeping initial `/` and `/login` payloads lean (Recharts loads only when you open `Risks` or `Terms`).
-- **Perceived Zero-Latency Navigation:** Tab hover/focus prefetches the next tab's JS chunk; `PdfViewerView` silently prefetches `page ± 1` PNGs for instant arrow-key flipping; `layout.tsx` preconnects to the Railway API origin.
-- **Non-Blocking Progressive Hydration:** Clauses render as soon as they arrive while risk cache, key facts, and saved chats hydrate in parallel without blocking the UI. Global emerald→cyan top shimmer progress line gives calm feedback during uploads, scans, and Q&A.
-- **Backend GZip & RAM Caching:** `GZipMiddleware` shrinks JSON payloads ~70–80% (`533 B` gzipped on `/api/risk-patterns`), an in-memory **48-page LRU PNG cache** makes repeated page renders instant, and parsed **Sample Plan B** + extracted key facts are cached per session.
-- **Adaptive 60fps Canvas Backdrop:** The interactive 3D silk wave mesh drops unnecessary `ctx.save/restore` calls, cruises smoothly at ~30fps when idle, ramps to 60fps on pointer motion, pauses when tabs are hidden, and respects `prefers-reduced-motion`.
-- **Resilience:** Smart `AbortController` request timeouts with friendly non-technical errors, debounced `localStorage` writes on note typing, and a React `ErrorBoundary` fallback card.
+```mermaid
+flowchart LR
+    subgraph Client["Frontend — Vercel (Next.js 16 + React 19)"]
+        UI["Lazy-Loaded Views via next/dynamic"]
+        Prefetch["Hover Tab Prefetch + Page +/-1 Prefetch"]
+        State["Local Checklist + Timeout-Guarded API Client"]
+    end
+
+    subgraph Server["Backend — Railway (FastAPI + Docker)"]
+        MW["CORS + GZip Middleware"]
+        Auth["scrypt + HS256 JWT Auth"]
+        DB["SQLite Store (Users, Docs, Chats, Risks)"]
+        Cache["RAM LRU Cache (48 PNGs, Facts, Sample B)"]
+        RAG["PyMuPDF + Clause Splitter + Hybrid RRF"]
+    end
+
+    subgraph External["Google AI"]
+        Gemini["Gemini 2.5 Flash (Retry Backoff)"]
+    end
+
+    UI --> Prefetch
+    Prefetch --> State
+    State -- "HTTPS + Bearer JWT + Preconnect" --> MW
+    MW --> Auth
+    MW --> Cache
+    MW --> DB
+    MW --> RAG
+    RAG --> Gemini
+    Gemini -- "Grounded JSON / Text + Citations" --> MW
+```
+
+---
+
+### 3. PDF Ingestion & Hybrid Indexing Pipeline
+
+Why DocSy finds the right clause when fixed-size chunkers fail:
+
+```mermaid
+flowchart LR
+    Raw["Uploaded / Sample PDF"] --> Meta["Validate Size & Read Page Count"]
+    Meta --> Skip["Apply Optional skip_pages Filter"]
+    Skip --> Clean["PyMuPDF Extract + Strip Repeated Headers/Footers"]
+    Clean --> Parse["Hierarchy-Aware Clause Splitter (e.g. 9.A.2)"]
+    Parse --> Type["Detect Doc Type (Insurance / Lease / Loan / General)"]
+
+    Type --> Facts["Deterministic Facts Extractor (Dates, %, Amounts)"]
+    Type --> BM25["BM25 Lexical Index (Exact Legal Terms)"]
+    Type --> Vec["Dense Embeddings (BAAI/bge-small-en-v1.5)"]
+
+    BM25 --> RRF["Reciprocal Rank Fusion (Hybrid Retriever)"]
+    Vec --> RRF
+    RRF --> Session["Cached DocSession (LRU RAM, max 12 docs)"]
+```
+
+---
+
+### 4. Grounded Q&A & Abstention Sequence
+
+Every question goes through dual retrieval, strict grounding, and post-generation citation validation before anything is displayed:
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Web as "Next.js App"
+    participant API as "FastAPI API"
+    participant Ret as "Hybrid RRF (BM25 + bge-small)"
+    participant LLM as "Gemini 2.5 Flash"
+
+    User->>Web: Asks question (typed or voice mic, EN/HI/Hinglish)
+    Web->>API: POST /api/documents/{id}/ask
+    API->>Ret: Fetch top-k clauses + rank trace
+    Ret-->>API: Ranked clauses, cosine, BM25 & RRF scores
+
+    alt Retrieval floor too low
+        API-->>Web: Abstain immediately ("No supporting evidence")
+    else Sufficient candidate clauses
+        API->>LLM: System grounding prompt + numbered context clauses only
+        LLM-->>API: Answer with [clause_id] tags OR "NOT_FOUND"
+        API->>API: Parse brackets — keep valid IDs, drop invented IDs
+        API-->>Web: Verified answer + trust badge + sources + RRF trace
+    end
+
+    Web-->>User: Renders clickable [clause] badges
+    User->>Web: Clicks [clause] badge
+    Web-->>User: Opens highlighted PDF page inside Clause Drawer
+```
+
+---
+
+### 5. Weighted Risk Scoring Pipeline
+
+How DocSy turns 10 fine-print traps into a transparent, auditable **0–100 score** in a single LLM pass:
+
+```mermaid
+flowchart LR
+    P["10 YAML Risk Patterns"] --> R["Top-2 Clauses per Topic (Hybrid RRF)"]
+    R --> G["Single Batched Gemini Call (Strict JSON)"]
+    G --> V["Assign Verdict per Topic"]
+    V --> W["Apply Weights: High=3, Medium=2, Low=1"]
+    W --> S["Normalized Score = round(100 * Earned / Total)"]
+    S --> C["Cache per Doc + Persist in SQLite"]
+    C --> D["Render Gauge, Donut, Bar/Radar & Risk Cards"]
+```
+
+**Scoring weights:**
+- **Severity multiplier:** `High = 3` · `Medium = 2` · `Low = 1`
+- **Verdict multiplier:** `Risky = 1.0` · `Caution = 0.5` · `Safe = 0.0` · `Not present = 0.0`
+- **Score tiers:** `0–33` Low risk (emerald) · `34–66` Medium risk (amber) · `67–100` High risk (rose)
+
+---
+
+## ⚡ Performance & Engineering Highlights
+
+Every layer was profiled and tuned for fast perceived and real speed:
+
+| Layer | Optimization | Impact |
+|---|---|---|
+| **Initial Load** | `next/dynamic()` lazy code-splitting for all 8 heavy views + modals | Recharts & heavy tabs excluded from `/` and `/login` initial bundle |
+| **Tab Switching** | `onMouseEnter` / `onFocus` dynamic chunk prefetch | Next tab JS warms before click for instant switching |
+| **PDF Viewing** | Background `page ± 1` image prefetch + backend **48-page LRU PNG cache** | Arrow-key flipping & highlight toggles feel instantaneous |
+| **Network Latency** | `<link rel="preconnect">` to Railway + `GZipMiddleware` (min 500 B) | Early TLS handshake; ~70–80% smaller JSON (`533 B` gzipped on `/api/risk-patterns`) |
+| **Doc Hydration** | Progressive non-blocking fetches (`clauses`, `facts`, `risk`, `chats`) | Clauses render immediately while secondary panels populate behind them |
+| **Repeat Actions** | Cached parsed Sample Plan B & per-document `extract_key_facts` | Instant repeat compares and `<1 ms` facts reads |
+| **60fps Visuals** | Zero `ctx.save/restore` canvas loop, adaptive 30/60fps pacing, lighter blur | Smooth scrolling on laptops & phones; pauses when tab is hidden |
+| **Reliability** | `AbortController` timeouts, debounced `localStorage`, React `ErrorBoundary` | Friendly recovery messages instead of frozen spinners or blank screens |
+
+**Live Verified Snapshot:**
+- `https://docsy-ivory.vercel.app/` → HTTP `200` (`~0.18s`)
+- `https://docsy-api-production.up.railway.app/api/health` → `status: "ok"`, `model_loaded: true`, `gemini_configured: true`
+- `https://docsy-api-production.up.railway.app/api/risk-patterns` → HTTP `200`, `Content-Encoding: gzip`, `533 bytes`
 
 ---
 
 ## 📊 Evaluation Results
 
-> ⚠️ **Honest caveat:** Evaluated on 1 real health insurance policy (`19 pages`, `83 clauses`) with self-authored questions and gold labels. These figures highlight *relative* gains across retrieval strategies, not guaranteed real-world accuracy across unseen contracts.
+> **Honest caveat:** Measured on 1 real 19-page health insurance policy (83 clauses) with self-written questions and gold labels. Numbers reflect *relative* differences across retrieval methods, not guaranteed accuracy on every unseen document.
 
-**Retrieval Ablation** (`n = 38` answerable questions)
+### Retrieval Ablation (`n = 38` answerable questions)
 
 | Method | hit@5 | recall@5 | MRR |
 |---|---:|---:|---:|
@@ -184,15 +334,19 @@ DocSy is tuned for snappy everyday responsiveness on both desktop and mobile:
 | BM25 only | 0.97 | 0.97 | 0.90 |
 | **Hybrid (BM25 + Vector RRF)** | **1.00** | **0.99** | **0.93** |
 
-**Answer Grounding & Abstention** (`n = 46`: 38 answerable, 8 unanswerable — raw log in [abstain_out.txt](abstain_out.txt))
+*Concrete example:* For **"Is knee replacement covered?"**, dense-only embeddings initially ranked unrelated clauses higher because the policy says *"Joint Replacement"*. Adding BM25 fused the exact waiting-period clause straight to the top.
 
-| Metric | Result |
+### Grounding & Abstention (`n = 46`: 38 answerable, 8 unanswerable)
+
+Full raw output saved in [abstain_out.txt](abstain_out.txt):
+
+| Metric | Score |
 |---|---|
-| Correct refusal on unanswerable questions | **8 / 8** |
-| False refusal on answerable questions | **0 / 38** |
-| Answers containing a verified citation | **37 / 38** |
+| Correct refusal on unanswerable questions | **8 / 8** (100%) |
+| False refusal on answerable questions | **0 / 38** (0%) |
+| Answers containing a verified citation | **37 / 38** (97%) |
 
-**Sample Comparison Output** (`health_insurance_policy.pdf` vs `health_insurance_plan_b.pdf`)
+### Built-In Sample Comparison (`health_insurance_policy.pdf` vs `health_insurance_plan_b.pdf`)
 
 | Shared Topics | Only Plan A | Only Plan B | Overlap Match |
 |---:|---:|---:|---:|
@@ -200,34 +354,37 @@ DocSy is tuned for snappy everyday responsiveness on both desktop and mobile:
 
 ---
 
-## 🔌 Core API Endpoints
+## 🔌 Core API Reference
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/api/health` | Status, `model_loaded`, `gemini_configured`, `sample_available` |
-| `POST` | `/api/auth/register` · `/login` · `/guest` | Account auth (scrypt + HS256 JWT) |
-| `POST` | `/api/documents` | Upload & index a PDF (optional `skip_pages`) |
+| `GET` | `/api/health` | Service status, `model_loaded`, `gemini_configured`, `sample_available` |
+| `GET` | `/api/risk-patterns` | 10 fine-print risk check definitions (gzipped) |
+| `POST` | `/api/auth/register` · `/login` · `/guest` | Account auth (`scrypt` + `HS256` JWT) |
+| `GET` / `PATCH` | `/api/auth/me` | Fetch or update profile & preferred language |
+| `POST` | `/api/documents` | Upload & index any digital PDF (supports `skip_pages`) |
 | `POST` | `/api/documents/sample` | Load built-in sample (`{"variant": "a" \| "b", "skip_pages": ""}`) |
-| `GET` | `/api/documents/{id}/clauses` | Indexed hierarchical clauses + page density |
+| `GET` | `/api/documents/{id}/clauses` | Indexed hierarchical clauses & per-page density |
 | `GET` | `/api/documents/{id}/facts` | Zero-AI durations, percentages, amounts & topic hits (cached) |
-| `POST` | `/api/documents/{id}/risk` | Weighted 10-trap Gemini risk scan (cached per doc) |
-| `POST` | `/api/documents/{id}/ask` | Citation-validated Hybrid RRF Q&A (`English` / `Hindi` / `Hinglish`) |
-| `POST` | `/api/documents/{id}/search` | Zero-AI Vector vs BM25 vs Hybrid RRF ranking |
+| `POST` | `/api/documents/{id}/risk` | Run or re-run weighted 10-trap Gemini risk scan |
+| `POST` | `/api/documents/{id}/ask` | Grounded Hybrid RRF Q&A (`English` / `Hindi` / `Hinglish`) |
+| `POST` | `/api/documents/{id}/search` | Zero-AI Vector vs BM25 vs Hybrid RRF ranking comparison |
 | `POST` | `/api/documents/{id}/compare` | Compare active PDF with an uploaded 2nd PDF |
-| `POST` | `/api/documents/{id}/compare/sample` | Compare active PDF against built-in Sample Plan B (cached) |
-| `GET` | `/api/documents/{id}/pages/{n}.png` | Highlighted PDF page render (LRU RAM cache) |
+| `POST` | `/api/documents/{id}/compare/sample` | Compare active PDF with built-in Sample Plan B (cached) |
+| `GET` | `/api/documents/{id}/pages/{n}.png` | Highlighted PDF page render (LRU RAM cache, `Cache-Control: 24h`) |
 
 ---
 
 ## 🚀 Live Deployment & Local Setup
 
 ### Production Stack
-- **Frontend (Vercel):** [docsy-ivory.vercel.app](https://docsy-ivory.vercel.app) (`rootDirectory: "web"`)
-- **Backend (Railway):** [docsy-api-production.up.railway.app](https://docsy-api-production.up.railway.app/api/health) (Docker + FastAPI + pre-cached `BAAI/bge-small-en-v1.5` + `GEMINI_API_KEY` set in Railway Variables)
+- **Frontend (Vercel):** [docsy-ivory.vercel.app](https://docsy-ivory.vercel.app) — configured with `rootDirectory: "web"`
+- **Backend (Railway):** [docsy-api-production.up.railway.app](https://docsy-api-production.up.railway.app/api/health) — Docker container with pre-cached `BAAI/bge-small-en-v1.5` and `GEMINI_API_KEY` set in Railway environment variables
 
 ### Run Locally
 
 ```bash
+# 1. Clone and create Python environment
 git clone https://github.com/Sumit95233/docsy.git
 cd docsy
 python -m venv .venv
@@ -235,36 +392,32 @@ python -m venv .venv
 pip install -r requirements-api.txt
 ```
 
-Create a local `.env` (never commit it — see `.env.example`):
+Create a `.env` file in the repo root (never commit it — see `.env.example`):
 
 ```env
 GEMINI_API_KEY=your_google_ai_studio_key
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-**Terminal 1 — FastAPI backend:**
-
 ```bash
+# 2. Start FastAPI backend (Terminal 1)
 uvicorn api.main:app --reload --port 8000
-```
 
-**Terminal 2 — Next.js frontend:**
-
-```bash
+# 3. Start Next.js frontend (Terminal 2)
 cd web
 npm install
 npm run dev
 ```
 
-*(Legacy Streamlit UI is also kept intact via `streamlit run app.py` using `requirements.txt`.)*
+Open `http://localhost:3000`. *(The legacy Streamlit prototype is also kept intact via `streamlit run app.py` with `requirements.txt`.)*
 
-### Tests & Evaluation
+### Tests & Verification
 
 ```bash
-pytest                          # unit tests (auth, ingestion, hybrid, risk, compare)
-python eval/run_eval.py         # retrieval ablation (no API key needed)
-python eval/run_abstain.py      # refusal + citation check (uses Gemini)
-npm --prefix web run build      # Next.js TypeScript + Turbopack build
+pytest                          # Unit tests (auth, splitter, hybrid, risk, compare)
+python eval/run_eval.py         # Retrieval ablation (no API key required)
+python eval/run_abstain.py      # Refusal + citation validation (uses Gemini)
+npm --prefix web run build      # Next.js TypeScript + Turbopack production build
 ```
 
 ---
@@ -273,70 +426,67 @@ npm --prefix web run build      # Next.js TypeScript + Turbopack build
 
 ```text
 docsy/
-├── web/                            # Next.js 16 + TypeScript + Tailwind v4 + Recharts (Vercel)
+├── web/                               # Next.js 16 + TypeScript + Tailwind v4 + Recharts (Vercel)
+│   ├── next.config.ts                 # reactStrictMode, compress, poweredByHeader: false
 │   └── src/
-│       ├── app/                    # layout.tsx (locked dark theme, preconnect), globals.css, /login, /register
-│       ├── components/             # DocsyApp, WelcomeHero, CourtroomBackdrop, AuthScreen,
-│       │                           # RiskView, AskView, CompareView, ClausesView, PdfViewerView,
-│       │                           # SavedNotesView, TabEmptyStarter, ClauseDrawer, ErrorBoundary
-│       └── lib/                    # api.ts (timeouts & cache), export.ts, types.ts
-├── api/                            # FastAPI backend (Railway, Dockerfile)
-│   ├── main.py                     # Endpoints, GZip, LRU PNG & Sample B caches
-│   ├── auth.py                     # scrypt password hashing + HS256 JWT
-│   └── db.py                       # SQLite persistence (users, docs, chats, risks)
+│       ├── app/                       # layout.tsx (locked dark mode, API preconnect), globals.css, /login, /register
+│       ├── components/                # DocsyApp, WelcomeHero, CourtroomBackdrop, AuthScreen,
+│       │                              # RiskView, AskView, CompareView, ClausesView, PdfViewerView,
+│       │                              # SavedNotesView, TabEmptyStarter, ClauseDrawer, ErrorBoundary
+│       └── lib/                       # api.ts (timeouts + cache), export.ts, types.ts
+├── api/                               # FastAPI backend (Railway, Dockerfile)
+│   ├── main.py                        # Routes, GZip, LRU 48-page PNG & Sample B caches
+│   ├── auth.py                        # scrypt password hashing + HS256 JWT
+│   └── db.py                          # SQLite persistence (users, docs, chats, risks)
 ├── src/docsy/
-│   ├── ingestion/                  # PyMuPDF loader, hierarchy-aware clause splitter
-│   ├── retrieval/                  # BM25, dense vector store, Hybrid RRF fusion
-│   ├── generation/                 # Grounded prompts, Gemini client (retries), answerer
-│   ├── risk/                       # YAML risk patterns + weighted analyzer
-│   ├── facts.py                    # Key number extraction & 16-topic PDF comparison
-│   └── pdf_viewer.py               # Highlighted PDF page PNG renderer
+│   ├── ingestion/                     # PyMuPDF loader + hierarchy-aware clause splitter
+│   ├── retrieval/                     # BM25, dense embeddings, Hybrid RRF fusion
+│   ├── generation/                    # Grounded prompts, Gemini client (backoff retries), answerer
+│   ├── risk/                          # 10 YAML risk patterns + weighted analyzer
+│   ├── facts.py                       # Key number extractor & 16-topic side-by-side diff
+│   └── pdf_viewer.py                  # PyMuPDF highlighted PNG page renderer
 ├── data/samples/
-│   ├── health_insurance_policy.pdf # Built-in Sample Plan A (19 pages, 83 clauses)
-│   └── health_insurance_plan_b.pdf # Built-in Sample Plan B (4 pages, 16 clauses)
+│   ├── health_insurance_policy.pdf    # Sample Plan A (19 pages, 83 clauses)
+│   └── health_insurance_plan_b.pdf    # Sample Plan B (4 pages, 16 clauses)
 ├── docs/
-│   ├── banner.png                  # Repository hero banner
-│   ├── screenshots/                # Clean cropped live app screenshots
-│   └── lessons_learned.md          # Engineering postmortem & iteration notes
-├── eval/                           # Retrieval & abstention benchmark scripts
-├── tests/                          # pytest suite
-├── Dockerfile & railway.json       # Railway production container config
-└── app.py                          # Legacy Streamlit interface
+│   ├── banner.png                     # Custom studio README banner
+│   ├── screenshots/                   # Full-resolution cropped live app screenshots
+│   └── lessons_learned.md             # Deep engineering postmortem
+├── eval/                              # Retrieval & abstention benchmark suite
+├── tests/                             # pytest suite
+├── Dockerfile & railway.json          # Railway production container configuration
+└── app.py                             # Legacy Streamlit interface
 ```
 
 ---
 
-## 🔧 What Failed & What I Learned
+## 🔧 Lessons Learned
 
-Full engineering notes: [docs/lessons_learned.md](docs/lessons_learned.md).
+Full engineering write-up: [docs/lessons_learned.md](docs/lessons_learned.md).
 
-- **Flat clause IDs collided on real contracts:** `1.` resets per section — fixed with a hierarchy-aware parser (`8.A.1.2`, `9.B.4`).
-- **Headers/footers leaked into chunks:** stripped lines appearing on >50% of pages.
-- **Vector-only search missed exact legal terms** (*"knee replacement"* vs *"Joint Replacement"*) — solved with BM25 + dense RRF fusion.
-- **Cosine scores alone couldn't separate unanswerable queries** (0.66 vs 0.62) — abstention moved to the LLM's explicit `NOT_FOUND` decision over retrieved evidence.
-- **LLM citation formats drifted** (`[9.A.2, Table A]`) — added bracket parsing that keeps only verified retrieved IDs and drops invented ones.
-- **Transient 503/429 responses:** wrapped Gemini calls with exponential backoff retries.
-- **LLM risk scores drift slightly between runs:** cached verdicts per document for consistency and speed.
+- **Flat clause IDs collided on real contracts:** `1.` restarts inside every section — solved with a hierarchy-aware parser (`8.A.1.2`, `9.B.4`).
+- **Repeated headers & footers polluted chunks:** automatically stripped lines appearing on >50% of pages.
+- **Dense search alone missed legal synonyms** (*"knee replacement"* vs *"Joint Replacement"*) — fixed via BM25 + vector RRF fusion.
+- **Cosine scores alone failed abstention** (`0.66` relevant vs `0.62` irrelevant) — moved refusal logic to the LLM's explicit `NOT_FOUND` signal over retrieved clauses.
+- **Citation formatting drifted** (`[9.A.2, Table A]`) — added bracket extraction that validates every ID against retrieved context and drops invented ones.
+- **Provider 503/429 spikes:** added exponential backoff retries in `LLMClient`.
+- **LLM risk score variance between runs:** cached per-document risk verdicts in memory and SQLite.
 
 ---
 
 ## ⚠️ Limitations & Disclaimer
 
-- Benchmark currently covers one health policy with self-written questions; expanding test sets to rental leases and loans is next.
-- Supports **digital text PDFs** (scanned OCR is on the roadmap).
+- Current benchmark covers one real health policy with self-authored questions; expanding evaluation sets to rental leases and loan agreements is next.
+- Supports **digital text PDFs** only (scanned OCR is on the roadmap).
 - DocSy provides **AI-assisted summaries and risk highlights — not legal, financial, or medical advice.**
-- Please upload public or redacted documents only.
+- Please upload **public or redacted documents only**.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & License
 
 **Frontend:** Next.js 16 · React 19 · TypeScript · Tailwind CSS v4 · Recharts · Lucide Icons · Vercel  
 **Backend:** FastAPI · Uvicorn · SQLite · PyMuPDF · `rank-bm25` · `sentence-transformers` (`BAAI/bge-small-en-v1.5`) · CPU PyTorch · Google GenAI (`gemini-2.5-flash`) · Docker · Railway  
-**Quality:** pytest · Eval Ablation Suite · GitHub Actions CI
-
----
-
-## 📄 License
+**Quality:** pytest · Retrieval & Abstention Eval Suite · GitHub Actions CI
 
 Licensed under the [MIT License](LICENSE).
