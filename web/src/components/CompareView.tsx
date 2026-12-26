@@ -12,7 +12,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { compareWithPdf, compareWithSample } from "@/lib/api";
 import { triggerDownload } from "@/lib/export";
 import type { CompareResponse } from "@/lib/types";
@@ -20,9 +20,13 @@ import type { CompareResponse } from "@/lib/types";
 export function CompareView({
   docId,
   filename,
+  autoCompareSample = false,
+  onAutoCompareDone,
 }: {
   docId: string;
   filename: string;
+  autoCompareSample?: boolean;
+  onAutoCompareDone?: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
@@ -51,7 +55,7 @@ export function CompareView({
     }
   };
 
-  const runSampleCompare = async () => {
+  const runSampleCompare = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -64,7 +68,14 @@ export function CompareView({
     } finally {
       setLoading(false);
     }
-  };
+  }, [docId]);
+
+  useEffect(() => {
+    if (autoCompareSample && !result && !loading) {
+      onAutoCompareDone?.();
+      runSampleCompare();
+    }
+  }, [autoCompareSample, result, loading, onAutoCompareDone, runSampleCompare]);
 
   const exportDiff = () => {
     if (!result) return;

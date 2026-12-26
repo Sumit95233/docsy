@@ -167,12 +167,13 @@ export async function uploadPdf(
 
 export async function loadSamplePdf(
   skipPages = "",
-  token?: string | null
+  token?: string | null,
+  variant: "a" | "b" = "a"
 ): Promise<DocumentSummary> {
   const res = await fetch(`${API_BASE}/api/documents/sample`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders(token) },
-    body: JSON.stringify({ skip_pages: skipPages }),
+    body: JSON.stringify({ skip_pages: skipPages, variant }),
   });
   return parseResponse<DocumentSummary>(res);
 }

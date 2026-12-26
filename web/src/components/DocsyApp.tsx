@@ -134,6 +134,7 @@ export function DocsyApp() {
 
   const [activeTab, setActiveTab] = useState<"home" | ViewId>("home");
   const [clausesMode, setClausesMode] = useState<"browse" | "lab">("browse");
+  const [autoCompareSample, setAutoCompareSample] = useState(false);
   const pendingAskRef = useRef<string | null>(null);
   const view: ViewId = activeTab === "home" ? "risk" : activeTab;
   const setView = useCallback((v: ViewId) => setActiveTab(v), []);
@@ -416,15 +417,15 @@ export function DocsyApp() {
   );
 
   const handleSample = useCallback(
-    async (skipSpec = "") => {
+    async (skipSpec = "", variant: "a" | "b" = "a") => {
       setDocLoading(true);
       setDocError(null);
       setLastFile(null);
       try {
-        const summary = await loadSamplePdf(skipSpec, token);
+        const summary = await loadSamplePdf(skipSpec, token, variant);
         await hydrateDoc(summary);
         toast.push(
-          "Sample policy loaded",
+          variant === "b" ? "Sample Plan B loaded" : "Sample policy loaded",
           "success",
           `${summary.clause_count} clauses indexed via Hybrid RRF.`
         );
@@ -960,7 +961,7 @@ export function DocsyApp() {
             onSelectTab={(t) => setActiveTab(t)}
             onDeleteSaved={handleDeleteSaved}
             onOpenSaved={(sd) => {
-              if (sd.is_sample) handleSample("");
+              if (sd.is_sample) handleSample("", sd.filename.includes("plan_b") ? "b" : "a");
               else toast.push("Re-upload PDF to view pages", "info", sd.filename);
             }}
           />
@@ -988,15 +989,21 @@ export function DocsyApp() {
             error={docError}
             savedDocs={isMember ? savedDocs : []}
             onUploadFile={(f) => handleUpload(f, "")}
-            onLoadSample={() => handleSample("")}
+            onLoadSample={() => handleSample("", "a")}
+            onLoadSampleB={() => handleSample("", "b")}
+            onCompareSamples={() => {
+              setAutoCompareSample(true);
+              setActiveTab("compare");
+              handleSample("", "a");
+            }}
             onLoadSampleAndAsk={(q) => {
               pendingAskRef.current = q;
               setActiveTab("ask");
-              handleSample("");
+              handleSample("", "a");
             }}
             onDeleteSaved={handleDeleteSaved}
             onOpenSaved={(sd) => {
-              if (sd.is_sample) handleSample("");
+              if (sd.is_sample) handleSample("", sd.filename.includes("plan_b") ? "b" : "a");
               else toast.push("Re-upload PDF to view pages", "info", sd.filename);
             }}
           />
@@ -1173,7 +1180,12 @@ export function DocsyApp() {
               />
             )}
             {view === "compare" && (
-              <CompareView docId={doc.doc_id} filename={doc.filename} />
+              <CompareView
+                docId={doc.doc_id}
+                filename={doc.filename}
+                autoCompareSample={autoCompareSample}
+                onAutoCompareDone={() => setAutoCompareSample(false)}
+              />
             )}
             {view === "saved" && (
               <SavedNotesView

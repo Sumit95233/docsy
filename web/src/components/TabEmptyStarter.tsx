@@ -80,6 +80,8 @@ export function TabEmptyStarter({
   savedDocs = [],
   onUploadFile,
   onLoadSample,
+  onLoadSampleB,
+  onCompareSamples,
   onLoadSampleAndAsk,
   onOpenSaved,
   onDeleteSaved,
@@ -91,6 +93,8 @@ export function TabEmptyStarter({
   savedDocs?: SavedDocRecord[];
   onUploadFile: (file: File) => void;
   onLoadSample: () => void;
+  onLoadSampleB?: () => void;
+  onCompareSamples?: () => void;
   onLoadSampleAndAsk: (q: string) => void;
   onOpenSaved: (record: SavedDocRecord) => void;
   onDeleteSaved: (docId: string) => void;
@@ -316,19 +320,53 @@ export function TabEmptyStarter({
       {/* Action row + recent saved PDFs */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {sampleAvailable && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={onLoadSample}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 px-4 text-xs font-semibold text-[var(--text)] backdrop-blur-md transition hover:border-emerald-500/55 hover:bg-[var(--emerald-soft)] cursor-pointer disabled:opacity-60"
-          >
-            {loading ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
+          <>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={onLoadSample}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 px-4 text-xs font-semibold text-[var(--text)] backdrop-blur-md transition hover:border-emerald-500/55 hover:bg-[var(--emerald-soft)] cursor-pointer disabled:opacity-60"
+            >
+              {loading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
+              )}
+              {meta.sampleCta}
+            </button>
+
+            {tab === "compare" && onLoadSampleB && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={onLoadSampleB}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 px-4 text-xs font-semibold text-[var(--text)] backdrop-blur-md transition hover:border-sky-500/55 hover:bg-sky-500/10 cursor-pointer disabled:opacity-60"
+              >
+                {loading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+                )}
+                Load sample as PDF B
+              </button>
             )}
-            {meta.sampleCta}
-          </button>
+
+            {tab === "compare" && onCompareSamples && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={onCompareSamples}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-emerald-500/45 bg-[var(--emerald-soft)] px-4 text-xs font-semibold text-[var(--emerald)] backdrop-blur-md transition hover:brightness-110 cursor-pointer disabled:opacity-60"
+              >
+                {loading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <GitCompareArrows className="h-3.5 w-3.5" />
+                )}
+                Compare Sample A vs B
+              </button>
+            )}
+          </>
         )}
 
         {savedDocs.slice(0, 3).map((sd) => (
