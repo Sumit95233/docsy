@@ -1,8 +1,11 @@
 "use client";
 
 import {
+  Bookmark,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Eye,
   FlaskConical,
   LayoutGrid,
@@ -10,7 +13,7 @@ import {
   Search,
   Table2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -31,6 +34,7 @@ import type {
 import { HighlightText } from "./HighlightText";
 
 const PAGE_SIZE = 12;
+const QUICK_TERMS = ["waiting", "room rent", "refund", "cancel", "excluded", "penalty", "notice", "fee"];
 
 export function ClausesView({
   docId,
@@ -38,6 +42,9 @@ export function ClausesView({
   clauses,
   sections,
   pageDensity,
+  initialMode = "browse",
+  bookmarkedIds,
+  onToggleBookmark,
   onInspect,
 }: {
   docId: string;
@@ -45,17 +52,25 @@ export function ClausesView({
   clauses: ClauseItem[];
   sections: string[];
   pageDensity: PageDensity[];
+  initialMode?: "browse" | "lab";
+  bookmarkedIds?: Set<string>;
+  onToggleBookmark?: (clause: ClauseItem) => void;
   onInspect: (target: DrawerTarget) => void;
 }) {
-  const [mode, setMode] = useState<"browse" | "lab">("browse");
+  const [mode, setMode] = useState<"browse" | "lab">(initialMode);
   const [kw, setKw] = useState("");
   const [sec, setSec] = useState("all");
   const [pageFilter, setPageFilter] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<"doc" | "longest" | "shortest">("doc");
   const [layout, setLayout] = useState<"cards" | "table">("cards");
   const [page, setPage] = useState(1);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Hybrid Search Lab state
+  useEffect(() => {
+    setMode(initialMode);
+  }, [initialMode]);
+
+  // Smart Search (Vector + BM25 + RRF) state
   const [labQ, setLabQ] = useState(
     docType === "health_insurance" ? "Is knee replacement covered?" : ""
   );
@@ -98,6 +113,16 @@ export function ClausesView({
     }
   };
 
+  const copyClause = async (c: ClauseItem) => {
+    try {
+      await navigator.clipboard.writeText(`[${c.label}] ${c.heading || ""} (p.${c.page_start})\n${c.text}`);
+      setCopiedId(c.chunk_id);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <div className="space-y-5 animate-fade-up">
       {/* Mode toggle */}
@@ -113,7 +138,7 @@ export function ClausesView({
             }`}
           >
             <Search className="h-3.5 w-3.5" />
-            Browse clauses
+            Browse terms
           </button>
           <button
             type="button"
@@ -125,14 +150,14 @@ export function ClausesView({
             }`}
           >
             <FlaskConical className="h-3.5 w-3.5" />
-            Hybrid search lab (no AI)
+            Smart search (instant)
           </button>
         </div>
 
         {mode === "browse" && (
           <span className="text-xs text-[var(--text-muted)]">
             Showing <strong className="text-[var(--text)]">{filtered.length}</strong> of{" "}
-            <strong className="text-[var(--text)]">{clauses.length}</strong> clauses · 0 LLM calls
+            <strong className="text-[var(--text)]">{clauses.length}</strong> sections
           </span>
         )}
       </div>
@@ -141,10 +166,10 @@ export function ClausesView({
         <div className="space-y-4">
           <div className="glass-card p-5">
             <h3 className="font-display text-base font-bold text-[var(--text)]">
-              Live Vector vs BM25 vs Hybrid RRF comparison
+              Instant Smart Search (Meaning + Exact Words)
             </h3>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Runs instantaneously on the local index with zero Gemini API calls.
+              Finds the closest lines immediately using Hybrid RRF — works even without AI chat enabled.
             </p>
             <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
               <input
@@ -155,14 +180,14 @@ export function ClausesView({
                   if (e.key === "Enter") handleRunLab();
                 }}
                 placeholder="e.g. waiting period, room rent cap, cancellation refund…"
-                aria-label="Test retrieval query"
-                className="h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
+                aria-label="Search query"
+                className="h-10 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--emerald)] focus:outline-none"
               />
               <select
                 value={labK}
                 onChange={(e) => setLabK(Number(e.target.value))}
-                aria-label="Top k results"
-                className="h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--text)] focus:border-[var(--primary)] focus:outline-none"
+                aria-label="Top results"
+                className="h-10 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--text)] focus:border-[var(--emerald)] focus:outline-none"
               >
                 {[3, 5, 8, 10].map((k) => (
                   <option key={k} value={k}>
@@ -174,10 +199,10 @@ export function ClausesView({
                 type="button"
                 disabled={labLoading || !labQ.trim()}
                 onClick={handleRunLab}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                className="auth-cta-btn inline-flex h-10 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
               >
-                {labLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />}
-                Compare
+                {labLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                Search
               </button>
             </div>
             {labErr && <p className="mt-2 text-xs text-[var(--risk-high)]">{labErr}</p>}
@@ -188,10 +213,10 @@ export function ClausesView({
               <div className="glass-card p-5">
                 <div className="flex items-center justify-between">
                   <h4 className="font-display text-sm font-bold text-[var(--text)]">
-                    Dense cosine scores
+                    Relevance match scores
                   </h4>
-                  <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)]">
-                    top {labRes.top_cosine.toFixed(3)}
+                  <span className="rounded-full bg-[var(--emerald-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--emerald)]">
+                    top {(labRes.top_cosine * 100).toFixed(0)}%
                   </span>
                 </div>
                 <div className="mt-3 h-60">
@@ -216,7 +241,7 @@ export function ClausesView({
                           fontSize: 12,
                         }}
                       />
-                      <Bar dataKey="cosine" fill="#6366f1" radius={[0, 6, 6, 0]} barSize={20} />
+                      <Bar dataKey="cosine" fill="#38bdf8" radius={[0, 6, 6, 0]} barSize={20} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -224,19 +249,19 @@ export function ClausesView({
 
               <div className="glass-card p-5">
                 <h4 className="font-display text-sm font-bold text-[var(--text)]">
-                  Side-by-side ranking table
+                  Best matching clauses
                 </h4>
                 <p className="mt-0.5 text-[11px] text-[var(--text-subtle)]">
-                  Click any Hybrid RRF clause to inspect it on the PDF page
+                  Tap any Hybrid RRF tag to open that highlighted PDF page
                 </p>
                 <div className="mt-3 overflow-x-auto rounded-xl border border-[var(--border)]">
                   <table className="w-full text-left font-mono text-xs">
                     <thead className="bg-[var(--surface-hover)] text-[var(--text-subtle)]">
                       <tr>
                         <th className="px-3 py-2">Rank</th>
-                        <th className="px-3 py-2">Vector only</th>
-                        <th className="px-3 py-2">BM25 only</th>
-                        <th className="px-3 py-2">Hybrid (RRF)</th>
+                        <th className="px-3 py-2">Meaning</th>
+                        <th className="px-3 py-2">Exact word</th>
+                        <th className="px-3 py-2">Best (RRF)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border)]">
@@ -260,7 +285,7 @@ export function ClausesView({
                                   highlightWords: extractKeywords(labRes.query, 6),
                                 })
                               }
-                              className="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)] hover:brightness-115 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md bg-[var(--emerald-soft)] px-2 py-0.5 font-semibold text-[var(--emerald)] hover:brightness-110 cursor-pointer"
                             >
                               [{row.clause.label}]
                               <span className="text-[10px] opacity-80">p.{row.clause.page_start}</span>
@@ -277,16 +302,16 @@ export function ClausesView({
         </div>
       ) : (
         <>
-          {/* Page density chart */}
+          {/* Page density chart — emerald bars */}
           {pageDensity.length > 0 && (
             <div className="glass-card p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display text-sm font-bold text-[var(--text)]">
-                    Clause density across pages
+                    Sections per page
                   </h3>
                   <p className="text-[11px] text-[var(--text-subtle)]">
-                    Click any bar to filter clauses to that page
+                    Tap any bar to show only that page&apos;s sections
                   </p>
                 </div>
                 {pageFilter !== null && (
@@ -296,7 +321,7 @@ export function ClausesView({
                       setPageFilter(null);
                       setPage(1);
                     }}
-                    className="rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary)] cursor-pointer"
+                    className="rounded-full border border-emerald-500/40 bg-[var(--emerald-soft)] px-3 py-1 text-xs font-semibold text-[var(--emerald)] cursor-pointer"
                   >
                     Page {pageFilter} ✕
                   </button>
@@ -342,7 +367,7 @@ export function ClausesView({
                     />
                     <Bar
                       dataKey="clauses"
-                      fill="#6366f1"
+                      fill="#10b981"
                       radius={[5, 5, 0, 0]}
                       className="cursor-pointer"
                     />
@@ -353,156 +378,235 @@ export function ClausesView({
           )}
 
           {/* Filter toolbar */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative min-w-[220px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
-              <input
-                type="search"
-                value={kw}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                <input
+                  type="search"
+                  value={kw}
+                  onChange={(e) => {
+                    setKw(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search waiting, refund, ambulance, 48 months…"
+                  aria-label="Search terms"
+                  className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--emerald)] focus:outline-none"
+                />
+              </div>
+
+              <select
+                value={sec}
                 onChange={(e) => {
-                  setKw(e.target.value);
+                  setSec(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search waiting, refund, ambulance, 48 months…"
-                aria-label="Search clauses"
-                className="h-10 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
-              />
+                aria-label="Filter by section"
+                className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)] focus:border-[var(--emerald)] focus:outline-none"
+              >
+                <option value="all">All sections</option>
+                {sections.map((s) => (
+                  <option key={s} value={s}>
+                    Section {s}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as "doc" | "longest" | "shortest")}
+                aria-label="Sort clauses"
+                className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)] focus:border-[var(--emerald)] focus:outline-none"
+              >
+                <option value="doc">PDF order</option>
+                <option value="longest">Longest first</option>
+                <option value="shortest">Shortest first</option>
+              </select>
+
+              <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setLayout("cards")}
+                  aria-label="Card layout"
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
+                    layout === "cards" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLayout("table")}
+                  aria-label="Table layout"
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
+                    layout === "table" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
+                  }`}
+                >
+                  <Table2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            <select
-              value={sec}
-              onChange={(e) => {
-                setSec(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Filter by section"
-              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)] focus:border-[var(--primary)] focus:outline-none"
-            >
-              <option value="all">All sections</option>
-              {sections.map((s) => (
-                <option key={s} value={s}>
-                  Section {s}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as "doc" | "longest" | "shortest")}
-              aria-label="Sort clauses"
-              className="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)] focus:border-[var(--primary)] focus:outline-none"
-            >
-              <option value="doc">Document order</option>
-              <option value="longest">Longest first</option>
-              <option value="shortest">Shortest first</option>
-            </select>
-
-            <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
-              <button
-                type="button"
-                onClick={() => setLayout("cards")}
-                aria-label="Card layout"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
-                  layout === "cards" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setLayout("table")}
-                aria-label="Table layout"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
-                  layout === "table" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
-                }`}
-              >
-                <Table2 className="h-4 w-4" />
-              </button>
+            {/* One-tap quick keyword chips */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+                Quick find:
+              </span>
+              {QUICK_TERMS.map((term) => {
+                const active = kw.trim().toLowerCase() === term;
+                return (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setKw(active ? "" : term);
+                      setPage(1);
+                    }}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize transition cursor-pointer ${
+                      active
+                        ? "border-emerald-500/45 bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                        : "border-[var(--border)] bg-[var(--surface)]/70 text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    {term}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {filtered.length === 0 ? (
             <div className="glass-card p-10 text-center text-sm text-[var(--text-muted)]">
-              No clauses match your filter.
+              No sections match your filter.
             </div>
           ) : layout === "table" ? (
             <div className="glass-card overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text-subtle)] uppercase tracking-wider text-[10px]">
+                <thead className="border-b border-[var(--border)] bg-[var(--surface-hover)] text-[10px] uppercase tracking-wider text-[var(--text-subtle)]">
                   <tr>
-                    <th className="px-4 py-3">Clause</th>
+                    <th className="px-4 py-3">Ref</th>
                     <th className="px-4 py-3">Heading</th>
                     <th className="px-4 py-3">Pages</th>
-                    <th className="px-4 py-3">Words</th>
                     <th className="px-4 py-3">Preview</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border)]">
-                  {slice.map((c) => (
-                    <tr key={c.chunk_id} className="hover:bg-[var(--surface-hover)]/40">
-                      <td className="px-4 py-3 font-mono font-semibold text-[var(--primary)]">
-                        [{c.label}]
-                      </td>
-                      <td className="max-w-[200px] truncate px-4 py-3 font-medium text-[var(--text)]">
-                        {c.heading || "Untitled"}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[var(--text-muted)]">
-                        {c.page_start === c.page_end ? c.page_start : `${c.page_start}–${c.page_end}`}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[var(--text-muted)]">{c.words}</td>
-                      <td className="max-w-[320px] truncate px-4 py-3 text-[var(--text-muted)]">
-                        {c.text}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => onInspect({ clause: c, highlightWords: hlWords })}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--primary)] hover:brightness-115 cursor-pointer"
-                        >
-                          <Eye className="h-3 w-3" />
-                          Open
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {slice.map((c) => {
+                    const isSaved = Boolean(bookmarkedIds?.has(c.chunk_id));
+                    return (
+                      <tr key={c.chunk_id} className="hover:bg-[var(--surface-hover)]/40">
+                        <td className="px-4 py-3 font-mono font-semibold text-[var(--emerald)]">
+                          [{c.label}]
+                        </td>
+                        <td className="max-w-[200px] truncate px-4 py-3 font-medium text-[var(--text)]">
+                          {c.heading || "Untitled"}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[var(--text-muted)]">
+                          {c.page_start === c.page_end ? c.page_start : `${c.page_start}–${c.page_end}`}
+                        </td>
+                        <td className="max-w-[320px] truncate px-4 py-3 text-[var(--text-muted)]">
+                          {c.text}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {onToggleBookmark && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleBookmark(c)}
+                                aria-label={isSaved ? "Remove bookmark" : "Save clause"}
+                                className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border cursor-pointer ${
+                                  isSaved
+                                    ? "border-emerald-500/40 bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                                    : "border-[var(--border)] text-[var(--text-subtle)] hover:text-[var(--text)]"
+                                }`}
+                              >
+                                <Bookmark className={`h-3 w-3 ${isSaved ? "fill-current" : ""}`} />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onInspect({ clause: c, highlightWords: hlWords })}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[var(--emerald-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--emerald)] hover:brightness-110 cursor-pointer"
+                            >
+                              <Eye className="h-3 w-3" />
+                              Open
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           ) : (
             <div className="space-y-3">
-              {slice.map((c) => (
-                <div key={c.chunk_id} className="glass-card glass-card-hover p-4 sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--primary)]">
-                        [{c.label}]
-                      </span>
-                      <h4 className="font-display text-sm font-bold text-[var(--text)]">
-                        {c.heading || "Preamble / untitled"}
-                      </h4>
-                      <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-subtle)]">
-                        p.{c.page_start}
-                        {c.page_end !== c.page_start ? `–${c.page_end}` : ""} · {c.words} words
-                      </span>
+              {slice.map((c) => {
+                const isSaved = Boolean(bookmarkedIds?.has(c.chunk_id));
+                return (
+                  <div key={c.chunk_id} className="glass-card glass-card-hover p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-lg bg-[var(--emerald-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--emerald)]">
+                          [{c.label}]
+                        </span>
+                        <h4 className="font-display text-sm font-bold text-[var(--text)]">
+                          {c.heading || "Preamble / untitled"}
+                        </h4>
+                        <span className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-subtle)]">
+                          p.{c.page_start}
+                          {c.page_end !== c.page_start ? `–${c.page_end}` : ""} · {c.words} words
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => copyClause(c)}
+                          title="Copy text"
+                          aria-label="Copy clause text"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
+                        >
+                          {copiedId === c.chunk_id ? (
+                            <Check className="h-3.5 w-3.5 text-[var(--emerald)]" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        {onToggleBookmark && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleBookmark(c)}
+                            aria-label={isSaved ? "Remove from Saved" : "Save to checklist"}
+                            title={isSaved ? "Saved in checklist" : "Save to checklist"}
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition cursor-pointer ${
+                              isSaved
+                                ? "border-emerald-500/40 bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-subtle)] hover:text-[var(--text)]"
+                            }`}
+                          >
+                            <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => onInspect({ clause: c, highlightWords: hlWords })}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--emerald)] cursor-pointer"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Inspect PDF
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onInspect({ clause: c, highlightWords: hlWords })}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--primary)] cursor-pointer"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      Inspect PDF
-                    </button>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                      <HighlightText
+                        text={c.text.length > 420 ? `${c.text.slice(0, 420)}…` : c.text}
+                        words={hlWords}
+                      />
+                    </p>
                   </div>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                    <HighlightText
-                      text={c.text.length > 420 ? `${c.text.slice(0, 420)}…` : c.text}
-                      words={hlWords}
-                    />
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
