@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { BrandLogo, BrandMark } from "./BrandLogo";
+import { CourtroomBackdrop } from "./CourtroomBackdrop";
 import { DocScannerShowcase } from "./DocScannerShowcase";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
@@ -142,7 +143,8 @@ export function AuthScreen({
       onMouseMove={handleMouseMove}
       className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden"
     >
-      {/* Atmospheric aurora mesh, masked architectural grid & subtle floating dust */}
+      {/* Atmospheric courtroom lawyer silhouette, aurora mesh, masked grid & subtle dust */}
+      <CourtroomBackdrop />
       <div className="docsy-grid-mask" aria-hidden="true" />
       <div className="aurora-orb-a" aria-hidden="true" />
       <div className="aurora-orb-b" aria-hidden="true" />
