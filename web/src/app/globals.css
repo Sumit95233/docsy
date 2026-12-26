@@ -111,6 +111,7 @@ body {
   pointer-events: none;
   position: fixed;
   inset: 0;
+  opacity: 0.62;
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
@@ -178,6 +179,27 @@ body {
 
 [data-theme="light"] .aurora-orb-center {
   background: radial-gradient(circle, rgba(29, 78, 216, 0.05) 0%, transparent 70%);
+}
+
+/* Atmospheric hidden-face courtroom lawyer backdrop */
+@keyframes beamBreathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.courtroom-layer {
+  opacity: 0.78;
+  transition: opacity 0.35s ease;
+}
+
+.courtroom-beam {
+  animation: beamBreathe 9s ease-in-out infinite;
+}
+
+[data-theme="light"] .courtroom-layer {
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.2);
 }
 
 /* Soft floating light dust particles */
