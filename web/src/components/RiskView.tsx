@@ -3,10 +3,12 @@
 import {
   AlertCircle,
   AlertTriangle,
+  Bookmark,
   Check,
   CheckCircle2,
   Copy,
   Eye,
+  Hash,
   Info,
   Loader2,
   MessageSquare,
@@ -84,7 +86,7 @@ const SEV_WEIGHT: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
 function RiskGauge({ score, level }: { score: number; level: string }) {
   const radius = 74;
   const circ = 2 * Math.PI * radius;
-  const arcLen = circ * 0.75; // 270 deg sweep
+  const arcLen = circ * 0.75;
   const offset = arcLen - (Math.max(0, Math.min(100, score)) / 100) * arcLen;
   const color = score < 34 ? "#10b981" : score < 67 ? "#f59e0b" : "#f43f5e";
 
@@ -115,13 +117,13 @@ function RiskGauge({ score, level }: { score: number; level: string }) {
             {
               "--gauge-circ": `${arcLen}`,
               "--gauge-offset": `${offset}`,
-              filter: `drop-shadow(0 0 12px ${color}66)`,
+              filter: `drop-shadow(0 0 14px ${color}66)`,
             } as React.CSSProperties
           }
         />
       </svg>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-2">
-        <span className="font-display text-5xl font-extrabold" style={{ color }}>
+        <span className="font-display text-5xl font-extrabold tabular-nums" style={{ color }}>
           {score}
         </span>
         <span className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -135,11 +137,15 @@ function RiskGauge({ score, level }: { score: number; level: string }) {
 function RiskCard({
   item,
   clauses,
+  bookmarkedIds,
+  onToggleBookmark,
   onInspect,
   onAsk,
 }: {
   item: RiskItem;
   clauses: ClauseItem[];
+  bookmarkedIds?: Set<string>;
+  onToggleBookmark?: (clause: ClauseItem) => void;
   onInspect: (target: DrawerTarget) => void;
   onAsk: (question: string) => void;
 }) {
@@ -148,13 +154,21 @@ function RiskCard({
   const matched = findClauseForRef(clauses, item.clause);
   const hl = [...extractKeywords(item.title, 4), ...extractKeywords(item.summary, 4)];
   const cid = (item.clause || "").replace(/^\[|\]$/g, "") || "—";
+  const isSaved = Boolean(matched && bookmarkedIds?.has(matched.chunk_id));
+
+  const handleGlaze = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--cx", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--cy", `${e.clientY - r.top}px`);
+  };
 
   return (
     <div
-      className="glass-card glass-card-hover flex h-full flex-col p-5"
+      onMouseMove={handleGlaze}
+      className="glass-card glass-card-hover card-glaze flex h-full flex-col p-5"
       style={{ borderLeftWidth: 4, borderLeftColor: meta.color }}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="relative z-10 flex items-start justify-between gap-3">
         <h4 className="font-display text-[15px] font-bold leading-snug text-[var(--text)]">
           {item.title}
         </h4>
@@ -166,43 +180,61 @@ function RiskCard({
         </span>
       </div>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
+      <div className="relative z-10 mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
         <span className="rounded-md border border-[var(--border)] bg-[var(--surface-hover)] px-2 py-0.5 font-semibold uppercase tracking-wide text-[var(--text-muted)]">
           {item.severity} severity
         </span>
-        <span className="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--primary)]">
+        <span className="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-mono font-semibold text-[var(--text)]">
           [{cid}]
         </span>
       </div>
 
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
+      <p className="relative z-10 mt-3 flex-1 text-sm leading-relaxed text-[var(--text-muted)]">
         {item.summary || "No summary returned for this topic."}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
-        <button
-          type="button"
-          disabled={!matched}
-          onClick={() =>
-            matched && onInspect({ clause: matched, highlightWords: hl, riskItem: item })
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-        >
-          <Eye className="h-3.5 w-3.5" />
-          {matched ? `Inspect p.${matched.page_start}` : "No clause link"}
-        </button>
-        <button
-          type="button"
-          onClick={() =>
-            onAsk(
-              `Explain ${item.title} (clause [${cid}]) in plain language, including limits and exceptions.`
-            )
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] cursor-pointer"
-        >
-          <MessageSquare className="h-3.5 w-3.5" />
-          Ask AI
-        </button>
+      <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={!matched}
+            onClick={() =>
+              matched && onInspect({ clause: matched, highlightWords: hl, riskItem: item })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            {matched ? `Inspect p.${matched.page_start}` : "No page link"}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onAsk(
+                `Explain ${item.title} (clause [${cid}]) in plain language, including limits and exceptions.`
+              )
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--emerald)] transition hover:bg-[var(--emerald-soft)] cursor-pointer"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            Ask AI
+          </button>
+        </div>
+
+        {matched && onToggleBookmark && (
+          <button
+            type="button"
+            onClick={() => onToggleBookmark(matched)}
+            aria-label={isSaved ? "Remove from Saved" : "Save to checklist"}
+            title={isSaved ? "Saved in checklist" : "Save to checklist"}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border transition cursor-pointer ${
+              isSaved
+                ? "border-emerald-500/40 bg-[var(--emerald-soft)] text-[var(--emerald)]"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-subtle)] hover:border-[var(--text)] hover:text-[var(--text)]"
+            }`}
+          >
+            <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -217,6 +249,8 @@ export function RiskView({
   loading,
   error,
   geminiConfigured,
+  bookmarkedIds,
+  onToggleBookmark,
   onRunScan,
   onInspect,
   onAsk,
@@ -229,6 +263,8 @@ export function RiskView({
   loading: boolean;
   error: string | null;
   geminiConfigured: boolean;
+  bookmarkedIds?: Set<string>;
+  onToggleBookmark?: (clause: ClauseItem) => void;
   onRunScan: (force?: boolean) => void;
   onInspect: (target: DrawerTarget) => void;
   onAsk: (question: string) => void;
@@ -263,6 +299,7 @@ export function RiskView({
       (["risky", "caution", "safe", "not_present"] as Verdict[])
         .filter((k) => counts[k] > 0)
         .map((k) => ({
+          key: k,
           name: VERDICT_META[k].label,
           value: counts[k],
           color: VERDICT_META[k].color,
@@ -320,7 +357,7 @@ export function RiskView({
   const copyExecutiveSummary = async () => {
     if (!risk?.ready) return;
     const lines = [
-      `DocSy Executive Risk Brief — ${filename}`,
+      `DocSy Risk Brief — ${filename}`,
       `Score: ${risk.score}/100 (${risk.level})`,
       "",
       ...(topRisks.length
@@ -341,28 +378,30 @@ export function RiskView({
     }
   };
 
+  const hasFilters = verdictFilter !== "all" || sevFilter.length > 0 || Boolean(query.trim());
+
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Section header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-xl font-bold text-[var(--text)]">
-            Consumer risk analysis
+            Risk check
           </h2>
           <p className="mt-0.5 text-sm text-[var(--text-muted)]">
-            Evaluates 10 fine-print risk traps in one grounded pass and links each finding to its PDF page.
+            Spots 10 common fine-print traps and links every finding straight to its PDF page.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {risk?.ready && (
             <button
               type="button"
               onClick={copyExecutiveSummary}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
             >
               {copiedSummary ? (
-                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <Check className="h-3.5 w-3.5 text-[var(--emerald)]" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -372,48 +411,102 @@ export function RiskView({
           <button
             type="button"
             onClick={() => setShowMethod((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer"
           >
             <Info className="h-3.5 w-3.5" />
-            Methodology
+            How it scores
           </button>
           <button
             type="button"
             disabled={loading}
             onClick={() => onRunScan(Boolean(risk?.ready))}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
+            className="auth-cta-btn inline-flex h-9 items-center gap-2 rounded-xl px-4 text-xs font-semibold cursor-pointer disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Radar className="h-4 w-4" />
             )}
-            {risk?.ready ? "Re-scan risks" : "Analyze risks"}
+            {risk?.ready ? "Re-scan risks" : "Run AI risk scan"}
           </button>
         </div>
       </div>
 
       {showMethod && (
         <div className="glass-card p-4 text-sm text-[var(--text-muted)]">
-          <div className="font-semibold text-[var(--text)]">Weighted scoring formula (0–100)</div>
+          <div className="font-semibold text-[var(--text)]">How the 0–100 risk score works</div>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
             <li>Severity weights: <strong>High = 3</strong>, <strong>Medium = 2</strong>, <strong>Low = 1</strong>.</li>
-            <li>Verdict points: <strong>Risky = 1.0</strong>, <strong>Caution = 0.5</strong>, <strong>Safe / Not present = 0.0</strong>.</li>
-            <li>Each topic retrieves top-2 clauses via Hybrid RRF before LLM judgement (cached per document).</li>
+            <li>Finding points: <strong>Risky = 1.0</strong>, <strong>Caution = 0.5</strong>, <strong>Safe / Not present = 0</strong>.</li>
+            <li>Each topic pulls its top matching clauses directly from your PDF before scoring.</li>
           </ul>
         </div>
       )}
 
       {!geminiConfigured && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-4 py-3 text-sm text-[var(--risk-med)]">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-4 py-3 text-xs leading-relaxed text-[var(--risk-med)]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>GEMINI_API_KEY</strong> is not set on the backend yet. You can still inspect Auto-Extracted Numbers, Clauses, Search Lab, Compare Docs, and highlighted PDF pages!
+            <strong>AI risk scoring isn&apos;t connected yet</strong> — you still get instant{" "}
+            <strong>Auto-extracted numbers</strong>, <strong>Quick topic hits</strong> below, full{" "}
+            <strong>Terms search</strong>, <strong>Compare 2 PDFs</strong>, and{" "}
+            <strong>Highlighted PDF pages</strong> right now!
           </span>
         </div>
       )}
 
       <KeyFactsStrip facts={facts} clauses={clauses} onInspect={onInspect} />
+
+      {/* Instant Zero-AI Topic Hit Radar (huge immediate value even without Gemini key!) */}
+      {facts && facts.topics.length > 0 && (
+        <div className="glass-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--emerald-soft)] text-[var(--emerald)]">
+                <Hash className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="font-display text-sm font-bold text-[var(--text)]">
+                  Instant topic hits found
+                </h3>
+                <p className="text-[11px] text-[var(--text-subtle)]">
+                  Click any topic to jump right to its highlighted clause on the PDF page
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {facts.topics.map((tp) => {
+              const matched = findClauseForRef(clauses, tp.first_clause);
+              return (
+                <button
+                  key={tp.id}
+                  type="button"
+                  disabled={!matched}
+                  onClick={() =>
+                    matched &&
+                    onInspect({
+                      clause: matched,
+                      highlightWords: extractKeywords(tp.title, 4),
+                    })
+                  }
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/50 px-3.5 py-2.5 text-left transition hover:border-emerald-500/45 hover:bg-[var(--emerald-soft)] cursor-pointer disabled:opacity-50"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-[var(--text)]">{tp.title}</div>
+                    <div className="mt-0.5 font-mono text-[10px] text-[var(--text-subtle)]">
+                      [{tp.first_clause}] · p.{tp.first_page}
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-emerald-500/30 bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10.5px] font-bold text-[var(--emerald)]">
+                    {tp.count}×
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-center gap-2.5 rounded-2xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-3 text-sm text-[var(--risk-high)]">
@@ -435,16 +528,12 @@ export function RiskView({
 
       {!loading && !risk?.ready && (
         <div className="glass-card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-base font-bold text-[var(--text)]">
-                10 risk patterns queued for scanning
-              </h3>
-              <p className="mt-1 text-xs text-[var(--text-muted)]">
-                Hit <strong>Analyze risks</strong> to evaluate every topic below against the indexed clauses.
-              </p>
-            </div>
-          </div>
+          <h3 className="font-display text-base font-bold text-[var(--text)]">
+            10 traps checked by the AI risk scan
+          </h3>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            Tap <strong>Run AI risk scan</strong> above to grade every topic below as Risky, Caution, or Safe.
+          </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {patterns.map((p) => (
               <div
@@ -458,15 +547,15 @@ export function RiskView({
                       p.severity === "high"
                         ? "border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] text-[var(--risk-high)]"
                         : p.severity === "medium"
-                        ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
-                        : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]"
+                          ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
+                          : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text-muted)]"
                     }`}
                   >
                     {p.severity}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--text-subtle)]">
-                  Focus: <span className="italic">{p.query}</span>
+                  Checks: <span className="italic">{p.query}</span>
                 </p>
               </div>
             ))}
@@ -476,7 +565,6 @@ export function RiskView({
 
       {!loading && risk?.ready && risk.score !== null && (
         <>
-          {/* 3-chart executive overview */}
           <div className="grid gap-4 lg:grid-cols-[1.05fr_1fr_1.35fr]">
             <div className="glass-card p-5 text-center">
               <div className="text-left">
@@ -484,7 +572,7 @@ export function RiskView({
                   Overall risk score
                 </h3>
                 <p className="text-[11px] text-[var(--text-subtle)]">
-                  0 = favourable · 100 = high risk
+                  0 = safer · 100 = higher risk
                 </p>
               </div>
               <div className="mt-2">
@@ -494,10 +582,10 @@ export function RiskView({
 
             <div className="glass-card p-5">
               <h3 className="font-display text-sm font-bold text-[var(--text)]">
-                Verdict breakdown
+                Findings breakdown
               </h3>
               <p className="text-[11px] text-[var(--text-subtle)]">
-                {items.length} topics evaluated
+                Click any slice to filter below
               </p>
               <div className="mt-2 h-48">
                 <ResponsiveContainer width="100%" height="100%">
@@ -509,6 +597,14 @@ export function RiskView({
                       innerRadius={48}
                       outerRadius={74}
                       paddingAngle={4}
+                      onClick={(entry) => {
+                        const vKey = (entry as unknown as { key?: Verdict; payload?: { key?: Verdict } })?.key ??
+                          (entry as unknown as { payload?: { key?: Verdict } })?.payload?.key;
+                        if (vKey) {
+                          setVerdictFilter((cur) => (cur === vKey ? "all" : vKey));
+                        }
+                      }}
+                      className="cursor-pointer"
                     >
                       {donutData.map((entry) => (
                         <Cell key={entry.name} fill={entry.color} stroke="transparent" />
@@ -537,8 +633,8 @@ export function RiskView({
                   </h3>
                   <p className="text-[11px] text-[var(--text-subtle)]">
                     {exposureChart === "bar"
-                      ? "Verdicts grouped by severity weight"
-                      : "Per-topic risk intensity across 10 patterns"}
+                      ? "Findings grouped by impact"
+                      : "Risk shape across 10 traps"}
                   </p>
                 </div>
                 <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] p-0.5 text-[10px] font-semibold">
@@ -624,7 +720,6 @@ export function RiskView({
             </div>
           </div>
 
-          {/* Priority flags */}
           {topRisks.length > 0 && (
             <div>
               <h3 className="font-display mb-3 flex items-center gap-2 text-base font-bold text-[var(--risk-high)]">
@@ -637,6 +732,8 @@ export function RiskView({
                     key={`top-${it.id}`}
                     item={it}
                     clauses={clauses}
+                    bookmarkedIds={bookmarkedIds}
+                    onToggleBookmark={onToggleBookmark}
                     onInspect={onInspect}
                     onAsk={onAsk}
                   />
@@ -645,11 +742,25 @@ export function RiskView({
             </div>
           )}
 
-          {/* Filter toolbar */}
           <div className="space-y-3">
-            <h3 className="font-display text-base font-bold text-[var(--text)]">
-              All risk findings
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-base font-bold text-[var(--text)]">
+                All findings ({filtered.length})
+              </h3>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerdictFilter("all");
+                    setSevFilter([]);
+                    setQuery("");
+                  }}
+                  className="text-xs font-semibold text-[var(--emerald)] hover:underline cursor-pointer"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex flex-wrap rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
                 {(["all", "risky", "caution", "safe", "not_present"] as const).map((v) => {
@@ -684,7 +795,7 @@ export function RiskView({
                       onClick={() => toggleSev(s)}
                       className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize transition cursor-pointer ${
                         active
-                          ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                          ? "border-emerald-500/45 bg-[var(--emerald-soft)] text-[var(--emerald)]"
                           : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
                       }`}
                     >
@@ -700,16 +811,16 @@ export function RiskView({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter by keyword or clause…"
+                  placeholder="Filter by word or section…"
                   aria-label="Filter risk findings"
-                  className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--primary)] focus:outline-none"
+                  className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-9 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--emerald)] focus:outline-none"
                 />
               </div>
             </div>
 
             {filtered.length === 0 ? (
               <div className="glass-card p-8 text-center text-sm text-[var(--text-muted)]">
-                No risk findings match those filters.
+                No findings match those filters.
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
@@ -718,6 +829,8 @@ export function RiskView({
                     key={it.id}
                     item={it}
                     clauses={clauses}
+                    bookmarkedIds={bookmarkedIds}
+                    onToggleBookmark={onToggleBookmark}
                     onInspect={onInspect}
                     onAsk={onAsk}
                   />
@@ -726,7 +839,7 @@ export function RiskView({
             )}
           </div>
           <p className="text-[11px] text-[var(--text-subtle)]">
-            AI-generated review cached per document. Verify important clauses in the PDF viewer — not legal advice.
+            AI-generated summary cached for this document. Double-check key lines in the PDF viewer — not legal advice.
           </p>
         </>
       )}
