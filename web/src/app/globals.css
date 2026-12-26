@@ -584,14 +584,43 @@ body {
   background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.22) 32%, rgba(16, 185, 129, 0.35) 50%, rgba(56, 189, 248, 0.22) 68%, transparent);
 }
 
-/* Crisp frosted architectural cards so the animated silk backdrop breathes through */
+/* Crisp frosted architectural cards (optimized blur for 60fps scroll smoothness) */
 .glass-card {
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
   border: 1px solid var(--border);
   border-radius: 16px;
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  contain: layout style;
   box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Global top shimmer progress line while uploading/scanning/asking */
+@keyframes topProgressSlide {
+  0% { transform: translateX(-100%) scaleX(0.45); }
+  50% { transform: translateX(35%) scaleX(0.8); }
+  100% { transform: translateX(120%) scaleX(0.4); }
+}
+
+.top-progress-line {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.top-progress-line::after {
+  content: "";
+  display: block;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #10b981 35%, #38bdf8 70%, transparent);
+  animation: topProgressSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 [data-theme="light"] .glass-card {

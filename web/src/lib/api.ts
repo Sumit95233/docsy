@@ -18,6 +18,27 @@ import type {
 const RAW_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 export const API_BASE = RAW_BASE.replace(/\/+$/, "");
 
+let riskPatternsPromise: Promise<RiskPattern[]> | null = null;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 25000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("Server is taking longer than usual — please try again in a moment.");
+    }
+    throw new Error("Could not reach DocSy server. Check your internet or retry shortly.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function authHeaders(token?: string | null): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -37,14 +58,21 @@ async function parseResponse<T>(res: Response): Promise<T> {
 }
 
 export async function fetchHealth(): Promise<HealthInfo> {
-  const res = await fetch(`${API_BASE}/api/health`, { cache: "no-store" });
+  const res = await fetchWithTimeout(`${API_BASE}/api/health`, { cache: "no-store" }, 15000);
   return parseResponse<HealthInfo>(res);
 }
 
-export async function fetchRiskPatterns(): Promise<RiskPattern[]> {
-  const res = await fetch(`${API_BASE}/api/risk-patterns`, { cache: "force-cache" });
-  const data = await parseResponse<{ patterns: RiskPattern[] }>(res);
-  return data.patterns;
+export function fetchRiskPatterns(): Promise<RiskPattern[]> {
+  if (!riskPatternsPromise) {
+    riskPatternsPromise = fetchWithTimeout(`${API_BASE}/api/risk-patterns`, { cache: "force-cache" }, 15000)
+      .then((res) => parseResponse<{ patterns: RiskPattern[] }>(res))
+      .then((d) => d.patterns)
+      .catch((err) => {
+        riskPatternsPromise = null;
+        throw err;
+      });
+  }
+  return riskPatternsPromise;
 }
 
 // ---------------- Auth ----------------
@@ -157,11 +185,11 @@ export async function uploadPdf(
   const form = new FormData();
   form.append("file", file);
   form.append("skip_pages", skipPages);
-  const res = await fetch(`${API_BASE}/api/documents`, {
-    method: "POST",
-    headers: authHeaders(token),
-    body: form,
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents`,
+    { method: "POST", headers: authHeaders(token), body: form },
+    50000
+  );
   return parseResponse<DocumentSummary>(res);
 }
 
@@ -170,16 +198,20 @@ export async function loadSamplePdf(
   token?: string | null,
   variant: "a" | "b" = "a"
 ): Promise<DocumentSummary> {
-  const res = await fetch(`${API_BASE}/api/documents/sample`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders(token) },
-    body: JSON.stringify({ skip_pages: skipPages, variant }),
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/sample`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({ skip_pages: skipPages, variant }),
+    },
+    45000
+  );
   return parseResponse<DocumentSummary>(res);
 }
 
 export async function fetchClauses(docId: string): Promise<ClausesResponse> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/clauses`, { cache: "no-store" });
+  const res = await fetchWithTimeout(`${API_BASE}/api/documents/${docId}/clauses`, { cache: "no-store" }, 25000);
   return parseResponse<ClausesResponse>(res);
 }
 
@@ -187,10 +219,11 @@ export async function fetchRisk(
   docId: string,
   token?: string | null
 ): Promise<RiskReport> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/risk`, {
-    headers: authHeaders(token),
-    cache: "no-store",
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/risk`,
+    { headers: authHeaders(token), cache: "no-store" },
+    20000
+  );
   return parseResponse<RiskReport>(res);
 }
 
@@ -199,11 +232,15 @@ export async function runRiskAnalysis(
   force = false,
   token?: string | null
 ): Promise<RiskReport> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/risk`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders(token) },
-    body: JSON.stringify({ force }),
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/risk`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({ force }),
+    },
+    65000
+  );
   return parseResponse<RiskReport>(res);
 }
 
@@ -214,11 +251,15 @@ export async function askQuestion(
   language: Language,
   token?: string | null
 ): Promise<AskResponse> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/ask`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders(token) },
-    body: JSON.stringify({ question, k, language }),
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/ask`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders(token) },
+      body: JSON.stringify({ question, k, language }),
+    },
+    60000
+  );
   return parseResponse<AskResponse>(res);
 }
 
@@ -227,33 +268,40 @@ export async function runSearchLab(
   query: string,
   k = 5
 ): Promise<SearchLabResponse> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/search`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ query, k }),
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/search`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, k }),
+    },
+    25000
+  );
   return parseResponse<SearchLabResponse>(res);
 }
 
 export async function fetchKeyFacts(docId: string): Promise<KeyFactsResponse> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/facts`, { cache: "no-store" });
+  const res = await fetchWithTimeout(`${API_BASE}/api/documents/${docId}/facts`, { cache: "no-store" }, 20000);
   return parseResponse<KeyFactsResponse>(res);
 }
 
 export async function compareWithPdf(docId: string, file: File): Promise<CompareResponse> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/compare`, {
-    method: "POST",
-    body: form,
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/compare`,
+    { method: "POST", body: form },
+    50000
+  );
   return parseResponse<CompareResponse>(res);
 }
 
 export async function compareWithSample(docId: string): Promise<CompareResponse> {
-  const res = await fetch(`${API_BASE}/api/documents/${docId}/compare/sample`, {
-    method: "POST",
-  });
+  const res = await fetchWithTimeout(
+    `${API_BASE}/api/documents/${docId}/compare/sample`,
+    { method: "POST" },
+    35000
+  );
   return parseResponse<CompareResponse>(res);
 }
 

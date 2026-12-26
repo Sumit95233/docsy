@@ -44,6 +44,9 @@ const themeScript = `
 })();
 `;
 
+const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "https://docsy-api-production.up.railway.app")
+  .replace(/\/+$/, "");
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -57,6 +60,8 @@ export default function RootLayout({
       className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}
     >
       <head>
+        <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={apiOrigin} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased selection:bg-emerald-500/25 selection:text-[var(--text)]">
