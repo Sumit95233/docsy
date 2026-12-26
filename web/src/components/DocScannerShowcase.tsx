@@ -185,10 +185,10 @@ export function DocScannerShowcase() {
 
   const highlightStyle =
     scenario.tone === "amber"
-      ? "bg-[var(--risk-med-bg)] text-[var(--risk-med)] border border-[var(--risk-med-border)]"
+      ? "bg-[var(--risk-med-bg)] text-[var(--risk-med)] border-b-2 border-[var(--amber)]"
       : scenario.tone === "sapphire"
-      ? "bg-[var(--primary-soft)] text-[var(--primary)] border border-blue-400/30"
-      : "bg-[var(--risk-low-bg)] text-[var(--risk-low)] border border-[var(--risk-low-border)]";
+      ? "bg-[var(--primary-soft)] text-[var(--primary)] border-b-2 border-[var(--primary)]"
+      : "bg-[var(--risk-low-bg)] text-[var(--risk-low)] border-b-2 border-[var(--emerald)]";
 
   const stageStep = phase === "typing" ? 0 : phase === "reading" ? 1 : 2;
   const activeTopic = selectedTopic !== null ? scenario.topics[selectedTopic] : null;
@@ -354,7 +354,7 @@ export function DocScannerShowcase() {
 
               <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
                 {scenario.answerBefore}
-                <span className={`rounded px-1 py-0.5 font-semibold ${highlightStyle}`}>
+                <span className={`rounded-[3px] px-1 py-0 font-semibold ${highlightStyle}`}>
                   {scenario.answerHighlight}
                 </span>
                 {scenario.answerAfter}
@@ -391,13 +391,14 @@ export function DocScannerShowcase() {
               </button>
             );
           })}
-          <span className="ml-auto hidden text-[9.5px] text-[var(--text-subtle)] sm:inline">
+          <span className="ml-auto hidden items-center gap-1.5 text-[9.5px] text-[var(--text-subtle)] sm:inline-flex">
+            <span className="h-1 w-1 animate-pulse rounded-full bg-[var(--emerald)]" />
             Click a chip to peek
           </span>
         </div>
       </div>
 
-      {/* Crisp 3-column capability strip with jewel icon pills */}
+      {/* Crisp 3-column capability strip with jewel icon pills (zero truncation) */}
       <div className="grid grid-cols-3 gap-2.5">
         <div className="glass-card glass-card-hover stage-sheen flex items-center gap-2.5 px-3 py-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-blue-400/20">
@@ -405,8 +406,8 @@ export function DocScannerShowcase() {
           </div>
           <div className="min-w-0 leading-tight">
             <div className="text-[10px] font-medium text-[var(--text-subtle)]">Compare</div>
-            <div className="truncate text-[11.5px] font-bold text-[var(--text)]">
-              2 PDFs side-by-side
+            <div className="whitespace-nowrap text-[11.5px] font-bold text-[var(--text)]">
+              Side-by-side
             </div>
           </div>
         </div>
@@ -417,8 +418,8 @@ export function DocScannerShowcase() {
           </div>
           <div className="min-w-0 leading-tight">
             <div className="text-[10px] font-medium text-[var(--text-subtle)]">Auto Facts</div>
-            <div className="truncate text-[11.5px] font-bold text-[var(--text)]">
-              Dates, caps &amp; fees
+            <div className="whitespace-nowrap text-[11.5px] font-bold text-[var(--text)]">
+              Dates &amp; fees
             </div>
           </div>
         </div>
