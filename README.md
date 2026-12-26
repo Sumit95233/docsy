@@ -37,16 +37,18 @@ Generic "chat with your PDF" tools make it worse: they **hallucinate confidently
 
 | | Feature | What you get |
 |---|---|---|
-| 🔍 | **Ask in plain language** | "Is knee replacement covered?" → answer + clause `[9.A.2]` |
+| 🔐 | **Accounts & Saved Library** | Split-screen `/login` & `/register`, scrypt password hashing, HS256 JWT sessions, 1-click Guest demo, SQLite document/risk/chat history |
+| ⌘ | **Command Palette & Shortcuts** | Press `Cmd/Ctrl+K` to jump across views, actions, or any clause instantly; `1–4` switch tabs, `?` shows shortcuts |
+| 🔍 | **Ask in plain language** | "Is knee replacement covered?" → answer + clickable clause `[9.A.2]` |
 | 📌 | **Verified citations** | Every cited clause id is checked against retrieved clauses; invented ids are dropped |
 | 🚫 | **Abstention** | If the document lacks the answer, Docsy says so instead of guessing |
-| 🚩 | **Risk report** | 10 risk patterns, weighted 0-100 score, per-clause verdicts (🔴🟡🟢) |
-| ⚠️ | **"Check these first"** | Top red flags surfaced at a glance |
-| 🟢 | **Trust badge + meter** | Retrieval confidence on every answer |
-| 🖍️ | **Evidence highlight** | Your question's keywords highlighted inside the source clause |
-| 🗂️ | **Clause explorer** | Instant keyword search across all clauses, no AI call |
-| 🌐 | **English / Hindi / Hinglish** | Output language toggle |
-| ⬇️ | **Exports** | Download the risk report and chat as Markdown |
+| 🚩 | **Risk report + Radar** | 10 risk patterns, weighted 0-100 gauge, donut, stacked bar & **Radar chart**, per-clause verdicts |
+| ⚠️ | **"Check these first"** | Top red flags surfaced at a glance with instant Inspect PDF & Ask AI actions |
+| 🟢 | **Trust badge + RRF trace** | Live Vector rank, Cosine, BM25 rank, and RRF breakdown on every answer |
+| 🖍️ | **Evidence highlight** | Keywords highlighted both in clause text and directly on rendered PDF pages |
+| 🗂️ | **Clause explorer & Search Lab** | Instant search across clauses + zero-API Vector vs BM25 vs Hybrid comparison |
+| 🌐 | **English / Hindi / Hinglish** | Output language toggle synced to account preferences |
+| ⬇️ | **Multi-format exports** | Download Risk report (`.md` / `.json`), Chat (`.md`), and Clause index (`.csv`) |
 
 ## 🧠 What makes it different
 
