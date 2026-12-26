@@ -67,10 +67,10 @@ export function SavedNotesView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold text-[var(--text)]">
-            Bookmarked clauses &amp; notes
+            Saved lines &amp; notes
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Save clauses to question or negotiate before you sign — stored locally in your browser.
+            Keep important rules and your own reminders here so nothing gets missed before signing.
           </p>
         </div>
         {bookmarks.length > 0 && (
@@ -144,10 +144,10 @@ export function SavedNotesView({
         <div className="glass-card p-10 text-center">
           <Bookmark className="mx-auto h-10 w-10 text-[var(--text-subtle)]" />
           <h3 className="font-display mt-3 text-base font-bold text-[var(--text)]">
-            No bookmarked clauses yet
+            Nothing saved yet
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-            Open any clause in the <strong>Clause Inspector</strong> or <strong>Clauses</strong> tab and hit the bookmark icon to save it here with your own review notes.
+            Open any section inside <strong>Terms</strong> or <strong>Risks</strong> and tap the bookmark icon to keep it here with your own note.
           </p>
         </div>
       ) : filtered.length === 0 ? (

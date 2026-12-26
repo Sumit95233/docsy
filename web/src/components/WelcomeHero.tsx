@@ -28,26 +28,26 @@ const QUICK_CAPABILITIES: {
   {
     id: "risk",
     icon: AlertTriangle,
-    title: "Risk Scan",
-    desc: "Spots caps, waiting periods & hidden traps automatically.",
+    title: "Find Risks",
+    desc: "Spot extra fees, waiting times & hidden rules before you sign.",
   },
   {
     id: "ask",
     icon: MessageSquare,
-    title: "Ask & Verify",
-    desc: "Ask in English, Hindi, or Hinglish with page-level proof.",
+    title: "Ask Questions",
+    desc: "Ask in English, Hindi, or Hinglish — get simple answers with proof.",
   },
   {
     id: "compare",
     icon: GitCompareArrows,
-    title: "Compare PDFs",
-    desc: "Compare two contracts side-by-side for missing clauses.",
+    title: "Compare 2 PDFs",
+    desc: "Put two files side-by-side to see what's different or missing.",
   },
   {
     id: "clauses",
     icon: FileSearch,
-    title: "Clauses & Lab",
-    desc: "Browse hierarchical sections and Hybrid RRF search ranks.",
+    title: "Important Terms",
+    desc: "See all dates, prices, and rules in one clean searchable list.",
   },
 ];
 
@@ -185,7 +185,7 @@ export function WelcomeHero({
                   Try sample health policy
                 </button>
                 <span className="text-[11px] text-[var(--text-subtle)]">
-                  Insurance · Leases · Loans · Offer Letters · NDAs
+                  1. Pick PDF &nbsp;→&nbsp; 2. Check risks &nbsp;→&nbsp; 3. Ask in plain words
                 </span>
               </div>
             )}

@@ -81,11 +81,11 @@ export function CompareView({
             </div>
             <div>
               <h2 className="font-display text-lg font-bold text-[var(--text)]">
-                Compare two documents
+                Compare two PDFs
               </h2>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Upload a second policy or contract to diff 16 key topics side-by-side against{" "}
-                <strong className="text-[var(--text)]">{filename}</strong> · zero AI cost.
+                Pick a second PDF to see how it differs from{" "}
+                <strong className="text-[var(--text)]">{filename}</strong> side-by-side.
               </p>
             </div>
           </div>
@@ -132,7 +132,7 @@ export function CompareView({
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-              {result ? "Compare another PDF" : "Upload Doc B (.pdf)"}
+              {result ? "Compare another PDF" : "Upload 2nd PDF"}
             </button>
           </div>
         </div>
@@ -172,10 +172,10 @@ export function CompareView({
         >
           <GitCompareArrows className="mx-auto h-10 w-10 text-[var(--text-subtle)]" />
           <h3 className="font-display mt-3 text-base font-bold text-[var(--text)]">
-            Drop Doc B here, or click to upload
+            Drop your 2nd PDF here, or click to choose
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--text-muted)]">
-            Compare waiting periods, room rent caps, co-payments, deductibles, maternity limits, free-look periods, cancellation penalties, and notice rules instantly — zero AI cost.
+            Instantly compare waiting times, room rent caps, fees, cancellation penalties, and notice rules side-by-side.
           </p>
         </div>
       )}
