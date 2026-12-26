@@ -35,6 +35,7 @@ from api.auth import (
 )
 from api.db import DocsyStore, default_db_path
 from docsy.config import GEMINI_API_KEY
+from docsy.facts import compare_documents, extract_key_facts
 from docsy.generation.answerer import Answerer
 from docsy.ingestion.clause_splitter import split_into_clauses
 from docsy.ingestion.loader import load_pdf
@@ -577,6 +578,45 @@ def load_sample(
 @app.get("/api/documents/{doc_id}")
 def get_document(doc_id: str) -> dict[str, Any]:
     return _build_summary(_require_doc(doc_id))
+
+
+@app.get("/api/documents/{doc_id}/facts")
+def get_facts(doc_id: str) -> dict[str, Any]:
+    doc = _require_doc(doc_id)
+    return extract_key_facts(doc.chunks)
+
+
+@app.post("/api/documents/{doc_id}/compare")
+async def compare_with_upload(
+    doc_id: str,
+    file: UploadFile = File(...),
+) -> dict[str, Any]:
+    doc_a = _require_doc(doc_id)
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a valid .pdf file to compare.")
+    pdf_bytes = await file.read()
+    if len(pdf_bytes) > MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(status_code=413, detail=f"PDF exceeds {MAX_UPLOAD_MB} MB limit.")
+    try:
+        meta_b = get_pdf_meta(pdf_bytes)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid comparison PDF: {exc}") from exc
+    safe_name_b = Path(file.filename).name
+    with tempfile.TemporaryDirectory() as tmp:
+        path_b = Path(tmp) / safe_name_b
+        path_b.write_bytes(pdf_bytes)
+        pages_b = load_pdf(path_b)
+    chunks_b = split_into_clauses(pages_b)
+    if not chunks_b:
+        raise HTTPException(status_code=422, detail="No extractable text found in the second PDF.")
+    return compare_documents(
+        doc_a.filename,
+        doc_a.chunks,
+        doc_a.indexed_pages,
+        safe_name_b,
+        chunks_b,
+        len(pages_b),
+    )
 
 
 @app.get("/api/documents/{doc_id}/clauses")
