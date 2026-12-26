@@ -48,7 +48,9 @@ Generic "chat with your PDF" tools make it worse: they **hallucinate confidently
 | 🖍️ | **Evidence highlight** | Keywords highlighted both in clause text and directly on rendered PDF pages |
 | 🗂️ | **Clause explorer & Search Lab** | Instant search across clauses + zero-API Vector vs BM25 vs Hybrid comparison |
 | 🌐 | **English / Hindi / Hinglish** | Output language toggle synced to account preferences |
-| ⬇️ | **Multi-format exports** | Download Risk report (`.md` / `.json`), Chat (`.md`), and Clause index (`.csv`) |
+| ⬇️ | **Multi-format exports** | Download Risk report (`.md` / `.json`), Executive Brief copy, Review Checklist (`.md`), Chat (`.md`), and Clause index (`.csv`) |
+| ⚖️ | **Compare two PDFs** | Zero-LLM side-by-side diff across 16 contract/policy topics with extracted numbers |
+| 🔖 | **Bookmarks & Key Numbers** | Auto-extracted deadlines/percentages/amounts + saved clause bookmarks with personal review notes |
 
 ## 🧠 What makes it different
 
