@@ -108,7 +108,7 @@ export function ClausesView({
             onClick={() => setMode("browse")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
               mode === "browse"
-                ? "bg-[var(--primary)] text-white"
+                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -120,7 +120,7 @@ export function ClausesView({
             onClick={() => setMode("lab")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
               mode === "lab"
-                ? "bg-[var(--primary)] text-white"
+                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                 : "text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
@@ -403,7 +403,7 @@ export function ClausesView({
                 onClick={() => setLayout("cards")}
                 aria-label="Card layout"
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
-                  layout === "cards" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                  layout === "cards" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                 }`}
               >
                 <LayoutGrid className="h-4 w-4" />
@@ -413,7 +413,7 @@ export function ClausesView({
                 onClick={() => setLayout("table")}
                 aria-label="Table layout"
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-lg cursor-pointer ${
-                  layout === "table" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                  layout === "table" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                 }`}
               >
                 <Table2 className="h-4 w-4" />

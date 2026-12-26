@@ -546,7 +546,7 @@ export function RiskView({
                     type="button"
                     onClick={() => setExposureChart("bar")}
                     className={`rounded-md px-2 py-1 cursor-pointer ${
-                      exposureChart === "bar" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                      exposureChart === "bar" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                     }`}
                   >
                     Bar
@@ -555,7 +555,7 @@ export function RiskView({
                     type="button"
                     onClick={() => setExposureChart("radar")}
                     className={`rounded-md px-2 py-1 cursor-pointer ${
-                      exposureChart === "radar" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                      exposureChart === "radar" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                     }`}
                   >
                     Radar
@@ -664,7 +664,7 @@ export function RiskView({
                       onClick={() => setVerdictFilter(v)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         verdictFilter === v
-                          ? "bg-[var(--primary)] text-white"
+                          ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                           : "text-[var(--text-muted)] hover:text-[var(--text)]"
                       }`}
                     >

@@ -138,7 +138,7 @@ export function ClauseDrawer({
                 onClick={() => setTab(t)}
                 className={`rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                   tab === t
-                    ? "bg-[var(--primary)] text-white"
+                    ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                     : "text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
@@ -194,7 +194,7 @@ export function ClauseDrawer({
                 );
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white hover:brightness-110 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 cursor-pointer"
             >
               <MessageSquare className="h-3.5 w-3.5" />
               Ask AI

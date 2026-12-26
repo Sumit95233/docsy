@@ -117,7 +117,7 @@ export function PdfViewerView({
               onClick={() => setZoom(z.value)}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                 zoom === z.value
-                  ? "bg-[var(--primary)] text-white"
+                  ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >

@@ -44,7 +44,7 @@ export function KeyFactsStrip({
             type="button"
             onClick={() => setGroup("durations")}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 cursor-pointer ${
-              group === "durations" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+              group === "durations" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
             }`}
           >
             <CalendarClock className="h-3 w-3" />
@@ -54,7 +54,7 @@ export function KeyFactsStrip({
             type="button"
             onClick={() => setGroup("percentages")}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 cursor-pointer ${
-              group === "percentages" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+              group === "percentages" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
             }`}
           >
             <Percent className="h-3 w-3" />
@@ -64,7 +64,7 @@ export function KeyFactsStrip({
             type="button"
             onClick={() => setGroup("amounts")}
             className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 cursor-pointer ${
-              group === "amounts" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+              group === "amounts" ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
             }`}
           >
             <Coins className="h-3 w-3" />

@@ -63,7 +63,7 @@ function AnswerBody({
             type="button"
             onClick={() => onInspect({ clause: hit, highlightWords: words })}
             title={`Inspect clause ${hit.label} on page ${hit.page_start}`}
-            className="mx-0.5 inline-flex items-center gap-1 rounded-md border border-[var(--risk-med-border)] bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--primary)] transition hover:brightness-115 cursor-pointer"
+            className="mx-0.5 inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)] transition hover:border-[var(--text)] cursor-pointer"
           >
             {tok}
           </button>

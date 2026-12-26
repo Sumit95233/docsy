@@ -215,7 +215,7 @@ export function AccountModal({
                   <Link
                     href="/register"
                     onClick={onClose}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90"
                   >
                     Upgrade to free account
                   </Link>
@@ -244,7 +244,7 @@ export function AccountModal({
                           type="button"
                           onClick={() => setLang(l)}
                           className={`rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer ${
-                            lang === l ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                            lang === l ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                           }`}
                         >
                           {l}
@@ -255,7 +255,7 @@ export function AccountModal({
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                     Save changes
@@ -298,7 +298,7 @@ export function AccountModal({
               <button
                 type="submit"
                 disabled={pwSaving}
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] text-sm font-semibold text-[var(--cta-fg)] transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
                 {pwSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Update password

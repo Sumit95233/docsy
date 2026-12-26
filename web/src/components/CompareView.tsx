@@ -166,7 +166,7 @@ export function CompareView({
                 type="button"
                 onClick={() => setFilter(opt.id)}
                 className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
-                  filter === opt.id ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                  filter === opt.id ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "text-[var(--text-muted)]"
                 }`}
               >
                 {opt.label}
@@ -186,7 +186,7 @@ export function CompareView({
                         ? "border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] text-[var(--risk-low)]"
                         : row.status === "only_a"
                         ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
-                        : "border-[var(--risk-med-border)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                        : "border-[var(--border-strong)] bg-[var(--primary-soft)] text-[var(--text)]"
                     }`}
                   >
                     {row.status === "both" ? "In both" : row.status === "only_a" ? "Only Doc A" : "Only Doc B"}
