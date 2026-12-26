@@ -2,10 +2,7 @@
 
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
-  Ban,
-  CheckCircle2,
   Eye,
   EyeOff,
   HelpCircle,
@@ -21,12 +18,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { BrandLogo, BrandMark } from "./BrandLogo";
+import { DocScannerShowcase } from "./DocScannerShowcase";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
-
-type ShowcaseTab = "citation" | "risk" | "abstain";
-const SHOWCASE_ORDER: ShowcaseTab[] = ["citation", "risk", "abstain"];
-const STACK_BADGES = ["FastAPI", "Next.js 16", "PyMuPDF", "BM25 + RRF", "bge-small", "Gemini"];
 
 function evaluatePassword(pw: string) {
   const checks = {
@@ -44,162 +38,9 @@ function evaluatePassword(pw: string) {
       : score === 2
       ? "#f59e0b"
       : score === 3
-      ? "#6366f1"
+      ? "#3b82f6"
       : "#10b981";
   return { checks, score, label, color };
-}
-
-function ShowcasePreview() {
-  const [tab, setTab] = useState<ShowcaseTab>("citation");
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const timer = setInterval(() => {
-      setTab((cur) => {
-        const nextIdx = (SHOWCASE_ORDER.indexOf(cur) + 1) % SHOWCASE_ORDER.length;
-        return SHOWCASE_ORDER[nextIdx];
-      });
-    }, 4800);
-    return () => clearInterval(timer);
-  }, [paused]);
-
-  return (
-    <div
-      className="space-y-2.5"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface)]/85 p-1 backdrop-blur-md">
-        {(
-          [
-            { id: "citation", label: "Citation proof" },
-            { id: "risk", label: "Risk gauge" },
-            { id: "abstain", label: "Zero guessing" },
-          ] as { id: ShowcaseTab; label: string }[]
-        ).map((t) => {
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`relative overflow-hidden rounded-lg px-3 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
-                active
-                  ? "bg-[var(--primary-soft)] text-[var(--primary)] ring-1 ring-indigo-400/35"
-                  : "text-[var(--text-subtle)] hover:text-[var(--text)]"
-              }`}
-            >
-              {t.label}
-              {active && !paused && (
-                <span
-                  key={tab}
-                  className="tab-progress absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-400 to-teal-300"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="glass-card glow-border auth-beam min-h-[144px] p-4 sm:p-5">
-        {tab === "citation" && (
-          <div key="cit" className="animate-fade-up">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="rounded-md bg-gradient-to-r from-indigo-500 to-violet-500 px-2 py-0.5 font-mono text-[11px] font-semibold text-white">
-                  § 9.A.2
-                </span>
-                <span className="text-xs font-medium text-[var(--text-muted)]">
-                  Health Insurance Policy · p.5
-                </span>
-              </div>
-              <span className="rounded-full border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--risk-med)]">
-                24-mo wait
-              </span>
-            </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text)]">
-              Joint replacement carries a{" "}
-              <mark className="docsy-hl">24-month waiting period</mark>{" "}
-              unless arising directly from an accidental injury.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[11px]">
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] px-2.5 py-0.5 font-semibold text-[var(--risk-low)]">
-                <CheckCircle2 className="h-3 w-3" />
-                Verified citation
-              </span>
-              <span className="font-mono text-[var(--text-subtle)]">Cosine 0.66 · Hybrid RRF #1</span>
-            </div>
-          </div>
-        )}
-
-        {tab === "risk" && (
-          <div key="rsk" className="animate-fade-up flex items-center gap-5">
-            <div className="relative h-24 w-24 shrink-0">
-              <svg viewBox="0 0 100 100" className="h-full w-full -rotate-[225deg]">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="none"
-                  stroke="var(--border-strong)"
-                  strokeWidth="9"
-                  strokeLinecap="round"
-                  strokeDasharray="188.5 251.3"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="none"
-                  stroke="#f59e0b"
-                  strokeWidth="9"
-                  strokeLinecap="round"
-                  strokeDasharray="117 251.3"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-display text-2xl font-extrabold text-amber-400">62</span>
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                  / 100
-                </span>
-              </div>
-            </div>
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="text-xs font-bold text-[var(--text)]">Top red flags detected</div>
-              <div className="flex items-center gap-2 rounded-lg border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-2.5 py-1.5 text-[11px] text-[var(--text)]">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--risk-high)]" />
-                <span className="truncate">Room rent capped at 1% SI · [2.1]</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-lg border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] px-2.5 py-1.5 text-[11px] text-[var(--text)]">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--risk-med)]" />
-                <span className="truncate">48-month PED waiting period · [9.A.1]</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === "abstain" && (
-          <div key="abs" className="animate-fade-up space-y-2.5">
-            <div className="inline-flex rounded-xl bg-indigo-500/18 px-3 py-1.5 text-xs font-medium text-[var(--text)]">
-              &ldquo;Is cricket injury covered under this policy?&rdquo;
-            </div>
-            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] p-3">
-              <Ban className="mt-0.5 h-4 w-4 shrink-0 text-[var(--risk-med)]" />
-              <div className="text-xs leading-relaxed">
-                <div className="font-semibold text-[var(--risk-med)]">
-                  Abstained — no supporting evidence
-                </div>
-                <div className="mt-0.5 text-[var(--text-muted)]">
-                  Refuses to guess when retrieved clauses lack proof (8 / 8 clean refusals).
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
 }
 
 export function AuthScreen({
@@ -318,299 +159,247 @@ export function AuthScreen({
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden lg:h-dvh lg:overflow-hidden"
+      className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden"
     >
-      {/* Interactive cursor spotlight */}
+      {/* Subtle cursor spotlight */}
       <div className="spotlight-layer" aria-hidden="true" />
 
-      {/* Unified ambient aurora orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -left-32 -top-32 h-[480px] w-[480px] rounded-full bg-indigo-500/22 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed -bottom-36 right-[-6%] h-[440px] w-[440px] rounded-full bg-violet-500/16 blur-[130px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed left-[40%] top-[34%] h-[320px] w-[320px] rounded-full bg-teal-400/10 blur-[130px]"
-      />
-
-      {/* Minimal industry-grade header */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-3.5 lg:px-12">
+      {/* Crisp minimal header */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
         <div className="flex items-center gap-3">
           <BrandLogo />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            v3.0 Live
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
+            Hybrid RAG · Live
           </span>
         </div>
         <ThemeToggle />
       </header>
 
-      {/* Single-viewport split showcase + focused login card */}
+      {/* Main split showcase + crisp conic-rimmed auth card */}
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-10">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.14fr_0.86fr] lg:gap-14">
-          {/* Left editorial product showcase */}
+        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+          {/* Left architectural editorial headline + animated 3D contract scanner */}
           <section className="hidden flex-col gap-5 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display hero-gradient-text text-4xl font-extrabold leading-[1.04] xl:text-[52px]">
-                Every clause verified.
+              <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[50px]">
+                Read every clause
                 <br />
-                Zero guesswork.
+                <span className="hl-underline">before you sign.</span>
               </h1>
               <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
-                Contract &amp; policy intelligence engineered with Hybrid RRF search, strict citation validation, and highlighted page-level PDF proof.
+                DocSy inspects insurance policies, rental leases, and loan agreements with Hybrid RRF search and page-level PDF proof.
               </p>
             </div>
 
-            <ShowcasePreview />
+            <DocScannerShowcase />
 
-            {/* Benchmark strip */}
-            <div className="flex items-center gap-6 border-t border-[var(--border)] pt-4">
-              {[
-                { value: "1.00", label: "hit@5 Hybrid" },
-                { value: "0.93", label: "MRR score" },
-                { value: "8 / 8", label: "Clean refusals" },
-                { value: "0 / 38", label: "False refusals" },
-              ].map((stat, idx) => (
-                <div
-                  key={stat.label}
-                  className={idx > 0 ? "border-l border-[var(--border)] pl-6" : ""}
-                >
-                  <div className="font-display text-xl font-extrabold text-[var(--text)]">
-                    {stat.value}
-                  </div>
-                  <div className="text-[11px] text-[var(--text-subtle)]">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-
-            {/* Subtle real engineering stack badges */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                Built with
-              </span>
-              {STACK_BADGES.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-md border border-[var(--border)] bg-[var(--surface)]/70 px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-[11px] text-[var(--text-subtle)]">
+              <span>1.00 hit@5 Hybrid</span>
+              <span aria-hidden="true">·</span>
+              <span>0.93 MRR</span>
+              <span aria-hidden="true">·</span>
+              <span>37 / 38 verified citations</span>
+              <span aria-hidden="true">·</span>
+              <span>EN · HI · Hinglish</span>
+            </p>
           </section>
 
-          {/* Right clean, focused Stripe/Linear-style login card (NO clunky tab switcher) */}
-          <section className="mx-auto w-full max-w-[408px] animate-fade-up">
-            <div
-              className="glass-card glow-border auth-beam p-7 sm:p-8"
-              style={{
-                boxShadow:
-                  "0 28px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10)",
-              }}
-            >
-              {/* Centered emblem with soft ambient halo */}
-              <div className="flex flex-col items-center text-center">
-                <div className="relative mb-3.5">
-                  <div
-                    aria-hidden="true"
-                    className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-indigo-500/35 via-violet-500/20 to-teal-400/25 blur-lg"
-                  />
-                  <div className="relative">
-                    <BrandMark size={48} />
+          {/* Right crisp Swiss-glass login panel with subtle rotating sapphire-emerald conic rim */}
+          <section className="mx-auto w-full max-w-[404px] animate-fade-up">
+            <div className="conic-card">
+              <div className="conic-card-inner p-6 sm:p-7">
+                <div className="flex flex-col items-center text-center">
+                  <div className="mb-3">
+                    <BrandMark size={44} />
                   </div>
+                  <h2 className="font-display text-[23px] font-extrabold tracking-tight text-[var(--text)]">
+                    {mode === "login" ? "Welcome to DocSy" : "Create your account"}
+                  </h2>
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
+                    {mode === "login"
+                      ? "Sign in to open your contract workspace."
+                      : "Save analyzed documents, risk scores, and citations."}
+                  </p>
                 </div>
 
-                <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">
-                  {mode === "login" ? "Sign in to DocSy" : "Create your account"}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {mode === "login"
-                    ? "Enter your email and password to continue."
-                    : "Get started with your personal DocSy workspace."}
-                </p>
-              </div>
+                {error && (
+                  <div
+                    key={shakeKey}
+                    role="alert"
+                    className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
+                  >
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
-              {error && (
-                <div
-                  key={shakeKey}
-                  role="alert"
-                  className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
-                >
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+                <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+                  {mode === "register" && (
+                    <div>
+                      <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
+                        Full name
+                      </label>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                        <input
+                          id="auth-name"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Sumit Raj"
+                          className="auth-input"
+                        />
+                      </div>
+                    </div>
+                  )}
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-                {mode === "register" && (
                   <div>
-                    <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
-                      Full name
+                    <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
+                      Email address
                     </label>
                     <div className="relative">
-                      <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
                       <input
-                        id="auth-name"
-                        type="text"
+                        id="auth-email"
+                        type="email"
                         required
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Sumit Raj"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@company.com"
                         className="auth-input"
                       />
                     </div>
                   </div>
-                )}
 
-                <div>
-                  <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
-                    Email address
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
-                    <input
-                      id="auth-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@company.com"
-                      className="auth-input"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label htmlFor="auth-password" className="text-xs font-medium text-[var(--text-muted)]">
-                      Password
-                    </label>
-                    {mode === "login" && (
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <label htmlFor="auth-password" className="text-xs font-medium text-[var(--text-muted)]">
+                        Password
+                      </label>
+                      {mode === "login" && (
+                        <button
+                          type="button"
+                          onClick={() => setShowForgot(true)}
+                          className="text-[11px] font-medium text-[var(--text-subtle)] transition hover:text-[var(--primary)] cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                      <input
+                        id="auth-password"
+                        type={showPw ? "text" : "password"}
+                        required
+                        autoComplete={mode === "login" ? "current-password" : "new-password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder={mode === "login" ? "Enter your password" : "Minimum 8 characters"}
+                        className="auth-input pr-11"
+                      />
                       <button
                         type="button"
-                        onClick={() => setShowForgot(true)}
-                        className="text-[11px] font-medium text-[var(--primary)] hover:underline cursor-pointer"
+                        onClick={() => setShowPw((v) => !v)}
+                        aria-label={showPw ? "Hide password" : "Show password"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
                       >
-                        Forgot password?
+                        {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
+                    </div>
+
+                    {mode === "register" && password.length > 0 && (
+                      <div className="mt-2 space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="text-[var(--text-subtle)]">Password strength</span>
+                          <span className="font-semibold" style={{ color: strength.color }}>
+                            {strength.label}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-4 gap-1">
+                          {[1, 2, 3, 4].map((idx) => (
+                            <div
+                              key={idx}
+                              className="h-1 rounded-full transition-all duration-300"
+                              style={{
+                                background:
+                                  idx <= strength.score ? strength.color : "var(--border-strong)",
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-x-2.5 text-[10px] text-[var(--text-subtle)]">
+                          <span className={strength.checks.length ? "text-[var(--emerald)]" : ""}>
+                            {strength.checks.length ? "✓" : "○"} 8+ chars
+                          </span>
+                          <span className={strength.checks.upper ? "text-[var(--emerald)]" : ""}>
+                            {strength.checks.upper ? "✓" : "○"} Uppercase
+                          </span>
+                          <span className={strength.checks.number ? "text-[var(--emerald)]" : ""}>
+                            {strength.checks.number ? "✓" : "○"} Number
+                          </span>
+                          <span className={strength.checks.symbol ? "text-[var(--emerald)]" : ""}>
+                            {strength.checks.symbol ? "✓" : "○"} Symbol
+                          </span>
+                        </div>
+                      </div>
                     )}
                   </div>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
-                    <input
-                      id="auth-password"
-                      type={showPw ? "text" : "password"}
-                      required
-                      autoComplete={mode === "login" ? "current-password" : "new-password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={mode === "login" ? "Enter your password" : "Minimum 8 characters"}
-                      className="auth-input pr-11"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPw((v) => !v)}
-                      aria-label={showPw ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-subtle)] hover:text-[var(--text)] cursor-pointer"
-                    >
-                      {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
 
-                  {mode === "register" && password.length > 0 && (
-                    <div className="mt-2 space-y-1">
-                      <div className="flex items-center justify-between text-[11px]">
-                        <span className="text-[var(--text-subtle)]">Password strength</span>
-                        <span className="font-semibold" style={{ color: strength.color }}>
-                          {strength.label}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1">
-                        {[1, 2, 3, 4].map((idx) => (
-                          <div
-                            key={idx}
-                            className="h-1 rounded-full transition-all duration-300"
-                            style={{
-                              background:
-                                idx <= strength.score ? strength.color : "var(--border-strong)",
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <div className="flex flex-wrap gap-x-2.5 text-[10px] text-[var(--text-subtle)]">
-                        <span className={strength.checks.length ? "text-[var(--risk-low)]" : ""}>
-                          {strength.checks.length ? "✓" : "○"} 8+ chars
-                        </span>
-                        <span className={strength.checks.upper ? "text-[var(--risk-low)]" : ""}>
-                          {strength.checks.upper ? "✓" : "○"} Uppercase
-                        </span>
-                        <span className={strength.checks.number ? "text-[var(--risk-low)]" : ""}>
-                          {strength.checks.number ? "✓" : "○"} Number
-                        </span>
-                        <span className={strength.checks.symbol ? "text-[var(--risk-low)]" : ""}>
-                          {strength.checks.symbol ? "✓" : "○"} Symbol
-                        </span>
-                      </div>
-                    </div>
+                  {mode === "login" && (
+                    <label className="flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-blue-600"
+                      />
+                      Keep me signed in on this device
+                    </label>
                   )}
+
+                  <button
+                    type="submit"
+                    disabled={loading || guestLoading}
+                    className="auth-cta-btn group flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                  >
+                    {loading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <>
+                        {mode === "login" ? "Sign in" : "Create account"}
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                  <div className="h-px flex-1 bg-[var(--border)]" />
+                  <span>or</span>
+                  <div className="h-px flex-1 bg-[var(--border)]" />
                 </div>
 
-                {mode === "login" && (
-                  <label className="flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(e) => setRemember(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-indigo-500"
-                    />
-                    Keep me signed in on this device
-                  </label>
-                )}
-
                 <button
-                  type="submit"
+                  type="button"
                   disabled={loading || guestLoading}
-                  className="auth-primary-btn flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white disabled:opacity-60 cursor-pointer"
+                  onClick={handleGuest}
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] disabled:opacity-60 cursor-pointer"
                 >
-                  {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                  {guestLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <>
-                      {mode === "login" ? "Sign in" : "Create account"}
-                      <ArrowRight className="h-4 w-4" />
-                    </>
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
                   )}
+                  Continue with Guest Demo (24h)
                 </button>
-              </form>
-
-              <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-                <div className="h-px flex-1 bg-[var(--border)]" />
-                <span>or</span>
-                <div className="h-px flex-1 bg-[var(--border)]" />
               </div>
-
-              <button
-                type="button"
-                disabled={loading || guestLoading}
-                onClick={handleGuest}
-                className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-hover)]/75 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] disabled:opacity-60 cursor-pointer"
-              >
-                {guestLoading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
-                )}
-                Continue with Guest Session (24h)
-              </button>
             </div>
 
-            {/* Subtle classic industry sign-up / sign-in footer below the card */}
             <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
               {mode === "login" ? (
                 <>
@@ -618,7 +407,7 @@ export function AuthScreen({
                   <button
                     type="button"
                     onClick={() => switchMode("register")}
-                    className="font-semibold text-[var(--text)] underline decoration-indigo-400/60 underline-offset-4 transition hover:text-[var(--primary)] cursor-pointer"
+                    className="font-semibold text-[var(--text)] underline decoration-[var(--emerald)] underline-offset-4 transition hover:text-[var(--emerald)] cursor-pointer"
                   >
                     Sign up
                   </button>
@@ -629,7 +418,7 @@ export function AuthScreen({
                   <button
                     type="button"
                     onClick={() => switchMode("login")}
-                    className="font-semibold text-[var(--text)] underline decoration-indigo-400/60 underline-offset-4 transition hover:text-[var(--primary)] cursor-pointer"
+                    className="font-semibold text-[var(--text)] underline decoration-[var(--emerald)] underline-offset-4 transition hover:text-[var(--emerald)] cursor-pointer"
                   >
                     Sign in
                   </button>
@@ -640,16 +429,15 @@ export function AuthScreen({
         </div>
       </main>
 
-      {/* Clean trust footer inside 100dvh */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/65 px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
+      {/* Clean minimal footer */}
+      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
         <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          Protected with salted scrypt &amp; HS256 JWT sessions
+          <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
+          Salted scrypt · HS256 JWT · Encrypted transit
         </span>
         <span>AI-assisted review, not legal advice · Public PDFs only</span>
       </footer>
 
-      {/* Forgot password helper modal */}
       {showForgot && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div
@@ -678,7 +466,7 @@ export function AuthScreen({
               </button>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">
-              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can register a new account anytime or launch a 24-hour Guest Session immediately.
+              DocSy currently stores accounts in a self-hosted SQLite database without outbound email reset yet. You can create a new account anytime or launch a 24-hour Guest Demo immediately.
             </p>
             <div className="mt-4 flex gap-2">
               <button
@@ -687,7 +475,7 @@ export function AuthScreen({
                   setShowForgot(false);
                   switchMode("register");
                 }}
-                className="flex-1 rounded-xl bg-[var(--primary)] py-2 text-xs font-semibold text-white cursor-pointer"
+                className="auth-cta-btn flex-1 rounded-xl py-2 text-xs font-semibold cursor-pointer"
               >
                 Sign up
               </button>
