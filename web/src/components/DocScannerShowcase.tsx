@@ -1,15 +1,21 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileText, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  Languages,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 const TICKER_STEPS = [
-  "Parsing hierarchical IDs · §2.1 → §9.A.2",
-  "Hybrid RRF fusion · BM25 + bge-small-en-v1.5",
-  "Flagged room rent cap · 1% SI [2.1]",
-  "Verified joint replacement wait · 24 mo [9.A.2]",
-  "Abstention check passed · 0 invented citations",
-];
+  { label: "Checking room rent & hidden caps…", badge: "§ 2.1", tone: "rose" },
+  { label: "Checking waiting periods & exclusions…", badge: "§ 9.A.2", tone: "amber" },
+  { label: "Matching every answer to its PDF page…", badge: "Page 5", tone: "emerald" },
+  { label: "Ready — ask questions in plain language", badge: "Verified", tone: "emerald" },
+] as const;
 
 export function DocScannerShowcase() {
   const [stepIdx, setStepIdx] = useState(0);
@@ -17,113 +23,140 @@ export function DocScannerShowcase() {
   useEffect(() => {
     const id = setInterval(() => {
       setStepIdx((i) => (i + 1) % TICKER_STEPS.length);
-    }, 2400);
+    }, 2600);
     return () => clearInterval(id);
   }, []);
 
-  return (
-    <div className="scanner-3d relative mx-auto w-full max-w-[490px] py-3">
-      {/* Stacked back page for depth */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-3 bottom-6 top-6 right-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)]/50"
-        style={{ transform: "rotate(-3.5deg)" }}
-      />
+  const current = TICKER_STEPS[stepIdx];
+  const badgeClasses =
+    current.tone === "rose"
+      ? "border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] text-[var(--risk-high)]"
+      : current.tone === "amber"
+      ? "border-[var(--risk-med-border)] bg-[var(--risk-med-bg)] text-[var(--risk-med)]"
+      : "border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] text-[var(--risk-low)]";
 
-      {/* Active 3D scanned contract page */}
-      <div className="scanner-sheet glass-card relative overflow-hidden p-5 sm:p-6">
-        {/* Continuous laser scan beam + glow trail */}
-        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-2xl">
+  return (
+    <div className="w-full max-w-[520px] space-y-3">
+      {/* Clean single-plane glass document preview — zero floating/overlapping badges */}
+      <div className="glass-card relative overflow-hidden p-4 sm:p-5">
+        {/* Subtle laser scan beam sweeping gently behind/across card */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[18px] opacity-65">
           <div className="scan-beam">
             <div className="scan-glow-trail" />
           </div>
         </div>
 
-        {/* Document chrome header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-[var(--primary)]">
-              <FileText className="h-3.5 w-3.5" />
+        {/* Document header bar */}
+        <div className="relative z-10 flex items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <FileText className="h-4 w-4" />
             </div>
-            <div>
-              <div className="text-xs font-semibold text-[var(--text)]">
+            <div className="min-w-0">
+              <div className="truncate text-[13px] font-semibold text-[var(--text)]">
                 health_insurance_policy.pdf
               </div>
-              <div className="font-mono text-[10px] text-[var(--text-subtle)]">
-                Page 5 of 19 · 83 clauses indexed
+              <div className="text-[11px] text-[var(--text-subtle)]">
+                Sample policy · Page 5 of 19
               </div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--risk-low)]">
+
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--risk-low-border)] bg-[var(--risk-low-bg)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--risk-low)]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
-            SCANNING
+            Live Scan
           </span>
         </div>
 
-        {/* Real typographic policy clauses with animated pulse highlights */}
-        <div className="mt-4 space-y-3 font-sans text-[12px] leading-relaxed text-[var(--text-muted)]">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--primary)]">
-                § 2.1
+        {/* Two crisp, human-readable clause cards with generous spacing */}
+        <div className="relative z-10 mt-3.5 space-y-2.5">
+          <div className="clause-pulse-rose rounded-xl border border-l-[3px] border-l-[var(--risk-high)] px-3.5 py-2.5">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11.5px] font-semibold text-[var(--text)]">
+                <span className="rounded bg-[var(--risk-high-bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--risk-high)]">
+                  § 2.1
+                </span>
+                Room Rent Limit
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-[var(--risk-high)]">
+                <AlertTriangle className="h-3 w-3" />
+                High risk
               </span>
-              <span className="font-semibold text-[var(--text)]">Room Rent &amp; ICU Limit</span>
             </div>
-            <div className="clause-pulse-rose rounded-lg border px-3 py-2 text-[11.5px] text-[var(--text)]">
-              Room rent payable is capped at{" "}
-              <strong className="font-mono text-[var(--risk-high)]">1% of Sum Insured</strong>{" "}
-              per day with proportionate deduction.
-            </div>
+            <p className="text-[12px] leading-snug text-[var(--text-muted)]">
+              Room rent capped at{" "}
+              <strong className="font-semibold text-[var(--text)]">1% of Sum Insured</strong> per
+              day — extra hospital bills may fall on you.
+            </p>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="rounded bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--primary)]">
-                § 9.A.2
+          <div className="clause-pulse-amber rounded-xl border border-l-[3px] border-l-[var(--amber)] px-3.5 py-2.5">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11.5px] font-semibold text-[var(--text)]">
+                <span className="rounded bg-[var(--risk-med-bg)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--risk-med)]">
+                  § 9.A.2
+                </span>
+                Waiting Period
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-[var(--risk-med)]">
+                <Sparkles className="h-3 w-3" />
+                Watch out
               </span>
-              <span className="font-semibold text-[var(--text)]">Specific Waiting Period</span>
             </div>
-            <div className="clause-pulse-amber rounded-lg border px-3 py-2 text-[11.5px] text-[var(--text)]">
-              Joint replacement carries a{" "}
-              <mark className="docsy-hl">24-month waiting period</mark>{" "}
-              unless arising directly from an accident.
-            </div>
-          </div>
-
-          {/* Faint secondary lines */}
-          <div className="space-y-1.5 pt-1 opacity-55">
-            <div className="h-2 w-11/12 rounded-full bg-[var(--border-strong)]" />
-            <div className="h-2 w-3/4 rounded-full bg-[var(--border)]" />
+            <p className="text-[12px] leading-snug text-[var(--text-muted)]">
+              Joint replacement has a{" "}
+              <mark className="docsy-hl">24-month wait</mark> unless caused directly by an accident.
+            </p>
           </div>
         </div>
 
-        {/* Live telemetry ticker at bottom of sheet */}
-        <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-3 py-2 font-mono text-[10.5px]">
-          <div className="flex min-w-0 items-center gap-2 text-[var(--text-muted)]">
+        {/* Dedicated status ticker footer — strictly in normal flow */}
+        <div className="relative z-10 mt-3.5 flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/90 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2 text-[11.5px] text-[var(--text-muted)]">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" />
             <span key={stepIdx} className="truncate animate-fade-up">
-              {TICKER_STEPS[stepIdx]}
+              {current.label}
             </span>
           </div>
-          <span className="shrink-0 text-[var(--emerald)]">RRF #1</span>
+          <span
+            className={`shrink-0 rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${badgeClasses}`}
+          >
+            {current.badge}
+          </span>
         </div>
       </div>
 
-      {/* Floating verified badge — bottom left */}
-      <div className="animate-float glass-card absolute -bottom-2 -left-4 z-20 flex items-center gap-2 border-[var(--risk-low-border)] px-3 py-2">
-        <ShieldCheck className="h-4 w-4 text-[var(--emerald)]" />
-        <div className="leading-tight">
-          <div className="text-[11px] font-bold text-[var(--text)]">8 / 8 Refusals</div>
-          <div className="font-mono text-[9.5px] text-[var(--emerald)]">Zero guessing</div>
+      {/* Clean 3-column summary row BELOW the card — zero overlap guaranteed */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="glass-card px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
+            <AlertTriangle className="h-3 w-3 shrink-0 text-[var(--risk-high)]" />
+            <span>Risk Score</span>
+          </div>
+          <div className="mt-1 flex items-baseline gap-1">
+            <span className="font-display text-[15px] font-extrabold text-[var(--text)]">62</span>
+            <span className="text-[10.5px] text-[var(--text-subtle)]">/ 100 · 2 flags</span>
+          </div>
         </div>
-      </div>
 
-      {/* Floating red-flag badge — top right */}
-      <div className="animate-float-alt glass-card absolute -right-3 -top-2 z-20 flex items-center gap-2 border-[var(--risk-high-border)] px-3 py-2">
-        <AlertTriangle className="h-4 w-4 text-[var(--risk-high)]" />
-        <div className="leading-tight">
-          <div className="text-[11px] font-bold text-[var(--text)]">Risk 62 / 100</div>
-          <div className="font-mono text-[9.5px] text-[var(--risk-high)]">2 traps flagged</div>
+        <div className="glass-card px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
+            <ShieldCheck className="h-3 w-3 shrink-0 text-[var(--emerald)]" />
+            <span>Proof First</span>
+          </div>
+          <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--text)]">
+            No guessing
+          </div>
+        </div>
+
+        <div className="glass-card px-3 py-2.5">
+          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-subtle)]">
+            <Languages className="h-3 w-3 shrink-0 text-[var(--primary)]" />
+            <span>Ask In</span>
+          </div>
+          <div className="mt-1 truncate text-[12.5px] font-bold text-[var(--text)]">
+            EN · HI · Hinglish
+          </div>
         </div>
       </div>
     </div>
