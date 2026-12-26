@@ -6,18 +6,22 @@ import {
   FileText,
   Flag,
   GitCompareArrows,
+  Globe,
+  Home,
   Keyboard,
   LogIn,
   MessageSquare,
+  Moon,
   Radar,
   Search,
   Sparkles,
+  Upload,
   User,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ClauseItem, DrawerTarget, ViewId } from "@/lib/types";
+import type { ClauseItem, DrawerTarget, Language, ViewId } from "@/lib/types";
 
 interface CmdAction {
   id: string;
@@ -34,9 +38,13 @@ export function CommandPalette({
   isSignedIn,
   clauses,
   onClose,
+  onSelectHome,
   onSelectView,
+  onUploadPdf,
   onLoadSample,
   onRunRisk,
+  onSetLanguage,
+  onToggleTheme,
   onInspectClause,
   onOpenAccount,
   onOpenShortcuts,
@@ -46,9 +54,13 @@ export function CommandPalette({
   isSignedIn: boolean;
   clauses: ClauseItem[];
   onClose: () => void;
+  onSelectHome: () => void;
   onSelectView: (v: ViewId) => void;
+  onUploadPdf: () => void;
   onLoadSample: () => void;
   onRunRisk: () => void;
+  onSetLanguage: (lang: Language) => void;
+  onToggleTheme: () => void;
   onInspectClause: (target: DrawerTarget) => void;
   onOpenAccount: () => void;
   onOpenShortcuts: () => void;
@@ -67,27 +79,54 @@ export function CommandPalette({
   }, [open]);
 
   const actions = useMemo<CmdAction[]>(() => {
-    const list: CmdAction[] = [];
+    const list: CmdAction[] = [
+      { id: "v-home", label: "Go to Home", group: "Navigate", icon: Home, shortcut: "0", run: onSelectHome },
+      { id: "v-risk", label: "Go to Risk Report", group: "Navigate", icon: Flag, shortcut: "1", run: () => onSelectView("risk") },
+      { id: "v-ask", label: "Go to Ask DocSy", group: "Navigate", icon: MessageSquare, shortcut: "2", run: () => onSelectView("ask") },
+      { id: "v-clauses", label: "Go to Clauses Explorer", group: "Navigate", icon: FileText, shortcut: "3", run: () => onSelectView("clauses") },
+      { id: "v-pdf", label: "Go to PDF Viewer", group: "Navigate", icon: BookOpen, shortcut: "4", run: () => onSelectView("pdf") },
+      { id: "v-compare", label: "Compare Two PDFs", group: "Navigate", icon: GitCompareArrows, shortcut: "5", run: () => onSelectView("compare") },
+      { id: "v-saved", label: "Open Saved Bookmarks & Notes", group: "Navigate", icon: Bookmark, shortcut: "6", run: () => onSelectView("saved") },
+      { id: "a-upload", label: "Upload a PDF document", group: "Actions", icon: Upload, shortcut: "U", run: onUploadPdf },
+      { id: "a-sample", label: "Load sample health insurance policy", group: "Actions", icon: Sparkles, run: onLoadSample },
+    ];
     if (hasDoc) {
-      list.push(
-        { id: "v-risk", label: "Go to Risk Report", group: "Navigate", icon: Flag, shortcut: "1", run: () => onSelectView("risk") },
-        { id: "v-ask", label: "Go to Ask DocSy", group: "Navigate", icon: MessageSquare, shortcut: "2", run: () => onSelectView("ask") },
-        { id: "v-clauses", label: "Go to Clauses Explorer", group: "Navigate", icon: FileText, shortcut: "3", run: () => onSelectView("clauses") },
-        { id: "v-pdf", label: "Go to PDF Viewer", group: "Navigate", icon: BookOpen, shortcut: "4", run: () => onSelectView("pdf") },
-        { id: "v-compare", label: "Compare Two PDFs", group: "Navigate", icon: GitCompareArrows, shortcut: "5", run: () => onSelectView("compare") },
-        { id: "v-saved", label: "Open Saved Bookmarks & Notes", group: "Navigate", icon: Bookmark, shortcut: "6", run: () => onSelectView("saved") },
-        { id: "a-scan", label: "Run AI Risk Scan", group: "Actions", icon: Radar, run: () => { onSelectView("risk"); onRunRisk(); } }
-      );
+      list.push({
+        id: "a-scan",
+        label: "Run AI Risk Scan",
+        group: "Actions",
+        icon: Radar,
+        run: () => {
+          onSelectView("risk");
+          onRunRisk();
+        },
+      });
     }
     list.push(
-      { id: "a-sample", label: "Load sample health insurance policy", group: "Actions", icon: Sparkles, run: onLoadSample },
-      { id: "a-keys", label: "View keyboard shortcuts", group: "Actions", icon: Keyboard, shortcut: "?", run: onOpenShortcuts },
+      { id: "l-en", label: "Answer language: English", group: "Preferences", icon: Globe, run: () => onSetLanguage("English") },
+      { id: "l-hi", label: "Answer language: Hindi", group: "Preferences", icon: Globe, run: () => onSetLanguage("Hindi") },
+      { id: "l-hg", label: "Answer language: Hinglish", group: "Preferences", icon: Globe, run: () => onSetLanguage("Hinglish") },
+      { id: "a-theme", label: "Toggle light / dark theme", group: "Preferences", icon: Moon, run: onToggleTheme },
+      { id: "a-keys", label: "View keyboard shortcuts", group: "Preferences", icon: Keyboard, shortcut: "?", run: onOpenShortcuts },
       isSignedIn
         ? { id: "a-acct", label: "Open account & settings", group: "Account", icon: User, run: onOpenAccount }
         : { id: "a-login", label: "Sign in or create account", group: "Account", icon: LogIn, run: () => router.push("/login") }
     );
     return list;
-  }, [hasDoc, isSignedIn, onLoadSample, onOpenAccount, onOpenShortcuts, onRunRisk, onSelectView, router]);
+  }, [
+    hasDoc,
+    isSignedIn,
+    onLoadSample,
+    onOpenAccount,
+    onOpenShortcuts,
+    onRunRisk,
+    onSelectHome,
+    onSelectView,
+    onSetLanguage,
+    onToggleTheme,
+    onUploadPdf,
+    router,
+  ]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
