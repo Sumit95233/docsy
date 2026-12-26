@@ -12,10 +12,9 @@ import {
   MessageSquare,
   Scale,
   SlidersHorizontal,
-  Sparkles,
   Upload,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   askQuestion,
   clearHistoryChats,
@@ -66,6 +65,7 @@ import { CompareView } from "./CompareView";
 import { PdfViewerView } from "./PdfViewerView";
 import { RiskView } from "./RiskView";
 import { SavedNotesView } from "./SavedNotesView";
+import { TabEmptyStarter } from "./TabEmptyStarter";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
@@ -133,6 +133,8 @@ export function DocsyApp() {
   const [chatsByDoc, setChatsByDoc] = useState<Record<string, ChatMessage[]>>({});
 
   const [activeTab, setActiveTab] = useState<"home" | ViewId>("home");
+  const [clausesMode, setClausesMode] = useState<"browse" | "lab">("browse");
+  const pendingAskRef = useRef<string | null>(null);
   const view: ViewId = activeTab === "home" ? "risk" : activeTab;
   const setView = useCallback((v: ViewId) => setActiveTab(v), []);
   const [language, setLanguage] = useState<Language>("English");
@@ -159,61 +161,120 @@ export function DocsyApp() {
     }
   }, []);
 
-  const persistBookmarks = useCallback((next: BookmarkItem[]) => {
-    setBookmarks(next);
-    try {
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage failure
-    }
-  }, []);
+  const bookmarksRef = useRef<BookmarkItem[]>([]);
+  useEffect(() => {
+    bookmarksRef.current = bookmarks;
+  }, [bookmarks]);
+
+  const persistBookmarks = useCallback(
+    (updater: BookmarkItem[] | ((prev: BookmarkItem[]) => BookmarkItem[])) => {
+      const next = typeof updater === "function" ? updater(bookmarksRef.current) : updater;
+      bookmarksRef.current = next;
+      setBookmarks(next);
+      try {
+        localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage failure
+      }
+    },
+    []
+  );
 
   const toggleBookmark = useCallback(
     (docId: string, filename: string, clause: ClauseItem) => {
-      const exists = bookmarks.some(
+      const exists = bookmarksRef.current.some(
         (b) => b.doc_id === docId && b.clause.chunk_id === clause.chunk_id
       );
       if (exists) {
-        persistBookmarks(
-          bookmarks.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === clause.chunk_id))
+        persistBookmarks((prev) =>
+          prev.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === clause.chunk_id))
         );
         toast.push("Bookmark removed", "info");
       } else {
-        persistBookmarks([
+        persistBookmarks((prev) => [
           { doc_id: docId, filename, clause, note: "", created_at: new Date().toISOString() },
-          ...bookmarks,
+          ...prev,
         ]);
-        toast.push("Clause saved to checklist", "success", `[${clause.label}] added to Saved tab.`);
+        toast.push("Saved to checklist", "success", `[${clause.label}] added to Saved tab.`);
       }
     },
-    [bookmarks, persistBookmarks, toast]
+    [persistBookmarks, toast]
+  );
+
+  const addCustomBookmark = useCallback(
+    (title: string, label = "Reminder", silent = false) => {
+      const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const fakeClause: ClauseItem = {
+        chunk_id: id,
+        clause_id: null,
+        label,
+        heading: title,
+        text: "",
+        page_start: 1,
+        page_end: 1,
+        words: 0,
+        section: "custom",
+      };
+      persistBookmarks((prev) => [
+        {
+          doc_id: "custom",
+          filename: label,
+          clause: fakeClause,
+          note: "",
+          created_at: new Date().toISOString(),
+          done: false,
+          isCustom: true,
+        },
+        ...prev,
+      ]);
+      if (!silent) toast.push("Added to checklist", "success");
+    },
+    [persistBookmarks, toast]
+  );
+
+  const toggleBookmarkDone = useCallback(
+    (docId: string, chunkId: string) => {
+      persistBookmarks((prev) =>
+        prev.map((b) =>
+          b.doc_id === docId && b.clause.chunk_id === chunkId ? { ...b, done: !b.done } : b
+        )
+      );
+    },
+    [persistBookmarks]
   );
 
   const updateBookmarkNote = useCallback(
     (docId: string, chunkId: string, note: string) => {
-      persistBookmarks(
-        bookmarks.map((b) =>
+      persistBookmarks((prev) =>
+        prev.map((b) =>
           b.doc_id === docId && b.clause.chunk_id === chunkId ? { ...b, note } : b
         )
       );
     },
-    [bookmarks, persistBookmarks]
+    [persistBookmarks]
   );
 
   const removeBookmark = useCallback(
     (docId: string, chunkId: string) => {
-      persistBookmarks(
-        bookmarks.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === chunkId))
+      persistBookmarks((prev) =>
+        prev.filter((b) => !(b.doc_id === docId && b.clause.chunk_id === chunkId))
       );
-      toast.push("Bookmark removed", "info");
+      toast.push("Item removed", "info");
     },
-    [bookmarks, persistBookmarks, toast]
+    [persistBookmarks, toast]
   );
 
   const clearAllBookmarks = useCallback(() => {
     persistBookmarks([]);
     toast.push("All saved items cleared", "info");
   }, [persistBookmarks, toast]);
+
+  const activeBookmarkedIds = useMemo(() => {
+    if (!doc) return new Set<string>();
+    return new Set(
+      bookmarks.filter((b) => b.doc_id === doc.doc_id).map((b) => b.clause.chunk_id)
+    );
+  }, [bookmarks, doc]);
 
   // Sync preferred language when user loads
   useEffect(() => {
@@ -472,6 +533,15 @@ export function DocsyApp() {
     toast.push("Chat cleared", "info");
   }, [doc, token, isMember, toast]);
 
+  // Auto-submit starter question when user clicks one inside Ask empty state
+  useEffect(() => {
+    if (doc && activeTab === "ask" && pendingAskRef.current && !chatLoading) {
+      const q = pendingAskRef.current;
+      pendingAskRef.current = null;
+      handleSendQuestion(q);
+    }
+  }, [doc, activeTab, chatLoading, handleSendQuestion]);
+
   const handleAskFromAnywhere = useCallback(
     (q: string) => {
       setView("ask");
@@ -528,8 +598,6 @@ export function DocsyApp() {
       .slice(0, 2)
       .map((p) => p[0]?.toUpperCase() || "")
       .join("") || "U";
-
-  const activeTabMeta = NAV_TABS.find((t) => t.id === activeTab) || NAV_TABS[0];
 
   const renderTabBar = (mobile = false) => (
     <nav
@@ -900,6 +968,8 @@ export function DocsyApp() {
           <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
             <SavedNotesView
               bookmarks={bookmarks}
+              onAddCustom={addCustomBookmark}
+              onToggleDone={toggleBookmarkDone}
               onUpdateNote={updateBookmarkNote}
               onRemove={removeBookmark}
               onClearAll={clearAllBookmarks}
@@ -911,48 +981,25 @@ export function DocsyApp() {
             />
           </div>
         ) : !doc ? (
-          /* Friendly tailored feature starter when tapping Risk/Ask/Compare/Clauses/PDF before loading a PDF */
-          <div className="mx-auto flex min-h-[calc(100dvh-110px)] max-w-3xl items-center px-4 py-10 sm:px-6 animate-fade-up">
-            <div className="glass-card card-glaze w-full p-8 text-center sm:p-10">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-hover)] text-[var(--text)]">
-                {(() => {
-                  const TabIcon = activeTabMeta.icon;
-                  return <TabIcon className="h-5 w-5" />;
-                })()}
-              </div>
-              <h1 className="font-display mt-4 text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
-                {activeTabMeta.label} needs a document
-              </h1>
-              <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
-                {activeTabMeta.desc}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  disabled={docLoading}
-                  onClick={() => fileRef.current?.click()}
-                  className="auth-cta-btn inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  <Upload className="h-4 w-4" />
-                  Upload PDF
-                </button>
-                {health?.sample_available !== false && (
-                  <button
-                    type="button"
-                    disabled={docLoading}
-                    onClick={() => handleSample("")}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] cursor-pointer disabled:opacity-60"
-                  >
-                    <Sparkles className="h-4 w-4 text-[var(--emerald)]" />
-                    Try sample health policy
-                  </button>
-                )}
-              </div>
-              {docError && (
-                <p className="mt-4 text-xs font-medium text-[var(--risk-high)]">{docError}</p>
-              )}
-            </div>
-          </div>
+          <TabEmptyStarter
+            tab={activeTab === "saved" ? "risk" : activeTab}
+            sampleAvailable={health?.sample_available !== false}
+            loading={docLoading}
+            error={docError}
+            savedDocs={isMember ? savedDocs : []}
+            onUploadFile={(f) => handleUpload(f, "")}
+            onLoadSample={() => handleSample("")}
+            onLoadSampleAndAsk={(q) => {
+              pendingAskRef.current = q;
+              setActiveTab("ask");
+              handleSample("");
+            }}
+            onDeleteSaved={handleDeleteSaved}
+            onOpenSaved={(sd) => {
+              if (sd.is_sample) handleSample("");
+              else toast.push("Re-upload PDF to view pages", "info", sd.filename);
+            }}
+          />
         ) : (
           <div className="mx-auto max-w-6xl space-y-5 px-4 pb-12 pt-5 sm:px-6">
             {/* Active document header strip */}
@@ -1070,6 +1117,8 @@ export function DocsyApp() {
                 loading={riskLoading}
                 error={riskError}
                 geminiConfigured={geminiConfigured}
+                bookmarkedIds={activeBookmarkedIds}
+                onToggleBookmark={(cl) => toggleBookmark(doc.doc_id, doc.filename, cl)}
                 onRunScan={handleRunRisk}
                 onInspect={setDrawer}
                 onAsk={handleAskFromAnywhere}
@@ -1085,6 +1134,11 @@ export function DocsyApp() {
                 messages={activeChat}
                 loading={chatLoading}
                 geminiConfigured={geminiConfigured}
+                onLanguageChange={setLanguage}
+                onJumpToSearch={() => {
+                  setClausesMode("lab");
+                  setActiveTab("clauses");
+                }}
                 onSend={handleSendQuestion}
                 onClear={handleClearChat}
                 onFeedback={handleFeedback}
@@ -1098,6 +1152,9 @@ export function DocsyApp() {
                 clauses={clauses}
                 sections={doc.sections}
                 pageDensity={pageDensity}
+                initialMode={clausesMode}
+                bookmarkedIds={activeBookmarkedIds}
+                onToggleBookmark={(cl) => toggleBookmark(doc.doc_id, doc.filename, cl)}
                 onInspect={setDrawer}
               />
             )}
@@ -1109,6 +1166,8 @@ export function DocsyApp() {
                 skippedPages={doc.skipped_pages}
                 clauses={clauses}
                 risk={activeRisk}
+                bookmarkedIds={activeBookmarkedIds}
+                onToggleBookmark={(cl) => toggleBookmark(doc.doc_id, doc.filename, cl)}
                 onInspect={setDrawer}
                 onAsk={handleAskFromAnywhere}
               />
@@ -1119,6 +1178,8 @@ export function DocsyApp() {
             {view === "saved" && (
               <SavedNotesView
                 bookmarks={bookmarks}
+                onAddCustom={addCustomBookmark}
+                onToggleDone={toggleBookmarkDone}
                 onUpdateNote={updateBookmarkNote}
                 onRemove={removeBookmark}
                 onClearAll={clearAllBookmarks}
