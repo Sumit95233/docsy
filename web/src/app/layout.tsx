@@ -32,18 +32,6 @@ export const metadata: Metadata = {
     "Citation-grounded Hybrid RAG for insurance policies, rental leases, and loan agreements. Spot hidden red flags, ask in plain language, and verify every answer on the highlighted PDF page.",
 };
 
-const themeScript = `
-(function() {
-  try {
-    var saved = localStorage.getItem('docsy-theme-v2');
-    var theme = saved === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-  } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'light');
-  }
-})();
-`;
-
 const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "https://docsy-api-production.up.railway.app")
   .replace(/\/+$/, "");
 
@@ -55,14 +43,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
-      suppressHydrationWarning
+      data-theme="dark"
       className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}
     >
       <head>
         <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={apiOrigin} />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="antialiased selection:bg-emerald-500/25 selection:text-[var(--text)]">
         <Providers>{children}</Providers>

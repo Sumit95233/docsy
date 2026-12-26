@@ -60,7 +60,6 @@ import { BrandLogo } from "./BrandLogo";
 import { CourtroomBackdrop } from "./CourtroomBackdrop";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { TabEmptyStarter } from "./TabEmptyStarter";
-import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
 
@@ -998,8 +997,6 @@ export function DocsyApp() {
                 )}
               </div>
             )}
-
-            <ThemeToggle />
 
             {user && (
               <button

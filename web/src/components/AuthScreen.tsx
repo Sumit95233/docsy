@@ -21,7 +21,6 @@ import { useAuth } from "./AuthContext";
 import { BrandLogo, BrandMark } from "./BrandLogo";
 import { CourtroomBackdrop } from "./CourtroomBackdrop";
 import { DocScannerShowcase } from "./DocScannerShowcase";
-import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 
 function evaluatePassword(pw: string) {
@@ -156,7 +155,6 @@ export function AuthScreen({
         <div className="transition-transform duration-200 hover:scale-[1.02]">
           <BrandLogo compact={false} />
         </div>
-        <ThemeToggle />
       </header>
 
       {/* Editorial split layout — staggered entrance, calm precision */}
