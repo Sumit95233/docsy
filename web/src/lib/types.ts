@@ -237,4 +237,6 @@ export interface BookmarkItem {
   clause: ClauseItem;
   note: string;
   created_at: string;
+  done?: boolean;
+  isCustom?: boolean;
 }
