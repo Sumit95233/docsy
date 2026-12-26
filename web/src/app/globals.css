@@ -397,6 +397,63 @@ body {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+@keyframes tabProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes caretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes docTextShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.tab-progress-bar {
+  transform-origin: left center;
+  animation: tabProgress 6s linear forwards;
+}
+
+.stage-in {
+  animation: stageIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  vertical-align: -0.14em;
+  margin-left: 2px;
+  border-radius: 1px;
+  background: var(--emerald);
+  animation: caretBlink 0.9s steps(1) infinite;
+}
+
+.headline-shimmer {
+  background: linear-gradient(90deg, #60a5fa 0%, #34d399 42%, #e2e8f0 56%, #60a5fa 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: docTextShimmer 6.5s linear infinite;
+}
+
+[data-theme="light"] .headline-shimmer {
+  background: linear-gradient(90deg, #1d4ed8 0%, #059669 44%, #0f172a 58%, #1d4ed8 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .animate-float { animation: floatSlow 6s ease-in-out infinite; }
 .animate-float-alt { animation: floatAlt 5.2s ease-in-out infinite; }
 .animate-fade-up { animation: fadeInUp 0.4s ease-out both; }
