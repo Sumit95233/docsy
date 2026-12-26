@@ -8,11 +8,9 @@ import {
   Flag,
   GitCompareArrows,
   Home,
-  Keyboard,
   Lock,
   MessageSquare,
   Scale,
-  Search,
   SlidersHorizontal,
   Sparkles,
   Upload,
@@ -64,12 +62,10 @@ import { BrandLogo } from "./BrandLogo";
 import { CourtroomBackdrop } from "./CourtroomBackdrop";
 import { ClauseDrawer } from "./ClauseDrawer";
 import { ClausesView } from "./ClausesView";
-import { CommandPalette } from "./CommandPalette";
 import { CompareView } from "./CompareView";
 import { PdfViewerView } from "./PdfViewerView";
 import { RiskView } from "./RiskView";
 import { SavedNotesView } from "./SavedNotesView";
-import { ShortcutsModal } from "./ShortcutsModal";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./Toast";
 import { WelcomeHero } from "./WelcomeHero";
@@ -77,42 +73,42 @@ import { WelcomeHero } from "./WelcomeHero";
 const BOOKMARKS_KEY = "docsy-bookmarks-v1";
 
 const NAV_TABS: { id: "home" | ViewId; label: string; icon: typeof Home; desc: string }[] = [
-  { id: "home", label: "Home", icon: Home, desc: "Upload a PDF or open a recent document." },
+  { id: "home", label: "Home", icon: Home, desc: "Pick a PDF file or try the sample policy." },
   {
     id: "risk",
-    label: "Risk",
+    label: "Risks",
     icon: Flag,
-    desc: "Scan 10 consumer contract traps — waiting periods, caps, penalties, and exclusions — with an executive 0–100 score.",
+    desc: "Upload any contract or policy to spot extra charges, waiting times, penalties, and hidden rules in seconds.",
   },
   {
     id: "ask",
     label: "Ask",
     icon: MessageSquare,
-    desc: "Ask questions in English, Hindi, or Hinglish and get plain-language answers tied straight to exact PDF pages.",
+    desc: "Type any question in simple English, Hindi, or Hinglish and get a clear answer with the exact PDF page.",
   },
   {
     id: "compare",
     label: "Compare",
     icon: GitCompareArrows,
-    desc: "Put two policies or contracts side-by-side to catch missing protections and stricter terms immediately.",
+    desc: "Put two PDFs side-by-side so you can easily see what one covers and the other leaves out.",
   },
   {
     id: "clauses",
-    label: "Clauses",
+    label: "Terms",
     icon: FileText,
-    desc: "Explore every extracted section hierarchically and test BM25 vs vector Hybrid Search rankings.",
+    desc: "Read every section of your PDF in an easy, organized list and search any word fast.",
   },
   {
     id: "pdf",
     label: "PDF",
     icon: BookOpen,
-    desc: "Browse actual rendered PDF pages with matched clauses and flagged traps highlighted in place.",
+    desc: "View the actual PDF pages with important and risky lines highlighted right on the page.",
   },
   {
     id: "saved",
     label: "Saved",
     icon: Bookmark,
-    desc: "Review your bookmarked clauses, personal notes, and checklist items across sessions.",
+    desc: "Keep important lines and your own notes here so you remember what to ask before signing.",
   },
 ];
 
@@ -123,8 +119,6 @@ export function DocsyApp() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
   const [health, setHealth] = useState<HealthInfo | null>(null);
@@ -218,19 +212,8 @@ export function DocsyApp() {
 
   const clearAllBookmarks = useCallback(() => {
     persistBookmarks([]);
-    toast.push("All bookmarks cleared", "info");
+    toast.push("All saved items cleared", "info");
   }, [persistBookmarks, toast]);
-
-  const toggleTheme = useCallback(() => {
-    const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("docsy-theme-v2", next);
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
 
   // Sync preferred language when user loads
   useEffect(() => {
@@ -262,8 +245,6 @@ export function DocsyApp() {
       setPageDensity([]);
       setDrawer(null);
       setAccountOpen(false);
-      setPaletteOpen(false);
-      setShortcutsOpen(false);
       setSettingsOpen(false);
       setExportOpen(false);
       setActiveTab("home");
@@ -288,48 +269,12 @@ export function DocsyApp() {
     reloadLibrary();
   }, [reloadLibrary]);
 
-  // Global keyboard shortcuts (Cmd/Ctrl+K, Esc, ?, U, 0-6)
+  // Close open dropdown menus on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSettingsOpen(false);
         setExportOpen(false);
-        return;
-      }
-
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      const inInput =
-        tag === "INPUT" ||
-        tag === "TEXTAREA" ||
-        tag === "SELECT" ||
-        (e.target as HTMLElement | null)?.isContentEditable;
-
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-        return;
-      }
-      if (inInput) return;
-      if (e.key === "?") {
-        e.preventDefault();
-        setShortcutsOpen((v) => !v);
-      } else if (e.key.toLowerCase() === "u") {
-        e.preventDefault();
-        fileRef.current?.click();
-      } else if (e.key === "0") {
-        setActiveTab("home");
-      } else if (e.key === "1") {
-        setActiveTab("risk");
-      } else if (e.key === "2") {
-        setActiveTab("ask");
-      } else if (e.key === "3") {
-        setActiveTab("clauses");
-      } else if (e.key === "4") {
-        setActiveTab("pdf");
-      } else if (e.key === "5") {
-        setActiveTab("compare");
-      } else if (e.key === "6") {
-        setActiveTab("saved");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -663,31 +608,20 @@ export function DocsyApp() {
           {/* Center horizontal feature tabs */}
           {renderTabBar(false)}
 
-          {/* Right action controls */}
+          {/* Right action controls — clean, simple, everyday-friendly */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={docLoading}
               onClick={() => fileRef.current?.click()}
-              title="Upload PDF"
+              title="Upload a PDF file"
               className="auth-cta-btn inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60 sm:px-3"
             >
               <Upload className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Upload</span>
+              <span className="hidden sm:inline">Upload PDF</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              aria-label="Search commands"
-              title="Command palette (Ctrl+K)"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] cursor-pointer sm:px-2.5"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span className="kbd hidden xl:inline-flex">⌘K</span>
-            </button>
-
-            {/* Analysis Preferences popover (replaces bulky sidebar controls) */}
+            {/* Simple Language & Settings popover */}
             <div className="relative">
               <button
                 type="button"
@@ -695,15 +629,16 @@ export function DocsyApp() {
                   setSettingsOpen((v) => !v);
                   setExportOpen(false);
                 }}
-                aria-label="Analysis settings"
-                title="Language, clauses & status"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer ${
+                aria-label="Language and settings"
+                title="Language & settings"
+                className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition cursor-pointer sm:px-2.5 ${
                   settingsOpen
                     ? "border-[var(--text)] bg-[var(--surface-hover)] text-[var(--text)]"
                     : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden xl:inline">{language}</span>
               </button>
 
               {settingsOpen && (
@@ -711,8 +646,8 @@ export function DocsyApp() {
                   <div className="fixed inset-0 z-10" onClick={() => setSettingsOpen(false)} />
                   <div className="animate-modal absolute right-0 top-10 z-20 w-72 space-y-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-solid)] p-4 shadow-2xl">
                     <div className="space-y-2">
-                      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
-                        Answer language
+                      <div className="text-[11px] font-semibold text-[var(--text)]">
+                        Choose your language
                       </div>
                       <div className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/70 p-1">
                         {(["English", "Hindi", "Hinglish"] as Language[]).map((lang) => (
@@ -733,25 +668,33 @@ export function DocsyApp() {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[var(--text-muted)]">Clauses per answer (k)</span>
-                        <span className="rounded-md bg-[var(--surface-hover)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
-                          {topK}
-                        </span>
+                      <div className="text-[11px] font-semibold text-[var(--text)]">
+                        Answer detail
                       </div>
-                      <input
-                        type="range"
-                        min={2}
-                        max={8}
-                        value={topK}
-                        onChange={(e) => setTopK(Number(e.target.value))}
-                        aria-label="Clauses per answer"
-                        className="docsy-slider w-full"
-                      />
+                      <div className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/70 p-1">
+                        {[
+                          { label: "Short", value: 2 },
+                          { label: "Normal", value: 4 },
+                          { label: "Detailed", value: 6 },
+                        ].map((opt) => (
+                          <button
+                            key={opt.label}
+                            type="button"
+                            onClick={() => setTopK(opt.value)}
+                            className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                              topK === opt.value
+                                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                                : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="skip-pages-input" className="block text-xs text-[var(--text-muted)]">
+                      <label htmlFor="skip-pages-input" className="block text-[11px] font-semibold text-[var(--text)]">
                         Skip pages (optional)
                       </label>
                       <div className="flex gap-1.5">
@@ -761,7 +704,7 @@ export function DocsyApp() {
                           value={skipPages}
                           onChange={(e) => setSkipPages(e.target.value)}
                           placeholder="e.g. 15-19"
-                          className="h-8 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--text)] focus:outline-none"
+                          className="h-8 flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:border-[var(--text)] focus:outline-none"
                         />
                         {doc && (
                           <button
@@ -777,6 +720,9 @@ export function DocsyApp() {
                           </button>
                         )}
                       </div>
+                      <p className="text-[10.5px] text-[var(--text-subtle)]">
+                        Leave blank unless you want to skip extra price tables.
+                      </p>
                       {doc?.is_sample && (
                         <button
                           type="button"
@@ -787,7 +733,7 @@ export function DocsyApp() {
                           }}
                           className="text-[11px] font-medium text-[var(--emerald)] hover:underline cursor-pointer"
                         >
-                          Skip sample rate tables (15–19)
+                          Skip sample price tables (15–19)
                         </button>
                       )}
                     </div>
@@ -800,28 +746,17 @@ export function DocsyApp() {
                           }`}
                         />
                         <span className="font-medium text-[var(--text-muted)]">
-                          API {health?.status === "ok" ? "online" : health ? "offline" : "connecting…"}
+                          {health?.status === "ok" ? "DocSy is ready" : health ? "Service offline" : "Connecting…"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Lock className="h-3 w-3 shrink-0" />
-                        <span>Free Gemini tier: public PDFs only</span>
+                        <span>Upload public PDFs only</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <Scale className="h-3 w-3 shrink-0" />
-                        <span>AI review, not legal advice</span>
+                        <span>Helpful guide, not legal advice</span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSettingsOpen(false);
-                          setShortcutsOpen(true);
-                        }}
-                        className="mt-1 inline-flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-                      >
-                        <Keyboard className="h-3 w-3" />
-                        Keyboard shortcuts (?)
-                      </button>
                     </div>
                   </div>
                 </>
@@ -1034,7 +969,7 @@ export function DocsyApp() {
               </span>
             </div>
 
-            {/* Interactive KPI strip — click any card to jump to its view */}
+            {/* Simple interactive summary cards — tap any card to open it */}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <button
                 type="button"
@@ -1042,16 +977,16 @@ export function DocsyApp() {
                 className="glass-card glass-card-hover p-4 text-left cursor-pointer"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                  Pages indexed
+                  Pages ready
                 </div>
                 <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
                   {doc.indexed_pages}
                   <span className="ml-1.5 text-xs font-medium text-[var(--text-subtle)]">
-                    / {doc.total_pages}
+                    of {doc.total_pages}
                   </span>
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {doc.word_count.toLocaleString()} words extracted
+                  Tap to read PDF
                 </div>
               </button>
 
@@ -1061,13 +996,13 @@ export function DocsyApp() {
                 className="glass-card glass-card-hover p-4 text-left cursor-pointer"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                  Clauses
+                  Sections found
                 </div>
                 <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
                   {doc.clause_count}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {doc.sections.length} hierarchical sections
+                  Tap to browse all
                 </div>
               </button>
 
@@ -1095,7 +1030,7 @@ export function DocsyApp() {
                     : "—"}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {activeRisk?.ready ? activeRisk.level : "Click to scan"}
+                  {activeRisk?.ready ? activeRisk.level : "Tap to check risks"}
                 </div>
               </button>
 
@@ -1105,13 +1040,13 @@ export function DocsyApp() {
                 className="glass-card glass-card-hover p-4 text-left cursor-pointer"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
-                  Q&amp;A turns
+                  Questions asked
                 </div>
                 <div className="font-display mt-1 text-2xl font-extrabold text-[var(--text)]">
                   {nQuestions}
                 </div>
                 <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                  {nQuestions > 0 ? `${nCited} with verified cites` : "Click to ask"}
+                  {nQuestions > 0 ? `${nCited} backed by PDF proof` : "Tap to ask anything"}
                 </div>
               </button>
             </div>
@@ -1214,25 +1149,6 @@ export function DocsyApp() {
         />
       )}
 
-      <CommandPalette
-        open={paletteOpen}
-        hasDoc={Boolean(doc)}
-        isSignedIn={Boolean(user)}
-        clauses={clauses}
-        onClose={() => setPaletteOpen(false)}
-        onSelectHome={() => setActiveTab("home")}
-        onSelectView={setView}
-        onUploadPdf={() => fileRef.current?.click()}
-        onLoadSample={() => handleSample("")}
-        onRunRisk={() => handleRunRisk(Boolean(activeRisk?.ready))}
-        onSetLanguage={setLanguage}
-        onToggleTheme={toggleTheme}
-        onInspectClause={setDrawer}
-        onOpenAccount={() => setAccountOpen(true)}
-        onOpenShortcuts={() => setShortcutsOpen(true)}
-      />
-
-      <ShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <AccountModal
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
