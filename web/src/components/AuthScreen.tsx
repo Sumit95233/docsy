@@ -161,14 +161,27 @@ export function AuthScreen({
       onMouseMove={handleMouseMove}
       className="docsy-bg relative flex min-h-dvh flex-col overflow-x-hidden"
     >
+      {/* Atmospheric aurora mesh, masked architectural grid & subtle floating dust */}
+      <div className="docsy-grid-mask" aria-hidden="true" />
+      <div className="aurora-orb-a" aria-hidden="true" />
+      <div className="aurora-orb-b" aria-hidden="true" />
+      <div className="aurora-orb-center" aria-hidden="true" />
+      <div aria-hidden="true" className="hidden lg:block">
+        <span className="dust-dot" style={{ left: "14%", top: "78%", "--dust-dur": "10s", "--dust-delay": "0s" } as React.CSSProperties} />
+        <span className="dust-dot dust-dot-emerald" style={{ left: "49%", top: "68%", "--dust-dur": "12s", "--dust-delay": "2s" } as React.CSSProperties} />
+        <span className="dust-dot" style={{ left: "54%", top: "36%", "--dust-dur": "9s", "--dust-delay": "4s" } as React.CSSProperties} />
+        <span className="dust-dot dust-dot-emerald" style={{ left: "86%", top: "74%", "--dust-dur": "11s", "--dust-delay": "1.5s" } as React.CSSProperties} />
+        <span className="dust-dot" style={{ left: "72%", top: "24%", "--dust-dur": "13s", "--dust-delay": "3.2s" } as React.CSSProperties} />
+      </div>
+
       {/* Subtle cursor spotlight */}
       <div className="spotlight-layer" aria-hidden="true" />
 
       {/* Crisp compact header */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-5 py-3 lg:px-10">
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-5 py-2.5 lg:px-10">
         <div className="flex items-center gap-3">
           <BrandLogo compact={false} />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] backdrop-blur-md sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
             Interactive PDF Workspace
           </span>
@@ -176,18 +189,18 @@ export function AuthScreen({
         <ThemeToggle />
       </header>
 
-      {/* Main split showcase + crisp conic-rimmed auth card — fits 728px laptop height with zero clipping */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-3 lg:px-10">
+      {/* Main split showcase + crisp conic-rimmed auth card — fits 728px laptop height cleanly */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-1.5 lg:px-10">
         <div className="grid w-full items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
-          {/* Left human-friendly headline + clean zero-overlap document preview */}
-          <section className="hidden flex-col items-start gap-4 lg:flex animate-fade-up">
+          {/* Left human-friendly headline + interactive multi-doc Q&A showcase */}
+          <section className="hidden flex-col items-start gap-3 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[42px]">
+              <h1 className="font-display text-[34px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[40px]">
                 Ask your PDF.
                 <br />
                 <span className="headline-shimmer">Trust every line.</span>
               </h1>
-              <p className="mt-2.5 max-w-[500px] text-[14px] leading-relaxed text-[var(--text-muted)]">
+              <p className="mt-2 max-w-[510px] text-[13.5px] leading-relaxed text-[var(--text-muted)]">
                 Talk to any lease, loan, policy, or offer letter in English, Hindi, or Hinglish — every answer links right back to its exact page.
               </p>
             </div>
@@ -198,10 +211,10 @@ export function AuthScreen({
           {/* Right crisp Swiss-glass login panel with subtle rotating sapphire-emerald conic rim */}
           <section className="mx-auto w-full max-w-[396px] animate-fade-up">
             <div className="conic-card">
-              <div className="conic-card-inner p-6 sm:p-7">
+              <div className="conic-card-inner p-6">
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-2.5">
-                    <BrandMark size={42} />
+                  <div className="brand-halo mb-2.5">
+                    <BrandMark size={44} />
                   </div>
                   <h2 className="font-display text-[22px] font-extrabold tracking-tight text-[var(--text)]">
                     {mode === "login" ? "Welcome to DocSy" : "Create your account"}
@@ -250,8 +263,8 @@ export function AuthScreen({
                     <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
                       Email address
                     </label>
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                    <div className="group relative">
+                      <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)] transition-colors group-focus-within:text-[var(--primary)]" />
                       <input
                         id="auth-email"
                         type="email"
@@ -280,8 +293,8 @@ export function AuthScreen({
                         </button>
                       )}
                     </div>
-                    <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)]" />
+                    <div className="group relative">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-subtle)] transition-colors group-focus-within:text-[var(--primary)]" />
                       <input
                         id="auth-password"
                         type={showPw ? "text" : "password"}
@@ -378,14 +391,15 @@ export function AuthScreen({
                   type="button"
                   disabled={loading || guestLoading}
                   onClick={handleGuest}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] disabled:opacity-60 cursor-pointer"
+                  className="group flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-semibold text-[var(--text)] transition hover:border-[var(--emerald)] hover:bg-[var(--emerald-soft)] hover:shadow-[0_0_20px_rgba(16,185,129,0.14)] disabled:opacity-60 cursor-pointer"
                 >
                   {guestLoading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)] transition-transform group-hover:scale-110" />
                   )}
-                  Try Instant Demo (No signup needed)
+                  <span>Try Instant Demo (No signup needed)</span>
+                  <ArrowRight className="h-3 w-3 -ml-0.5 text-[var(--emerald)] opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </button>
               </div>
             </div>
