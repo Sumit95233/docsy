@@ -37,7 +37,7 @@ Generic "chat with your PDF" tools make it worse: they **hallucinate confidently
 
 | | Feature | What you get |
 |---|---|---|
-| 🔐 | **Accounts & Saved Library** | Split-screen `/login` & `/register`, scrypt password hashing, HS256 JWT sessions, 1-click Guest demo, SQLite document/risk/chat history |
+| 🔐 | **Login-first Auth & Saved Library** | Mandatory sign-in gate with single-viewport `/login` & `/register`, live preview tabs, scrypt hashing, HS256 JWT sessions, 24h guest demo session, and SQLite history |
 | ⌘ | **Command Palette & Shortcuts** | Press `Cmd/Ctrl+K` to jump across views, actions, or any clause instantly; `1–4` switch tabs, `?` shows shortcuts |
 | 🔍 | **Ask in plain language** | "Is knee replacement covered?" → answer + clickable clause `[9.A.2]` |
 | 📌 | **Verified citations** | Every cited clause id is checked against retrieved clauses; invented ids are dropped |
