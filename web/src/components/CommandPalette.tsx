@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  Bookmark,
   BookOpen,
   FileText,
   Flag,
+  GitCompareArrows,
   Keyboard,
   LogIn,
   MessageSquare,
@@ -72,6 +74,8 @@ export function CommandPalette({
         { id: "v-ask", label: "Go to Ask DocSy", group: "Navigate", icon: MessageSquare, shortcut: "2", run: () => onSelectView("ask") },
         { id: "v-clauses", label: "Go to Clauses Explorer", group: "Navigate", icon: FileText, shortcut: "3", run: () => onSelectView("clauses") },
         { id: "v-pdf", label: "Go to PDF Viewer", group: "Navigate", icon: BookOpen, shortcut: "4", run: () => onSelectView("pdf") },
+        { id: "v-compare", label: "Compare Two PDFs", group: "Navigate", icon: GitCompareArrows, shortcut: "5", run: () => onSelectView("compare") },
+        { id: "v-saved", label: "Open Saved Bookmarks & Notes", group: "Navigate", icon: Bookmark, shortcut: "6", run: () => onSelectView("saved") },
         { id: "a-scan", label: "Run AI Risk Scan", group: "Actions", icon: Radar, run: () => { onSelectView("risk"); onRunRisk(); } }
       );
     }

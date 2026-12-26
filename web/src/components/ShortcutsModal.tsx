@@ -9,6 +9,8 @@ const SHORTCUTS = [
   { keys: ["2"], desc: "Switch to Ask DocSy chat" },
   { keys: ["3"], desc: "Switch to Clauses Explorer" },
   { keys: ["4"], desc: "Switch to PDF Viewer" },
+  { keys: ["5"], desc: "Compare two PDFs side-by-side" },
+  { keys: ["6"], desc: "Open Saved Bookmarks & Notes" },
   { keys: ["?"], desc: "Show keyboard shortcuts" },
   { keys: ["Esc"], desc: "Close active drawer or modal" },
 ];

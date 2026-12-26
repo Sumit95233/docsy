@@ -577,11 +577,11 @@ export function WelcomeHero({
               </button>
             )}
             <Link
-              href={isSignedIn ? "/login" : "/register"}
+              href="/login"
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-hover)]"
             >
               <Lock className="h-4 w-4 text-[var(--primary)]" />
-              {isSignedIn ? "Manage account" : "Create free account"}
+              {isSignedIn ? "Manage account" : "Sign in to DocSy"}
             </Link>
           </div>
         </div>
