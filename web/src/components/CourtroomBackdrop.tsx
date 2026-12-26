@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 const CONTOUR_PATHS = [
   "M-80 540C200 410 470 590 760 440C1020 305 1290 450 1560 320",
   "M-80 572C210 442 480 618 770 472C1030 340 1300 482 1560 356",
@@ -11,30 +13,55 @@ const CONTOUR_PATHS = [
   "M-80 764C270 646 540 786 830 664C1090 544 1360 668 1560 572",
 ];
 
+const PULSE_INDICES = [
+  { idx: 1, dur: "11s", delay: "0s" },
+  { idx: 3, dur: "14s", delay: "3.5s" },
+  { idx: 6, dur: "12.5s", delay: "6s" },
+];
+
 export function CourtroomBackdrop() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const handleMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      el.style.setProperty("--px", `${(nx * -18).toFixed(1)}px`);
+      el.style.setProperty("--py", `${(ny * -14).toFixed(1)}px`);
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handleMove);
+  }, []);
+
   return (
     <div
+      ref={wrapRef}
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
     >
-      {/* Layer 1: Smooth studio silk mesh gradient (slate, pearl-ice, refined emerald) */}
+      {/* Layer 1: Smooth studio silk mesh gradient */}
       <div className="bg-silk-mesh absolute inset-0" />
 
       {/* Layer 2: Softly drifting atmospheric studio lights */}
       <div className="bg-beam-left" />
       <div className="bg-beam-right" />
 
-      {/* Layer 3: Linear-inspired curved horizon dome glow across upper sky */}
+      {/* Layer 3: Animated curved horizon dome glow */}
       <div className="bg-horizon-arc" />
 
-      {/* Layer 4: Delicate architectural perspective floor grid */}
-      <div className="bg-perspective-grid" />
+      {/* Layer 4: Smoothly gliding architectural perspective floor grid */}
+      <div className="bg-perspective-grid bg-grid-scroll" />
 
-      {/* Layer 5: Sweeping silk topographic contour ribbons */}
+      {/* Layer 5: Sweeping silk topographic contours + traveling fiber-optic light signals */}
       <svg
         viewBox="0 0 1440 820"
         preserveAspectRatio="xMidYMid slice"
-        className="bg-contours absolute inset-0 h-full w-full"
+        className="bg-contours bg-parallax-layer absolute inset-0 h-full w-full"
         fill="none"
       >
         <defs>
@@ -45,7 +72,14 @@ export function CourtroomBackdrop() {
             <stop offset="76%" stopColor="#94A3B8" stopOpacity="0.42" />
             <stop offset="100%" stopColor="#94A3B8" stopOpacity="0" />
           </linearGradient>
+          <linearGradient id="contour-pulse" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0" />
+            <stop offset="35%" stopColor="#6EE7B7" stopOpacity="0.95" />
+            <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+          </linearGradient>
         </defs>
+
         <g className="bg-contour-drift">
           {CONTOUR_PATHS.map((d, idx) => (
             <path
@@ -56,13 +90,32 @@ export function CourtroomBackdrop() {
               strokeOpacity={0.14 + (idx % 3) * 0.06}
             />
           ))}
+
+          {/* Silky fiber-optic pulses gliding along selected contour ribbons */}
+          {PULSE_INDICES.map(({ idx, dur, delay }) => (
+            <path
+              key={`pulse-${idx}`}
+              d={CONTOUR_PATHS[idx]}
+              stroke="url(#contour-pulse)"
+              strokeWidth="1.65"
+              strokeLinecap="round"
+              pathLength={100}
+              className="contour-signal"
+              style={
+                {
+                  "--sig-dur": dur,
+                  "--sig-delay": delay,
+                } as React.CSSProperties
+              }
+            />
+          ))}
         </g>
       </svg>
 
-      {/* Layer 6: Fine architectural dot paper receding at edges */}
+      {/* Layer 6: Subtle receding dot paper */}
       <div className="clean-dot-paper" />
 
-      {/* Layer 7: Subtle cinema film grain (eliminates gradient banding like Linear/Apple) */}
+      {/* Layer 7: Subtle cinema film grain */}
       <div className="bg-film-grain absolute inset-0" />
     </div>
   );
