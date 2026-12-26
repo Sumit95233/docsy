@@ -164,62 +164,52 @@ export function AuthScreen({
       {/* Subtle cursor spotlight */}
       <div className="spotlight-layer" aria-hidden="true" />
 
-      {/* Crisp minimal header */}
-      <header className="relative z-10 flex shrink-0 items-center justify-between px-6 py-4 lg:px-12">
+      {/* Crisp compact header */}
+      <header className="relative z-10 flex shrink-0 items-center justify-between px-5 py-3 lg:px-10">
         <div className="flex items-center gap-3">
-          <BrandLogo />
-          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+          <BrandLogo compact={false} />
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--text-muted)] sm:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--emerald)]" />
-            Hybrid RAG · Live
+            Smart Contract Review
           </span>
         </div>
         <ThemeToggle />
       </header>
 
-      {/* Main split showcase + crisp conic-rimmed auth card */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-2 lg:px-10">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          {/* Left architectural editorial headline + animated 3D contract scanner */}
-          <section className="hidden flex-col gap-5 lg:flex animate-fade-up">
+      {/* Main split showcase + crisp conic-rimmed auth card — fits 728px laptop height with zero clipping */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-5 py-3 lg:px-10">
+        <div className="grid w-full items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+          {/* Left human-friendly headline + clean zero-overlap document preview */}
+          <section className="hidden flex-col items-start gap-4 lg:flex animate-fade-up">
             <div>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[50px]">
-                Read every clause
+              <h1 className="font-display text-[36px] font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--text)] xl:text-[42px]">
+                Spot hidden traps
                 <br />
                 <span className="hl-underline">before you sign.</span>
               </h1>
-              <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
-                DocSy inspects insurance policies, rental leases, and loan agreements with Hybrid RRF search and page-level PDF proof.
+              <p className="mt-2.5 max-w-[500px] text-[14px] leading-relaxed text-[var(--text-muted)]">
+                Upload any insurance policy, rental lease, or loan PDF. DocSy explains risky clauses in simple language — with exact page proof.
               </p>
             </div>
 
             <DocScannerShowcase />
-
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 font-mono text-[11px] text-[var(--text-subtle)]">
-              <span>1.00 hit@5 Hybrid</span>
-              <span aria-hidden="true">·</span>
-              <span>0.93 MRR</span>
-              <span aria-hidden="true">·</span>
-              <span>37 / 38 verified citations</span>
-              <span aria-hidden="true">·</span>
-              <span>EN · HI · Hinglish</span>
-            </p>
           </section>
 
           {/* Right crisp Swiss-glass login panel with subtle rotating sapphire-emerald conic rim */}
-          <section className="mx-auto w-full max-w-[404px] animate-fade-up">
+          <section className="mx-auto w-full max-w-[396px] animate-fade-up">
             <div className="conic-card">
               <div className="conic-card-inner p-6 sm:p-7">
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3">
-                    <BrandMark size={44} />
+                  <div className="mb-2.5">
+                    <BrandMark size={42} />
                   </div>
-                  <h2 className="font-display text-[23px] font-extrabold tracking-tight text-[var(--text)]">
+                  <h2 className="font-display text-[22px] font-extrabold tracking-tight text-[var(--text)]">
                     {mode === "login" ? "Welcome to DocSy" : "Create your account"}
                   </h2>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
                     {mode === "login"
-                      ? "Sign in to open your contract workspace."
-                      : "Save analyzed documents, risk scores, and citations."}
+                      ? "Sign in to review your documents and risk alerts."
+                      : "Save your analyzed PDFs, highlights, and notes."}
                   </p>
                 </div>
 
@@ -227,14 +217,14 @@ export function AuthScreen({
                   <div
                     key={shakeKey}
                     role="alert"
-                    className="animate-shake mt-4 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
+                    className="animate-shake mt-3.5 flex items-start gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-3 py-2 text-xs text-[var(--risk-high)]"
                   >
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     <span>{error}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+                <form onSubmit={handleSubmit} className="mt-4 space-y-3">
                   {mode === "register" && (
                     <div>
                       <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[var(--text-muted)]">
@@ -378,7 +368,7 @@ export function AuthScreen({
                   </button>
                 </form>
 
-                <div className="my-4 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                <div className="my-3.5 flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-subtle)]">
                   <div className="h-px flex-1 bg-[var(--border)]" />
                   <span>or</span>
                   <div className="h-px flex-1 bg-[var(--border)]" />
@@ -395,12 +385,12 @@ export function AuthScreen({
                   ) : (
                     <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
                   )}
-                  Continue with Guest Demo (24h)
+                  Try Instant Demo (No signup needed)
                 </button>
               </div>
             </div>
 
-            <p className="mt-4 text-center text-xs text-[var(--text-muted)]">
+            <p className="mt-3 text-center text-xs text-[var(--text-muted)]">
               {mode === "login" ? (
                 <>
                   Don&apos;t have an account?{" "}
@@ -430,12 +420,12 @@ export function AuthScreen({
       </main>
 
       {/* Clean minimal footer */}
-      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-6 py-2.5 text-[11px] text-[var(--text-subtle)] lg:px-12">
+      <footer className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-2 text-[11px] text-[var(--text-subtle)] lg:px-10">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--emerald)]" />
-          Salted scrypt · HS256 JWT · Encrypted transit
+          Private &amp; encrypted sessions · Free to try
         </span>
-        <span>AI-assisted review, not legal advice · Public PDFs only</span>
+        <span>AI-assisted summary, not legal advice · Public PDFs only</span>
       </footer>
 
       {showForgot && (
