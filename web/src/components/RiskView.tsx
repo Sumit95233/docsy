@@ -21,6 +21,10 @@ import {
   Legend,
   Pie,
   PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  Radar as RechartsRadar,
+  RadarChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -225,8 +229,19 @@ export function RiskView({
   const [sevFilter, setSevFilter] = useState<Severity[]>([]);
   const [query, setQuery] = useState("");
   const [showMethod, setShowMethod] = useState(false);
+  const [exposureChart, setExposureChart] = useState<"bar" | "radar">("bar");
 
   const items = risk?.items || [];
+
+  const radarData = useMemo(
+    () =>
+      items.slice(0, 10).map((i) => ({
+        topic: i.title.split(/[\s/(]/)[0].slice(0, 11),
+        score:
+          i.verdict === "risky" ? 100 : i.verdict === "caution" ? 55 : i.verdict === "safe" ? 15 : 0,
+      })),
+    [items]
+  );
 
   const counts = useMemo(() => {
     const c: Record<Verdict, number> = { risky: 0, caution: 0, safe: 0, not_present: 0 };
@@ -466,46 +481,95 @@ export function RiskView({
             </div>
 
             <div className="glass-card p-5">
-              <h3 className="font-display text-sm font-bold text-[var(--text)]">
-                Exposure by severity
-              </h3>
-              <p className="text-[11px] text-[var(--text-subtle)]">
-                Verdicts grouped by severity weight
-              </p>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[var(--text)]">
+                    {exposureChart === "bar" ? "Exposure by severity" : "Risk profile radar"}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-subtle)]">
+                    {exposureChart === "bar"
+                      ? "Verdicts grouped by severity weight"
+                      : "Per-topic risk intensity across 10 patterns"}
+                  </p>
+                </div>
+                <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] p-0.5 text-[10px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setExposureChart("bar")}
+                    className={`rounded-md px-2 py-1 cursor-pointer ${
+                      exposureChart === "bar" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                    }`}
+                  >
+                    Bar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExposureChart("radar")}
+                    className={`rounded-md px-2 py-1 cursor-pointer ${
+                      exposureChart === "radar" ? "bg-[var(--primary)] text-white" : "text-[var(--text-muted)]"
+                    }`}
+                  >
+                    Radar
+                  </button>
+                </div>
+              </div>
               <div className="mt-2 h-48">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stackData} layout="vertical" margin={{ left: 6, right: 12 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-                    <XAxis
-                      type="number"
-                      allowDecimals={false}
-                      tick={{ fill: "var(--text-muted)", fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="severity"
-                      tick={{ fill: "var(--text-muted)", fontSize: 12 }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={60}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        background: "var(--surface-solid)",
-                        border: "1px solid var(--border-strong)",
-                        borderRadius: 10,
-                        color: "var(--text)",
-                        fontSize: 12,
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: 11 }} />
-                    <Bar dataKey="Risky" stackId="a" fill="#f43f5e" barSize={20} />
-                    <Bar dataKey="Caution" stackId="a" fill="#f59e0b" barSize={20} />
-                    <Bar dataKey="Safe" stackId="a" fill="#10b981" barSize={20} />
-                    <Bar dataKey="Not present" stackId="a" fill="#64748b" radius={[0, 4, 4, 0]} barSize={20} />
-                  </BarChart>
+                  {exposureChart === "bar" ? (
+                    <BarChart data={stackData} layout="vertical" margin={{ left: 6, right: 12 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+                      <XAxis
+                        type="number"
+                        allowDecimals={false}
+                        tick={{ fill: "var(--text-muted)", fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="severity"
+                        tick={{ fill: "var(--text-muted)", fontSize: 12 }}
+                        axisLine={false}
+                        tickLine={false}
+                        width={60}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--surface-solid)",
+                          border: "1px solid var(--border-strong)",
+                          borderRadius: 10,
+                          color: "var(--text)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 11 }} />
+                      <Bar dataKey="Risky" stackId="a" fill="#f43f5e" barSize={20} />
+                      <Bar dataKey="Caution" stackId="a" fill="#f59e0b" barSize={20} />
+                      <Bar dataKey="Safe" stackId="a" fill="#10b981" barSize={20} />
+                      <Bar dataKey="Not present" stackId="a" fill="#64748b" radius={[0, 4, 4, 0]} barSize={20} />
+                    </BarChart>
+                  ) : (
+                    <RadarChart data={radarData} cx="50%" cy="52%" outerRadius="68%">
+                      <PolarGrid stroke="var(--border-strong)" />
+                      <PolarAngleAxis dataKey="topic" tick={{ fill: "var(--text-muted)", fontSize: 9 }} />
+                      <Tooltip
+                        contentStyle={{
+                          background: "var(--surface-solid)",
+                          border: "1px solid var(--border-strong)",
+                          borderRadius: 10,
+                          color: "var(--text)",
+                          fontSize: 12,
+                        }}
+                      />
+                      <RechartsRadar
+                        name="Risk"
+                        dataKey="score"
+                        stroke="#f43f5e"
+                        fill="#f43f5e"
+                        fillOpacity={0.28}
+                      />
+                    </RadarChart>
+                  )}
                 </ResponsiveContainer>
               </div>
             </div>
