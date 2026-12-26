@@ -99,26 +99,141 @@ body {
   letter-spacing: -0.03em;
 }
 
-/* Architectural legal-ledger backdrop (no generic purple AI soup) */
+/* Architectural legal-ledger backdrop with radial mask + soft aurora light */
 .docsy-bg {
   position: relative;
   min-height: 100dvh;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(950px 520px at 18% -10%, rgba(59, 130, 246, 0.14), transparent 62%),
-    radial-gradient(820px 500px at 88% 108%, rgba(16, 185, 129, 0.10), transparent 60%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  overflow-x: hidden;
 }
 
-[data-theme="light"] .docsy-bg {
+.docsy-grid-mask {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
   background-image:
-    radial-gradient(950px 520px at 18% -10%, rgba(29, 78, 216, 0.08), transparent 62%),
-    radial-gradient(820px 500px at 88% 108%, rgba(5, 150, 105, 0.06), transparent 60%),
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 30%, transparent 100%);
+}
+
+@keyframes auroraDriftA {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(38px, 24px) scale(1.08); }
+}
+
+@keyframes auroraDriftB {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-34px, -28px) scale(1.06); }
+}
+
+.aurora-orb-a {
+  pointer-events: none;
+  position: fixed;
+  left: -8%;
+  top: -12%;
+  width: 560px;
+  height: 560px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 72%);
+  filter: blur(72px);
+  animation: auroraDriftA 14s ease-in-out infinite;
+}
+
+.aurora-orb-b {
+  pointer-events: none;
+  position: fixed;
+  right: -6%;
+  bottom: -14%;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, rgba(6, 182, 212, 0.09) 45%, transparent 72%);
+  filter: blur(76px);
+  animation: auroraDriftB 16s ease-in-out infinite;
+}
+
+.aurora-orb-center {
+  pointer-events: none;
+  position: fixed;
+  left: 48%;
+  top: 44%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.10) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%);
+  filter: blur(68px);
+}
+
+[data-theme="light"] .aurora-orb-a {
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.11) 0%, rgba(5, 150, 105, 0.04) 50%, transparent 72%);
+}
+
+[data-theme="light"] .aurora-orb-b {
+  background: radial-gradient(circle, rgba(5, 150, 105, 0.10) 0%, rgba(14, 165, 233, 0.05) 50%, transparent 72%);
+}
+
+[data-theme="light"] .aurora-orb-center {
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.05) 0%, transparent 70%);
+}
+
+/* Soft floating light dust particles */
+@keyframes dustRise {
+  0% { transform: translateY(0) scale(0.9); opacity: 0; }
+  20% { opacity: 0.65; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(-90px) scale(1.1); opacity: 0; }
+}
+
+.dust-dot {
+  position: fixed;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 9999px;
+  background: rgba(147, 197, 253, 0.75);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.65);
+  pointer-events: none;
+  animation: dustRise var(--dust-dur, 9s) ease-in-out var(--dust-delay, 0s) infinite;
+}
+
+.dust-dot-emerald {
+  background: rgba(110, 231, 183, 0.75);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+}
+
+[data-theme="light"] .dust-dot {
+  opacity: 0.3;
+  background: rgba(29, 78, 216, 0.45);
+  box-shadow: none;
+}
+
+[data-theme="light"] .dust-dot-emerald {
+  background: rgba(5, 150, 105, 0.45);
+}
+
+/* Jewel-like halo behind the login card brand emblem */
+.brand-halo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-halo::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.32) 0%, rgba(16, 185, 129, 0.16) 45%, transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+[data-theme="light"] .brand-halo::before {
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.18) 0%, rgba(5, 150, 105, 0.10) 45%, transparent 72%);
 }
 
 .glass-card {
@@ -165,18 +280,36 @@ body {
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.14);
 }
 
-/* High-contrast Vercel/Linear-grade primary CTA */
+/* High-contrast Vercel/Linear-grade primary CTA with hover light sweep */
 .auth-cta-btn {
+  position: relative;
+  overflow: hidden;
   background: var(--cta-bg);
   color: var(--cta-fg);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
 }
 
+.auth-cta-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(59, 130, 246, 0.24) 50%, rgba(16, 185, 129, 0.22) 65%, transparent 85%);
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.auth-cta-btn:hover:not(:disabled)::after {
+  left: 145%;
+}
+
 .auth-cta-btn:hover:not(:disabled) {
-  opacity: 0.92;
   transform: translateY(-1px);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.40), 0 0 0 1px rgba(147, 197, 253, 0.25);
 }
 
 .auth-cta-btn:active:not(:disabled) {
@@ -228,17 +361,55 @@ body {
 
 .conic-card {
   position: relative;
-  border-radius: 20px;
+  isolation: isolate;
+  border-radius: 21px;
   padding: 1px;
   background: conic-gradient(
     from var(--rim-angle),
     rgba(255, 255, 255, 0.08) 0deg,
-    rgba(59, 130, 246, 0.55) 70deg,
-    rgba(16, 185, 129, 0.5) 130deg,
+    rgba(59, 130, 246, 0.68) 70deg,
+    rgba(16, 185, 129, 0.62) 130deg,
     rgba(255, 255, 255, 0.08) 210deg,
     rgba(255, 255, 255, 0.08) 360deg
   );
   animation: spinRim 9s linear infinite;
+}
+
+/* Soft outer bloom under the hovering conic login card */
+.conic-card::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  z-index: -1;
+  border-radius: 24px;
+  background: radial-gradient(circle at 30% 15%, rgba(59, 130, 246, 0.26), transparent 60%),
+              radial-gradient(circle at 75% 85%, rgba(16, 185, 129, 0.22), transparent 60%);
+  filter: blur(28px);
+  pointer-events: none;
+}
+
+[data-theme="light"] .conic-card::before {
+  opacity: 0.45;
+}
+
+/* Crisp top-edge glass sheen for stage cards */
+.stage-sheen {
+  position: relative;
+}
+
+.stage-sheen::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(147, 197, 253, 0.55) 35%, rgba(110, 231, 183, 0.55) 65%, transparent);
+  pointer-events: none;
+}
+
+[data-theme="light"] .stage-sheen::before {
+  background: linear-gradient(90deg, transparent, rgba(29, 78, 216, 0.35) 35%, rgba(5, 150, 105, 0.35) 65%, transparent);
 }
 
 [data-theme="light"] .conic-card {
