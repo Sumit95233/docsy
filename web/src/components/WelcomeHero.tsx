@@ -3,37 +3,51 @@
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   FileSearch,
+  FileText,
   GitCompareArrows,
   HelpCircle,
+  History,
   Loader2,
   MessageSquare,
   Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import type { SavedDocRecord, ViewId } from "@/lib/types";
 
-const QUICK_CAPABILITIES = [
+const QUICK_CAPABILITIES: {
+  id: ViewId;
+  icon: typeof AlertTriangle;
+  title: string;
+  desc: string;
+}[] = [
   {
+    id: "risk",
     icon: AlertTriangle,
     title: "Risk Scan",
-    desc: "Spots caps, waiting periods, penalties, and hidden traps automatically.",
+    desc: "Spots caps, waiting periods & hidden traps automatically.",
   },
   {
+    id: "ask",
     icon: MessageSquare,
     title: "Ask & Verify",
-    desc: "Ask in English, Hindi, or Hinglish — every answer links to its PDF page.",
+    desc: "Ask in English, Hindi, or Hinglish with page-level proof.",
   },
   {
+    id: "compare",
     icon: GitCompareArrows,
     title: "Compare PDFs",
-    desc: "Check two contracts side-by-side to catch missing or stricter clauses.",
+    desc: "Compare two contracts side-by-side for missing clauses.",
   },
   {
+    id: "clauses",
     icon: FileSearch,
-    title: "Key Facts",
-    desc: "Extracts dates, percentages, limits, and fees into a clean summary.",
+    title: "Clauses & Lab",
+    desc: "Browse hierarchical sections and Hybrid RRF search ranks.",
   },
 ];
 
@@ -41,15 +55,24 @@ export function WelcomeHero({
   sampleAvailable,
   loading,
   error,
+  savedDocs = [],
+  activeDocId = null,
   onUploadFile,
   onLoadSample,
+  onSelectTab,
+  onOpenSaved,
+  onDeleteSaved,
 }: {
   sampleAvailable: boolean;
   loading: boolean;
   error: string | null;
-  isSignedIn?: boolean;
+  savedDocs?: SavedDocRecord[];
+  activeDocId?: string | null;
   onUploadFile: (file: File) => void;
   onLoadSample: () => void;
+  onSelectTab?: (tab: ViewId) => void;
+  onOpenSaved?: (record: SavedDocRecord) => void;
+  onDeleteSaved?: (docId: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -61,37 +84,36 @@ export function WelcomeHero({
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-61px)] max-w-6xl flex-col justify-center gap-6 px-4 py-6 sm:px-6 lg:px-8 animate-fade-up">
-      {/* Focused workspace launchpad — zero marketing bloat */}
+    <div className="mx-auto flex min-h-[calc(100dvh-60px)] max-w-6xl flex-col justify-center gap-4 px-4 py-4 sm:px-6 lg:px-8 animate-fade-up">
+      {/* Focused full-width hero launchpad — zero sidebar, fits cleanly above fold */}
       <section
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           e.currentTarget.style.setProperty("--cx", `${e.clientX - rect.left}px`);
           e.currentTarget.style.setProperty("--cy", `${e.clientY - rect.top}px`);
         }}
-        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-9 lg:p-10"
+        className="glass-card card-glaze relative overflow-hidden p-6 sm:p-8 lg:p-9"
       >
-        <div className="relative z-10 grid items-center gap-10 lg:grid-cols-[1.18fr_0.92fr]">
+        <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.2fr_0.88fr]">
           <div>
             <div className="anim-rise-1 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-hover)] px-3 py-1 text-[11px] font-semibold text-[var(--text-muted)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--emerald)]" />
               Verified Document AI
             </div>
 
-            <h1 className="anim-rise-2 font-display mt-4 text-4xl font-extrabold leading-[1.04] tracking-[-0.036em] text-[var(--text)] sm:text-5xl">
-              Know before
-              <br />
+            <h1 className="anim-rise-2 font-display mt-3.5 text-4xl font-extrabold leading-[1.03] tracking-[-0.036em] text-[var(--text)] sm:text-[50px]">
+              Know before{" "}
               <span className="text-[var(--text-muted)]">you sign.</span>
             </h1>
 
-            <p className="anim-rise-3 mt-3.5 max-w-lg text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+            <p className="anim-rise-3 mt-3 max-w-xl text-[14.5px] leading-relaxed text-[var(--text-muted)]">
               Upload any insurance policy, rental lease, or loan PDF.{" "}
               <strong className="font-semibold text-[var(--text)]">DocSy</strong>{" "}
               flags risky fine print, answers in plain language, and links every claim straight to its{" "}
               <span className="font-medium text-[var(--text)]">exact PDF page</span>.
             </p>
 
-            {/* Primary dropzone */}
+            {/* Dropzone */}
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -109,7 +131,7 @@ export function WelcomeHero({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
               }}
-              className={`anim-rise-4 mt-6 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-4 transition sm:flex-row sm:p-5 ${
+              className={`anim-rise-4 mt-5 flex cursor-pointer flex-col items-center justify-between gap-4 rounded-2xl border border-dashed p-4 transition sm:flex-row ${
                 dragging
                   ? "border-[var(--emerald)] bg-[var(--emerald-soft)] scale-[1.01]"
                   : "border-[var(--border-strong)] bg-[var(--surface-hover)]/50 hover:border-[var(--text)]"
@@ -122,7 +144,7 @@ export function WelcomeHero({
                 className="hidden"
                 onChange={(e) => handleFiles(e.target.files)}
               />
-              <div className="flex items-center gap-3.5 text-center sm:text-left">
+              <div className="flex items-center gap-3 text-center sm:text-left">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--text)]">
                   {loading ? (
                     <Loader2 className="h-4.5 w-4.5 animate-spin" />
@@ -148,7 +170,7 @@ export function WelcomeHero({
             </div>
 
             {sampleAvailable && (
-              <div className="anim-rise-4 mt-3.5">
+              <div className="anim-rise-4 mt-3 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   disabled={loading}
@@ -162,12 +184,15 @@ export function WelcomeHero({
                   )}
                   Try sample health policy
                 </button>
+                <span className="text-[11px] text-[var(--text-subtle)]">
+                  Insurance · Leases · Loans · Offer Letters · NDAs
+                </span>
               </div>
             )}
 
             {error && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-2.5 text-sm text-[var(--risk-high)]">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--risk-high-border)] bg-[var(--risk-high-bg)] px-4 py-2 text-xs text-[var(--risk-high)]">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
@@ -175,9 +200,9 @@ export function WelcomeHero({
 
           {/* Clean preview card — zero overlap, zero truncation */}
           <div className="anim-card-in hidden lg:block" aria-hidden="true">
-            <div className="space-y-3">
-              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-5 shadow-lg">
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div className="space-y-2.5">
+              <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-4 shadow-lg">
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
                   <span className="rounded-md bg-[var(--cta-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--cta-fg)]">
                     § 9.A.2
                   </span>
@@ -185,26 +210,25 @@ export function WelcomeHero({
                     Page 5 · Sample Policy
                   </span>
                 </div>
-                <div className="mt-4 space-y-2.5">
+                <div className="mt-3.5 space-y-2">
                   <div className="h-2 w-4/5 rounded-full bg-[var(--border-strong)]" />
                   <div className="h-2 w-3/5 rounded-full bg-[var(--border)]" />
-                  <div className="rounded-xl border border-[var(--risk-med-border)] border-l-[3px] border-l-[var(--amber)] bg-[var(--risk-med-bg)] px-3.5 py-2.5">
-                    <div className="text-[12px] font-semibold text-[var(--risk-med)]">
+                  <div className="rounded-xl border border-[var(--risk-med-border)] border-l-[3px] border-l-[var(--amber)] bg-[var(--risk-med-bg)] px-3 py-2">
+                    <div className="text-[11.5px] font-semibold text-[var(--risk-med)]">
                       Joint replacement — 24-month wait
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-high-border)] border-l-[3px] border-l-[var(--risk-high)] bg-[var(--risk-high-bg)] px-3.5 py-2.5">
-                    <span className="text-[12px] font-semibold text-[var(--risk-high)]">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--risk-high-border)] border-l-[3px] border-l-[var(--risk-high)] bg-[var(--risk-high-bg)] px-3 py-2">
+                    <span className="text-[11.5px] font-semibold text-[var(--risk-high)]">
                       Room rent capped at 1% sum insured
                     </span>
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--risk-high)]" />
                   </div>
                   <div className="h-2 w-11/12 rounded-full bg-[var(--border)]" />
-                  <div className="h-2 w-2/3 rounded-full bg-[var(--border)]" />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 px-2.5 py-2">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--emerald)]" />
                   <div className="min-w-0 leading-tight">
@@ -234,33 +258,73 @@ export function WelcomeHero({
         </div>
       </section>
 
-      {/* Compact 4-card workspace capability strip */}
+      {/* Clickable 4-card feature launcher */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {QUICK_CAPABILITIES.map((cap) => {
           const Icon = cap.icon;
           return (
-            <div
-              key={cap.title}
-              className="glass-card glass-card-hover flex flex-col gap-2 p-4"
+            <button
+              key={cap.id}
+              type="button"
+              onClick={() => onSelectTab?.(cap.id)}
+              className="group glass-card glass-card-hover flex flex-col gap-1.5 p-4 text-left cursor-pointer"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text)]">
-                <Icon className="h-4 w-4" />
+              <div className="flex items-center justify-between">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-hover)] text-[var(--text)]">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-subtle)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text)]" />
               </div>
-              <div className="text-[13px] font-semibold text-[var(--text)]">
+              <div className="mt-1 text-[13px] font-semibold text-[var(--text)]">
                 {cap.title}
               </div>
-              <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
+              <p className="text-[11.5px] leading-snug text-[var(--text-muted)]">
                 {cap.desc}
               </p>
-            </div>
+            </button>
           );
         })}
       </div>
 
-      {/* Minimal supported document hint */}
-      <p className="text-center text-[11.5px] text-[var(--text-subtle)]">
-        Works best with digital PDFs · Insurance · Rental Leases · Loan Agreements · Offer Letters · NDAs
-      </p>
+      {/* Compact recent documents strip (only appears once user has history) */}
+      {savedDocs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-subtle)]">
+            <History className="h-3.5 w-3.5" />
+            Recent
+          </span>
+          {savedDocs.slice(0, 5).map((sd) => (
+            <div
+              key={sd.doc_id}
+              className={`inline-flex items-center gap-1.5 rounded-full border py-1 pl-3 pr-1.5 text-[11.5px] transition ${
+                activeDocId === sd.doc_id
+                  ? "border-[var(--emerald)] bg-[var(--emerald-soft)] text-[var(--text)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => onOpenSaved?.(sd)}
+                className="inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <FileText className="h-3 w-3 shrink-0" />
+                <span className="max-w-[180px] truncate font-medium">{sd.filename}</span>
+                <span className="font-mono text-[10px] text-[var(--text-subtle)]">
+                  {sd.clause_count}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onDeleteSaved?.(sd.doc_id)}
+                aria-label={`Remove ${sd.filename}`}
+                className="rounded-full p-1 text-[var(--text-subtle)] hover:bg-[var(--risk-high-bg)] hover:text-[var(--risk-high)] cursor-pointer"
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
