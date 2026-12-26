@@ -64,6 +64,7 @@ import { AskView } from "./AskView";
 import { useAuth } from "./AuthContext";
 import { AuthScreen } from "./AuthScreen";
 import { BrandLogo } from "./BrandLogo";
+import { CourtroomBackdrop } from "./CourtroomBackdrop";
 import { ClauseDrawer } from "./ClauseDrawer";
 import { ClausesView } from "./ClausesView";
 import { CommandPalette } from "./CommandPalette";
@@ -565,9 +566,9 @@ export function DocsyApp() {
           type="button"
           disabled={docLoading}
           onClick={() => fileRef.current?.click()}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)] cursor-pointer"
+          className="auth-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
         >
-          <Upload className="h-3.5 w-3.5 text-[var(--primary)]" />
+          <Upload className="h-3.5 w-3.5" />
           Upload PDF
         </button>
 
@@ -576,9 +577,9 @@ export function DocsyApp() {
             type="button"
             disabled={docLoading}
             onClick={() => handleSample("")}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-3 py-2.5 text-xs font-semibold text-[var(--cta-fg)] transition hover:opacity-90 cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--text)] hover:text-[var(--text)] cursor-pointer disabled:opacity-60"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 text-[var(--emerald)]" />
             Sample health policy
           </button>
         )}
@@ -661,15 +662,15 @@ export function DocsyApp() {
         <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-subtle)]">
           Answer language
         </div>
-        <div className="grid grid-cols-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-0.5">
+        <div className="grid grid-cols-3 gap-0.5 rounded-xl border border-[var(--border)] bg-[var(--surface-hover)]/70 p-1">
           {(["English", "Hindi", "Hinglish"] as Language[]).map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => setLanguage(lang)}
-              className={`rounded-lg py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+              className={`rounded-lg px-1 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                 language === lang
-                  ? "bg-[var(--primary)] text-white"
+                  ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
                   : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
@@ -678,10 +679,12 @@ export function DocsyApp() {
           ))}
         </div>
 
-        <div className="space-y-1.5 pt-1">
+        <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span className="text-[var(--text-muted)]">Clauses per answer (k)</span>
-            <span className="font-mono font-semibold text-[var(--primary)]">{topK}</span>
+            <span className="rounded-md bg-[var(--surface-hover)] px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
+              {topK}
+            </span>
           </div>
           <input
             type="range"
@@ -690,8 +693,7 @@ export function DocsyApp() {
             value={topK}
             onChange={(e) => setTopK(Number(e.target.value))}
             aria-label="Clauses per answer"
-            style={{ accentColor: "var(--cta-bg)" }}
-            className="w-full cursor-pointer"
+            className="docsy-slider w-full"
           />
         </div>
 
@@ -739,12 +741,17 @@ export function DocsyApp() {
       {/* Status + Privacy footer */}
       <div className="mt-auto space-y-2 border-t border-[var(--border)] pt-3.5 text-[11px] text-[var(--text-subtle)]">
         <div className="flex items-center gap-2">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              health?.status === "ok" ? "bg-emerald-400" : "bg-amber-400"
-            }`}
-          />
-          <span>
+          <span className="relative flex h-2 w-2 items-center justify-center">
+            {health?.status === "ok" && (
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-55" />
+            )}
+            <span
+              className={`relative h-2 w-2 rounded-full ${
+                health?.status === "ok" ? "bg-[var(--emerald)]" : "bg-amber-400"
+              }`}
+            />
+          </span>
+          <span className="font-medium text-[var(--text-muted)]">
             API {health?.status === "ok" ? "online" : health ? "offline" : "connecting…"}
           </span>
         </div>
@@ -761,9 +768,14 @@ export function DocsyApp() {
   );
 
   return (
-    <div className="docsy-bg flex min-h-dvh">
+    <div className="docsy-bg relative flex min-h-dvh">
+      {/* Unified animated silk backdrop (toned down subtly behind workspace) */}
+      <div className="pointer-events-none fixed inset-0 z-0 opacity-60">
+        <CourtroomBackdrop />
+      </div>
+
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-[var(--border)] bg-[var(--bg-elevated)]/85 backdrop-blur-xl lg:block">
+      <aside className="sticky top-0 z-20 hidden h-dvh w-64 shrink-0 border-r border-[var(--border)] bg-[var(--bg-elevated)]/78 backdrop-blur-2xl lg:block">
         {sidebarContent}
       </aside>
 
@@ -781,9 +793,9 @@ export function DocsyApp() {
       )}
 
       {/* Main area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Sticky glass topbar */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)]/80 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)]/72 px-4 py-3 backdrop-blur-2xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -802,7 +814,7 @@ export function DocsyApp() {
                   <span className="truncate font-display text-sm font-bold text-[var(--text)] sm:text-base">
                     {doc.filename}
                   </span>
-                  <span className="hidden rounded-full border border-[var(--risk-med-border)] bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--primary)] sm:inline-block">
+                  <span className="hidden rounded-full border border-[var(--border-strong)] bg-[var(--primary-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text)] sm:inline-block">
                     {doc.doc_label}
                   </span>
                 </div>
