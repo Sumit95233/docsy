@@ -550,7 +550,7 @@ export function DocsyApp() {
             onClick={() => setActiveTab(t.id)}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition-all duration-150 cursor-pointer ${
               isActive
-                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-sm"
+                ? "bg-[var(--cta-bg)] text-[var(--cta-fg)] shadow-[0_2px_12px_rgba(16,185,129,0.22)]"
                 : "text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
             }`}
           >
@@ -588,19 +588,19 @@ export function DocsyApp() {
         }}
       />
 
-      {/* Unified animated silk backdrop — rich crisp visibility behind frosted glass */}
-      <div className="pointer-events-none fixed inset-0 z-0 opacity-95">
+      {/* Unified 60fps interactive wave + volumetric spotlight backdrop */}
+      <div className="pointer-events-none fixed inset-0 z-0">
         <CourtroomBackdrop />
       </div>
 
       {/* Sleek full-width frosted top navbar — uniform h-9 controls */}
-      <header className="anim-header sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/68 backdrop-blur-2xl">
+      <header className="anim-header header-glow-edge sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/64 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           {/* Brand → Home */}
           <button
             type="button"
             onClick={() => setActiveTab("home")}
-            className="shrink-0 cursor-pointer text-left transition-transform duration-200 hover:scale-[1.02]"
+            className="group shrink-0 cursor-pointer text-left transition-transform duration-200 hover:scale-[1.02]"
           >
             <BrandLogo showTagline={false} />
           </button>
