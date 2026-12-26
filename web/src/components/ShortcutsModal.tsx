@@ -5,6 +5,8 @@ import { useEffect } from "react";
 
 const SHORTCUTS = [
   { keys: ["⌘", "K"], desc: "Open Command Palette (search actions & clauses)" },
+  { keys: ["U"], desc: "Upload a PDF document" },
+  { keys: ["0"], desc: "Go to Home launchpad" },
   { keys: ["1"], desc: "Switch to Risk Report" },
   { keys: ["2"], desc: "Switch to Ask DocSy chat" },
   { keys: ["3"], desc: "Switch to Clauses Explorer" },
@@ -12,7 +14,7 @@ const SHORTCUTS = [
   { keys: ["5"], desc: "Compare two PDFs side-by-side" },
   { keys: ["6"], desc: "Open Saved Bookmarks & Notes" },
   { keys: ["?"], desc: "Show keyboard shortcuts" },
-  { keys: ["Esc"], desc: "Close active drawer or modal" },
+  { keys: ["Esc"], desc: "Close active drawer, menu, or modal" },
 ];
 
 export function ShortcutsModal({
