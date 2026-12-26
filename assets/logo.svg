@@ -1,31 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" fill="none">
   <defs>
-    <linearGradient id="ds-bg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1D1B18"/>
-      <stop offset="55%" stop-color="#111114"/>
-      <stop offset="100%" stop-color="#09090B"/>
-    </linearGradient>
-    <linearGradient id="ds-rim" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F3D9A4" stop-opacity="0.85"/>
-      <stop offset="52%" stop-color="#C8963E" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#10B981" stop-opacity="0.65"/>
-    </linearGradient>
-    <linearGradient id="ds-prism" x1="12" y1="10" x2="36" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F6E1B4"/>
-      <stop offset="55%" stop-color="#E0B464"/>
-      <stop offset="100%" stop-color="#B8842E"/>
-    </linearGradient>
-    <linearGradient id="ds-check" x1="19" y1="22" x2="36" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6EE7B7"/>
-      <stop offset="100%" stop-color="#10B981"/>
+    <linearGradient id="ds-chk" x1="18" y1="22" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#ds-bg)"/>
-  <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="11.25" stroke="url(#ds-rim)" stroke-width="1.4"/>
-  <path d="M14.5 13C14.5 11.895 15.395 11 16.5 11H24.2C31.38 11 36.2 15.92 36.2 23.6C36.2 26.2 35.6 28.55 34.48 30.5L29.6 25.6C30.08 24.92 30.32 24.06 30.32 23.15C30.32 19.2 27.95 16.85 23.95 16.85H20.4V31.15H23.15L26.95 35.8C26.05 35.93 25.12 36 24.15 36H16.5C15.395 36 14.5 35.105 14.5 34V13Z" fill="url(#ds-prism)"/>
-  <rect x="14.5" y="11" width="5.9" height="5.85" rx="1.4" fill="#FAF6EE" fill-opacity="0.92"/>
-  <path d="M20.2 27.2L25.4 32.4L34.8 21.8" stroke="url(#ds-check)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="34.8" cy="21.8" r="1.9" fill="#ECFDF5"/>
-  <text x="58" y="28" fill="#18181B" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.8">Doc<tspan fill="#9A6C22">Sy</tspan></text>
-  <text x="59" y="40" fill="#71717A" font-family="Inter, system-ui, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.6">DOCUMENT INTELLIGENCE</text>
+  <rect x="2" y="2" width="44" height="44" rx="11" fill="#0F172A"/>
+  <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="10.25" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+  <path d="M14.5 13C14.5 11.895 15.395 11 16.5 11H24.2C31.38 11 36.2 15.92 36.2 23.6C36.2 26.2 35.6 28.55 34.48 30.5L29.6 25.6C30.08 24.92 30.32 24.06 30.32 23.15C30.32 19.2 27.95 16.85 23.95 16.85H20.4V31.15H23.15L26.95 35.8C26.05 35.93 25.12 36 24.15 36H16.5C15.395 36 14.5 35.105 14.5 34V13Z" fill="#FFFFFF"/>
+  <path d="M20.2 27.2L25.4 32.4L34.8 21.8" stroke="url(#ds-chk)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="58" y="28" fill="#0F172A" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.8">DocSy</text>
+  <text x="59" y="40" fill="#64748B" font-family="Inter, system-ui, sans-serif" font-size="9" font-weight="500" letter-spacing="0.6">Document Intelligence</text>
 </svg>
