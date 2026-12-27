@@ -73,8 +73,8 @@ Generic *"chat with your PDF"* tools make this riskier: they **hallucinate confi
 A calm, distraction-free entry screen with a live 3-tab contract preview (**Rental Lease · Loan Terms · Offer & NDA**) so visitors instantly understand DocSy before signing in.
 
 <p align="center">
-  <a href="docs/screenshots/login.jpg">
-    <img src="docs/screenshots/login.jpg" alt="DocSy Sign-In screen with 3-tab live contract preview" width="100%"/>
+  <a href="docs/screenshots/login-v2.jpg">
+    <img src="docs/screenshots/login-v2.jpg" alt="DocSy Sign-In screen with 3-tab live contract preview" width="100%"/>
   </a>
 </p>
 
@@ -87,8 +87,8 @@ A calm, distraction-free entry screen with a live 3-tab contract preview (**Rent
 Clean full-width top navigation (`Home · Risks · Ask · Compare · Terms · PDF · Saved`) with an orbiting comet-beam dropbar and live scenario morphing (**Insurance · Lease · Loan · Offer**).
 
 <p align="center">
-  <a href="docs/screenshots/home.jpg">
-    <img src="docs/screenshots/home.jpg" alt="DocSy Open-Canvas Home with floating dropbar and interactive bento tiles" width="100%"/>
+  <a href="docs/screenshots/home-v2.jpg">
+    <img src="docs/screenshots/home-v2.jpg" alt="DocSy Open-Canvas Home with floating dropbar and interactive bento tiles" width="100%"/>
   </a>
 </p>
 
@@ -101,8 +101,8 @@ Clean full-width top navigation (`Home · Risks · Ask · Compare · Terms · PD
 Weighted **0–100 risk score** gauge, interactive clickable **Donut** chart, **Bar / Radar** exposure view, and top red-flag cards with one-click **Inspect PDF**, **Ask AI**, and **Bookmark** actions.
 
 <p align="center">
-  <a href="docs/screenshots/risks.jpg">
-    <img src="docs/screenshots/risks.jpg" alt="DocSy Risk Dashboard showing 61/100 gauge, donut chart, bar chart, and red-flag cards" width="100%"/>
+  <a href="docs/screenshots/risks-v2.jpg">
+    <img src="docs/screenshots/risks-v2.jpg" alt="DocSy Risk Dashboard showing 61/100 gauge, donut chart, bar chart, and red-flag cards" width="100%"/>
   </a>
 </p>
 
@@ -115,8 +115,8 @@ Weighted **0–100 risk score** gauge, interactive clickable **Donut** chart, **
 Ask any question in **English, Hindi, or Hinglish** (typed or via the voice mic button). Every answer links directly to verified `[clause]` IDs and refuses to guess when evidence isn't in the PDF.
 
 <p align="center">
-  <a href="docs/screenshots/ask.jpg">
-    <img src="docs/screenshots/ask.jpg" alt="DocSy Ask tab answering a Hinglish question with clickable verified citations" width="100%"/>
+  <a href="docs/screenshots/ask-v2.jpg">
+    <img src="docs/screenshots/ask-v2.jpg" alt="DocSy Ask tab answering a Hinglish question with clickable verified citations" width="100%"/>
   </a>
 </p>
 
@@ -129,8 +129,8 @@ Ask any question in **English, Hindi, or Hinglish** (typed or via the voice mic 
 Put any two PDFs head-to-head across **16 key contract & policy topics**. Built-in **Sample Plan A** and **Sample Plan B** let anyone test real diffs in one click.
 
 <p align="center">
-  <a href="docs/screenshots/compare.jpg">
-    <img src="docs/screenshots/compare.jpg" alt="DocSy Compare tab showing 63% overlap match and side-by-side waiting period diffs" width="100%"/>
+  <a href="docs/screenshots/compare-v2.jpg">
+    <img src="docs/screenshots/compare-v2.jpg" alt="DocSy Compare tab showing 63% overlap match and side-by-side waiting period diffs" width="100%"/>
   </a>
 </p>
 
@@ -143,8 +143,8 @@ Put any two PDFs head-to-head across **16 key contract & policy topics**. Built-
 Every PDF is split into clean legal clauses (not arbitrary fixed chunks). Click any bar in the **Sections per page** chart or use quick-find chips (`Waiting`, `Room Rent`, `Refund`, `Cancel`, `Excluded`, `Penalty`, `Notice`, `Fee`).
 
 <p align="center">
-  <a href="docs/screenshots/terms.jpg">
-    <img src="docs/screenshots/terms.jpg" alt="DocSy Terms Explorer with emerald page density chart and quick-find chips" width="100%"/>
+  <a href="docs/screenshots/terms-v2.jpg">
+    <img src="docs/screenshots/terms-v2.jpg" alt="DocSy Terms Explorer with emerald page density chart and quick-find chips" width="100%"/>
   </a>
 </p>
 
@@ -156,8 +156,8 @@ Every PDF is split into clean legal clauses (not arbitrary fixed chunks). Click 
 Inspect the exact source page with searched or flagged words highlighted directly in yellow, flip pages using **`←` / `→` arrow keys**, and jump straight to flagged pages (`p.2`, `p.3`, `p.5`, `p.6`, `p.9`, `p.10`).
 
 <p align="center">
-  <a href="docs/screenshots/pdf-viewer.jpg">
-    <img src="docs/screenshots/pdf-viewer.jpg" alt="DocSy PDF Viewer rendering page 5 with yellow highlights and right-rail clause inspector" width="100%"/>
+  <a href="docs/screenshots/pdf-viewer-v2.jpg">
+    <img src="docs/screenshots/pdf-viewer-v2.jpg" alt="DocSy PDF Viewer rendering page 5 with yellow highlights and right-rail clause inspector" width="100%"/>
   </a>
 </p>
 
@@ -170,8 +170,8 @@ Inspect the exact source page with searched or flagged words highlighted directl
 Bookmark any risky or important clause from `Risks`, `Terms`, `PDF`, or the clause drawer — or add your own custom reminders before signing.
 
 <p align="center">
-  <a href="docs/screenshots/saved.jpg">
-    <img src="docs/screenshots/saved.jpg" alt="DocSy Saved checklist showing bookmarked exclusion clause, progress bar, and notes" width="100%"/>
+  <a href="docs/screenshots/saved-v2.jpg">
+    <img src="docs/screenshots/saved-v2.jpg" alt="DocSy Saved checklist showing bookmarked exclusion clause, progress bar, and notes" width="100%"/>
   </a>
 </p>
 
