@@ -634,7 +634,7 @@ async def compare_with_upload(
     if len(pdf_bytes) > MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(status_code=413, detail=f"PDF exceeds {MAX_UPLOAD_MB} MB limit.")
     try:
-        meta_b = get_pdf_meta(pdf_bytes)
+        get_pdf_meta(pdf_bytes)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid comparison PDF: {exc}") from exc
     safe_name_b = Path(file.filename).name
